@@ -278,6 +278,49 @@ python docs/onboarding/solutions/phase2_mri_data_solutions.py
 
 ---
 
+## Project evaluation — [`phase3_evaluation_solutions.py`](phase3_evaluation_solutions.py)
+
+### P2 — Baselines and fair evaluation
+
+**Setup used:** project venv (Python 3.12, NumPy 2.5, scikit-learn 1.10, SciPy, matplotlib; torch 2.15 + MONAI 1.6.2 for part 9), CPU, all data synthetic and generated in memory. Observed on 2026-12-21. Wall time: 4.5 s with `--skip-cnn`, 10.9 s with part 9 (mostly the PyTorch/MONAI import). Two runs gave identical output. The starter runs in about 2 s and prints `TODO` for all nine parts.
+
+```bash
+python docs/onboarding/solutions/phase3_evaluation_solutions.py
+```
+
+**Approach and observed output, by part:**
+
+| Part | Approach | Observed (synthetic) |
+|---|---|---|
+| 2.1 By hand | boolean masks for TP/FP/TN/FN; pair counting for AUROC (ties = ½); mean precision at each positive's rank for AP | TP 3, FP 2, TN 4, FN 1; sens 0.750, spec 0.667, PPV 0.600, NPV 0.800, AUROC 0.833, AUPRC 0.830; all equal to the library |
+| 2.2 Prevalence | `ppv_npv_at_prevalence(0.8, 0.8, p)`; `simulate_scores(2000, …)` at 28% and 51%; `threshold_metrics(…, 0.6)`; line plot | PPV 0.174 / 0.308 / 0.609 / 0.800 / 0.806 / 0.973 at 5 / 10 / 28 / 50 / 51 / 90%. Cohorts: AUROC 0.809 vs 0.785, AUPRC 0.609 vs 0.786, PPV 0.52 vs 0.71, NPV 0.87 vs 0.70; Bayes-predicted PPV at 51% = 0.74 |
+| 2.3 Bootstrap | `M.bootstrap(M.auroc, y, s, n_boot=1000, seed=0)` | n = 60: 0.863 [0.758, 0.947], width 0.189; n = 600: 0.789 [0.747, 0.826], width 0.079; same seed → identical |
+| 2.4 Probe | `LinearProbe(seed=0).fit(train, val)`; rows 0–359 / 360–479 / 480–599 | informative: val AUROC 0.717 at C = 0.001 (chosen), test 0.722 [0.614, 0.818]; uninformative: val ≈ 0.50 for every C, test 0.560 [0.441, 0.667] |
+| 2.5 Zero-shot | `zero_shot_scores(img, [neg, pos])[:, 1]` per wording; ensemble via `np.stack`; `prompt_sensitivity` | A 0.805, B 0.909, C 0.682, ensemble 0.902; range 0.227 |
+| 2.6 Retrieval | `retrieval_recall_at_k`; constant model via `np.tile` of the most common text's embedding; `unique_texts=True`; text-only score = group csPCa rate | 4 distinct texts; random embeddings R@1 0.240; approx. chance R@1 0.597 / R@5 0.896 / R@10 0.947; constant model R@1 0.742 (= 371/500); unique texts 0.002; text-only AUROC 0.563 |
+| 2.7 VQA | `score_response` per case, `summarize` | correct 6, incorrect 2, abstain 1, invalid 3; 3 responses with unsupported findings; accuracy 0.500 (all) vs 0.750 (answered) |
+| 2.8 Lock | `threshold_for_sensitivity` on dev; `require_external_lock` / `lock_external_protocol` in a temp folder; `dataclasses.replace` to flip a label | dev threshold −0.085; five steps: refused, evaluated (AUROC 0.733, sens 0.85, spec 0.43), refused, refused, refused (hash 61fd4585 → 678d3e8c) |
+| 2.9 CNN | `build_model("resnet18_3d", 3)`, `torch.randn(2, 3, 24, 128, 128)`, `embed` | logits (2, 1), embedding (2, 512), 33,167,681 parameters |
+
+**Points the student must be able to explain:**
+- **PPV vs prevalence:** the 1,000-person table at 10% (80 TP vs 180 FP). Sensitivity, specificity and AUROC are computed *within* each class, so they do not depend on the mix. PPV, NPV and AUPRC do.
+- **Why the probe's C was chosen on validation**, and that the encoder itself was never changed ("frozen").
+- **Why zero-shot is "zero-shot":** `y` is used only to compute AUROC, never to build the scores. Prompt choice is a hyperparameter, so it belongs to development data.
+- **The three retrieval reference points** (constant model 0.74, random-ranking chance 0.60, random embeddings 0.24) and why each is high: only 4 distinct texts, one of which covers about 73% of items.
+- **How the rules read an answer:** first sentence first (so 'Yes. There is no extraprostatic extension.' is correct), and an abstain phrase counts only before the first answer word (so 'Yes - unclear margins.' is correct). **The remaining blind spot:** that same answer is still flagged as an unsupported finding, because the check matches words and ignores negation. The student should also say why the project still prefers fixed rules to an LLM judge.
+- **What the lock fixes** (model, threshold, preprocessing version, cohort hash) and that the external sensitivity drop (0.85 vs 0.9 targeted) is a result to report, not a problem to tune away.
+
+**Rubric:**
+- *Meets:* all parts run; the 2.1 numbers match the library; the student explains prevalence dependence with the 1,000-person table and names at least two retrieval reference points; in 2.8 the threshold comes from the development cohort.
+- *Partially meets:* code works, but the student compares PPV or AUPRC across the two cohorts as model quality, or reports only the best prompt.
+- *Not yet:* the threshold, `C` or prompt is chosen on test/external scores; part 2.1 is copied from the library instead of computed; lock files are written into the repository.
+
+**Ask:** "A classmate reports Recall@1 = 0.80 for image→text retrieval on label-free annotation text. What two numbers do you ask for before being impressed?" (The number of distinct texts and the share of the largest text group, i.e. what a model ignoring the image would get; also the chance level.)
+
+**Activity answers for Module 14, section 9, item 3** (checked with `score_response`, reference `adc`): "ADC." → correct; "apparent diffusion coefficient map" → correct (synonym "apparent diffusion"); "Not sure." → abstain ("not sure" is an abstain phrase); "T2W and DWI" → invalid (two different allowed answers); "Unclear, possibly ADC." → abstain (the abstain phrase comes before the answer); "ADC. It is unclear whether there is a lesion." → correct (the answer comes first).
+
+---
+
 ## Common feedback snippets
 
 - "Report the unit of analysis: patients or slices?"

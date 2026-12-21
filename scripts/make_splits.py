@@ -107,6 +107,37 @@ def main() -> None:
         json.dumps({"rule": "earliest mri_date per patient", **selection}, indent=1),
         encoding="utf-8",
     )
+    # ---- official PI-CAI challenge folds (kept separate from our research splits)
+    official_dir = (
+        paths.raw / "picai" / "baseline_repo" / "src" / "picai_baseline" / "splits" / "picai"
+    )
+    if official_dir.exists():
+        off = sp.official_picai_folds(official_dir, name=f"picai_official_folds5_{args.version}")
+        missing = sorted(set(dev.assignments) - set(off.assignments))
+        extra = sorted(set(off.assignments) - set(dev.assignments))
+        rep = sp.check_leakage(off, cross_dataset_links=links)
+        spanning = {p: s for p, s in off.split_of_patient().items() if len(s) > 1}
+        path = off.save(paths.splits / f"{off.name}.json")
+        cs = Counter()
+        for (pid, sid), row in marks.items():
+            k = f"picai:{pid}:{sid}"
+            if k in off.assignments:
+                cs[(off.assignments[k], row["case_csPCa"] == "YES")] += 1
+        out[off.name] = {
+            "file": path.name,
+            "sha256": off.content_hash(),
+            "counts": off.counts(),
+            "cspca_by_fold": {
+                f: f"{cs[(f, True)]}/{cs[(f, True)] + cs[(f, False)]}"
+                for f in sorted({f for f, _ in cs})
+            },
+            "marksheet_exams_not_in_official_folds": len(missing),
+            "official_exams_not_in_marksheet": len(extra),
+            "patients_with_exams_in_several_folds": len(spanning),
+            "leakage": rep.summary_lines(),
+            "passed": rep.passed,
+        }
+
     # ---- external test (whole dataset; never train/val/thresholds/prompts)
     ext_records_path = (
         paths.data_root / "interim" / "prostate_mri_us_biopsy" / args.external_tag / "exams.jsonl"

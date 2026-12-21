@@ -38,7 +38,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Backpropagation:** The algorithm that computes how much each weight contributed to the loss, so gradient descent can update it. → [M06](MODULE_06_DEEP_LEARNING_AND_CNN.md)
 
-**Baseline:** A simple or existing method that a new method is compared against. Without a baseline, a number has no meaning. → [M10](MODULE_10_RESEARCH_METHODOLOGY.md)
+**Baseline:** A simple or existing method that a new method is compared against. Without a baseline, a number has no meaning. → [M10](MODULE_10_RESEARCH_METHODOLOGY.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 **Batch:** A group of examples processed together in one training step. In CLIP, the other pairs in the batch serve as negatives. → [M05](MODULE_05_MACHINE_LEARNING.md), [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
 
@@ -116,7 +116,9 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Experiment ID:** In this repository, `<UTC timestamp>_<name slug>_<config hash>`, created by `make_experiment_id`. → [M12](MODULE_12_PROJECT_ARCHITECTURE.md), [M13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md)
 
-**External validation:** Testing a model on data from a different source (e.g., another hospital) than it was developed on. → [M10](MODULE_10_RESEARCH_METHODOLOGY.md)
+**External lock:** In this project, a write-once file that fixes the model, decision threshold, preprocessing version and external cohort (by its hash) *before* any external result exists. Evaluation code refuses to run on the external cohort without a matching lock (`ProtocolError`). → [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
+
+**External validation:** Testing a model on data from a different source (e.g., another hospital) than it was developed on. → [M10](MODULE_10_RESEARCH_METHODOLOGY.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 ## F
 
@@ -178,7 +180,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Learning rate (η):** How big a step gradient descent takes on each update. → [M05](MODULE_05_MACHINE_LEARNING.md)
 
-**Linear probe:** Training a simple linear classifier on top of frozen embeddings, to measure how much task information the embeddings contain. → [M06](MODULE_06_DEEP_LEARNING_AND_CNN.md), [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
+**Linear probe:** Training a simple linear classifier on top of frozen embeddings, to measure how much task information the embeddings contain. → [M06](MODULE_06_DEEP_LEARNING_AND_CNN.md), [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 **Localization:** Identifying *where* in an image a finding is (point, box, or mask). → [M07](MODULE_07_TRANSFORMERS_AND_VLMS.md), [M11](MODULE_11_EVALUATION_METRICS.md)
 
@@ -236,7 +238,9 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Positive pair:** An image and the text that truly belongs to it. → [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
 
-**Precision (positive predictive value, PPV):** Of the cases predicted positive, the fraction that are truly positive. → [M11](MODULE_11_EVALUATION_METRICS.md)
+**Precision (positive predictive value, PPV):** Of the cases predicted positive, the fraction that are truly positive. → [M11](MODULE_11_EVALUATION_METRICS.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
+
+**Prevalence:** The fraction of patients in a group who have the condition (about 28% csPCa in PI-CAI, about 51% in the external cohort). PPV, NPV and AUPRC depend on it; sensitivity, specificity and AUROC do not. → [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 **Pretraining:** Training a model on a large, general dataset before adapting it to a specific task. → [M06](MODULE_06_DEEP_LEARNING_AND_CNN.md), [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
 
@@ -334,7 +338,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Voxel:** A 3D pixel, the smallest element of a volume, with a physical size given by the spacing. → [M03](MODULE_03_MRI_FUNDAMENTALS.md)
 
-**VQA (visual question answering):** Answering a natural-language question about an image. → [M07](MODULE_07_TRANSFORMERS_AND_VLMS.md)
+**VQA (visual question answering):** Answering a natural-language question about an image. → [M07](MODULE_07_TRANSFORMERS_AND_VLMS.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 ## W
 
@@ -344,6 +348,6 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 ## Z
 
-**Zero-shot classification:** Classifying without task-specific training by comparing an image embedding with embeddings of text prompts for each class. → [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
+**Zero-shot classification:** Classifying without task-specific training by comparing an image embedding with embeddings of text prompts for each class. → [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 **Zonal anatomy:** The division of the prostate into PZ, TZ, CZ, and AFMS. → [M02](MODULE_02_PROSTATE_ANATOMY_AND_CANCER.md)

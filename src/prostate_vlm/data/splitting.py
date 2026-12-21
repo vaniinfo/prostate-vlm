@@ -206,6 +206,40 @@ def make_cv_split(
     )
 
 
+def official_picai_folds(
+    splits_dir: str | Path, dataset: str = "picai", name: str = "picai_official_folds5"
+) -> SplitManifest:
+    """The PI-CAI challenge's 5 cross-validation folds (``picai_baseline``
+    ``splits/picai/ds-config-valid-fold-<k>.json``) as a manifest.
+
+    Exams are assigned ``fold<k>`` exactly as published; nothing is moved. Use
+    :func:`check_leakage` to see whether a patient's exams fall in different
+    folds. Raises if an exam is listed in more than one fold.
+    """
+    import json
+
+    splits_dir = Path(splits_dir)
+    assignments: dict[str, str] = {}
+    for k in range(5):
+        cfg = json.loads(
+            (splits_dir / f"ds-config-valid-fold-{k}.json").read_text(encoding="utf-8")
+        )
+        for subject in cfg["subject_list"]:
+            pid, sid = subject.split("_")
+            key = f"{dataset}:{pid}:{sid}"
+            if key in assignments:
+                raise ValueError(f"{subject} listed in {assignments[key]} and fold{k}")
+            assignments[key] = f"fold{k}"
+    return SplitManifest(
+        name=name,
+        seed=-1,
+        strategy="official_picai_challenge_folds",
+        parameters={"source": "DIAGNijmegen/picai_baseline splits/picai", "n_folds": 5},
+        assignments=assignments,
+        roles={dataset: ROLE_DEVELOPMENT},
+    )
+
+
 def add_external_test(manifest: SplitManifest, units: Iterable[SplitUnit]) -> SplitManifest:
     """Mark a whole dataset as external test. Its exams can never be train/val."""
     for u in units:

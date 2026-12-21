@@ -113,9 +113,19 @@ to `<data_root>/interim/<dataset>/<tag>/annotation_text.jsonl` (git-ignored):
 
 ## 6. Duplicates and clinically equivalent descriptions (measured)
 
-**Method.** Text was generated for all 1,500 PI-CAI exams from the clinical
-table. Expert-mask statements were left out, because masks were not read for
-this count.
+**Method.** Text was generated for all 1,500 PI-CAI exams from the full
+data-contract records (clinical table plus expert masks), with the current
+generator. Reproduced by `scripts/annotation_text_analysis.py`; the full
+analysis is in [ANNOTATION_TEXT_ANALYSIS.md](ANNOTATION_TEXT_ANALYSIS.md).
+
+> **Correction (Phase 3).** An earlier version of this table reported 7
+> distinct `target_free` texts and 101 `radiology_only` texts for PI-CAI. Those
+> numbers came from a report generated *before* pathology-derived statements
+> (for example "lesion found on histopathology but not on MRI") were moved to
+> the target concepts. They therefore included label leakage. The current,
+> leakage-free generator gives **4** and **73**. The PI-CAI `full` row also
+> changed (338 → 542) because the count now includes mask-derived statements.
+> The Prostate-MRI-US-Biopsy numbers were already correct.
 
 **How to read the table.**
 - "Canonical groups" counts distinct sets of facts.
@@ -125,10 +135,10 @@ this count.
 | Variant | Clinical numbers included | Distinct texts (= canonical groups) | Largest group | Exams in groups > 1 | Exams in label-mixed groups |
 |---|---|---|---|---|---|
 | `full` | yes | 1,500 | 1 | 0% | 0 |
-| `full` | no | 338 | 288 | 87% | 0 |
+| `full` | no | 542 | 355 | 69% | 0 |
 | `target_free` | yes | 1,500 | 1 | 0% | 0 |
-| `target_free` | **no** | **7** | **874** | **100%** | **1,500** |
-| `radiology_only` | either | 101 | 320 | 97% | 1,180 |
+| `target_free` | **no** | **4** | **1,095** | **100%** | **1,500** |
+| `radiology_only` | either | 73 | 405 | 98% | 1,305 |
 
 **Prostate-MRI-US-Biopsy** (all 1,037 exams, from the full data-contract
 records):
@@ -149,8 +159,8 @@ design.
 
 1. **Label-free annotation text carries almost no image-grounded information
    in PI-CAI.**
-   - Without clinical numbers, B1-noTarget text takes only 7 values (the
-     number of lesions listed).
+   - Without clinical numbers, B1-noTarget text takes only 4 values ("N
+     lesion(s) listed on MRI", N = 1–4).
    - With clinical numbers, every text is unique, but only because of PSA, age
      and volume. Those are patient-level covariates, not image content.
    - A contrastive model trained on B1-noTarget would mostly learn to predict

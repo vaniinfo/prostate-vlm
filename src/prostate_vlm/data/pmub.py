@@ -260,7 +260,19 @@ def load_clinical_tables(data_root: str | Path) -> dict[str, Any]:
     }
 
 
-def exam_label(t2_uid: str, mri_date: date | None, tables: dict[str, Any]) -> dict[str, Any]:
+def exam_label(
+    t2_uid: str,
+    mri_date: date | None,
+    tables: dict[str, Any],
+    window_days: tuple[int, int] | None = None,
+) -> dict[str, Any]:
+    """Exam-level biopsy label from the cores linked (by MRI series UID) to this T2W.
+
+    Sessions are grouped by ultrasound series; gap = session date - MRI date
+    (positive = biopsy after MRI). The earliest session with ``lo <= gap <= hi``
+    gives the label: max grade group over *all* its cores (targeted and
+    systematic). ``window_days`` defaults to :data:`LABEL_WINDOW_DAYS`.
+    """
     cols = tables["cores_columns"]
     ci = {c: i for i, c in enumerate(cols)}
     cores = tables["cores_by_mri"].get(t2_uid, [])
@@ -276,7 +288,7 @@ def exam_label(t2_uid: str, mri_date: date | None, tables: dict[str, Any]) -> di
         d = tables["us_date"].get(us_uid)
         gap = (d - mri_date).days if d and mri_date else None
         dated.append((gap, us_uid, rows))
-    lo, hi = LABEL_WINDOW_DAYS
+    lo, hi = window_days or LABEL_WINDOW_DAYS
     in_window = sorted(
         (x for x in dated if x[0] is not None and lo <= x[0] <= hi), key=lambda x: x[0]
     )

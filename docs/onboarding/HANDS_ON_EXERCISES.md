@@ -4,12 +4,15 @@ These exercises turn the ideas in the modules into working code. They go in orde
 
 A separate **project-data exercise, P1**, teaches the data skills of the project's Phase 2 pipeline (loading an MRI exam, sequences, voxel grids, overlays, patient-level splits) using the real `prostate_vlm.data` package. Do it after B4 and I7. See [P1 — Your first prostate MRI exam](#p1--your-first-prostate-mri-exam).
 
+A second project exercise, **P2**, teaches the evaluation skills of Phase 3 (metrics by hand vs the library, prevalence, confidence intervals, linear probes, zero-shot prompts, retrieval with repeated texts, VQA scoring and the external-evaluation lock) using the real `prostate_vlm.evaluation` package on synthetic data. Do it after I6 and [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md). See [P2 — Baselines and fair evaluation](#p2--baselines-and-fair-evaluation).
+
 | Level | Exercises | Approx. total time | Modules you should have read first |
 |---|---|---|---|
 | Beginner | B1–B6 | ~6 h | [Module 3](MODULE_03_MRI_FUNDAMENTALS.md), [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md) |
 | Intermediate | I1–I7 | ~12 h | [Module 5](MODULE_05_MACHINE_LEARNING.md), [Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md), [Module 7](MODULE_07_TRANSFORMERS_AND_VLMS.md), [Module 11](MODULE_11_EVALUATION_METRICS.md) |
 | Advanced | A1–A6 | ~20 h | [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md), [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
 | Project data | P1 | ~2.5 h | [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md), plus B4 and I7 |
+| Project evaluation | P2 | ~3 h | [Module 11](MODULE_11_EVALUATION_METRICS.md), [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md), plus I6 |
 
 Time estimates assume you have read the linked module. Taking twice as long is normal and fine. If you get stuck for more than about 30 minutes, write down what you tried and ask your mentor.
 
@@ -845,6 +848,124 @@ Figures in `outputs/onboarding/phase2/`: `p4_corresponding_slices.png`, `p4_misa
 3. With mentor approval and real PI-CAI data, run with `--n-cases 5`. Compare the real T2W and ADC spacings with the phantom's. Is the real ADC volume's field of view the same as T2W's?
 
 **Estimated time:** 2.5 h
+
+---
+
+### P2 — Baselines and fair evaluation
+
+**Objective:** Use the project's Phase 3 evaluation package the way the real experiments do. You will check metrics by hand against the library, see PPV change with prevalence, put a confidence interval on an AUROC, fit a linear probe on frozen "embeddings", score zero-shot prompts, measure retrieval when many items share one text, score free-text VQA answers, and try (and fail) to evaluate an external cohort without a lock.
+
+**Background:** [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md) (all of section 4), with [Module 11](MODULE_11_EVALUATION_METRICS.md) sections 4.6–4.7 and 4.9. The exercise uses the project's own evaluation package:
+
+| Module | What you use from it |
+|---|---|
+| `prostate_vlm.evaluation.metrics` | `auroc`, `auprc`, `threshold_metrics`, `ppv_npv_at_prevalence`, `threshold_for_sensitivity`, `bootstrap` |
+| `prostate_vlm.evaluation.probes` | `LinearProbe`, `zero_shot_scores`, `prompt_sensitivity`, `retrieval_recall_at_k` |
+| `prostate_vlm.evaluation.vqa` | `Question`, `score_response`, `summarize` |
+| `prostate_vlm.evaluation.cohorts` | `Cohort`, `lock_external_protocol`, `require_external_lock`, `ProtocolError` |
+| `prostate_vlm.models.cnn3d` | `build_model`, `embed`, `n_parameters` (part 9 only; needs PyTorch and MONAI) |
+
+> **About the data.** Everything is **synthetic**: made-up scores, "embeddings", texts and model answers, with fixed seeds. There are no images and no patients. The only real numbers are aggregate project facts used to shape the toy data: prevalence 28% (PI-CAI) and 51% (external cohort), and the four label-free text groups of 1,095 / 330 / 67 / 8 exams (Module 14, section 4.8). Numbers you get from the toy data say nothing about how any real model performs.
+
+**Setup:** parts 1–8 need `scikit-learn`, `scipy` and `matplotlib` (setup steps 1 and 3 above). Part 9 also needs PyTorch and MONAI (the `ml` extra). Without them, add `--skip-cnn`.
+
+**Instructions:** Work through the parts in [`exercises/phase3_evaluation.py`](exercises/phase3_evaluation.py). Each part is a function (`part1_by_hand_vs_library`, …, `part9_cnn_shapes`) that raises `NotImplementedError`. **Before running each part, write down what you expect it to print.**
+
+1. **Part 2.1 — By hand vs library.** On the 10 patients of Module 11 section 4.6, count TP/FP/TN/FN at threshold 0.5, and compute sensitivity, specificity, PPV, NPV, AUROC (pair counting) and AUPRC (average precision) yourself. Compare with `threshold_metrics`, `auroc` and `auprc`.
+2. **Part 2.2 — Prevalence.** Print PPV and NPV for sensitivity = specificity = 0.8 at six prevalences. Then evaluate the *same* made-up model on a 28% and a 51% cohort, and see which metrics move. Save the PPV/NPV-vs-prevalence figure.
+3. **Part 2.3 — Bootstrap CI.** AUROC with a 95% CI for 60 and for 600 patients. Check that the same seed gives the same CI.
+4. **Part 2.4 — Linear probe.** Fit `LinearProbe` on embeddings from an "informative" and an "uninformative" frozen encoder. Print the validation AUROC for each `C`, the chosen `C` and the test AUROC with CI.
+5. **Part 2.5 — Zero-shot and prompt sensitivity.** Score three prompt wordings and a prompt ensemble with `zero_shot_scores`, and summarise with `prompt_sensitivity`.
+6. **Part 2.6 — Retrieval with 4 shared texts.** `retrieval_recall_at_k` for random image embeddings, for a "model" that ignores the image, and for the same model with unique texts. Finish with the text-only AUROC.
+7. **Part 2.7 — VQA scoring.** Predict the outcome of each of the 12 made-up answers on paper, then score them with `score_response` and `summarize`.
+8. **Part 2.8 — The external lock.** Choose a threshold on development data, try to evaluate the external cohort without a lock, lock, evaluate once, then try to re-tune the threshold, overwrite the lock, and change a label.
+9. **Part 2.9 — Inside the E1 CNN.** Build the baseline 3D ResNet-18 and pass two *random* tensors through it. Explain every shape. Do not train it.
+
+Run it from the repository root (each part prints `TODO` until you implement it):
+
+```bash
+python docs/onboarding/exercises/phase3_evaluation.py
+```
+
+**Starter code:** [`exercises/phase3_evaluation.py`](exercises/phase3_evaluation.py). The helper functions that make the toy data are already written. Read them: they explain what each toy dataset pretends to be.
+
+**Expected output (synthetic data; about 5 s on CPU, about 11 s with part 9, most of it importing PyTorch and MONAI; some lines shortened):**
+
+```text
+[P2.1] confusion at threshold 0.5: TP=3 FP=2 TN=4 FN=1
+[P2.1] sensitivity     0.750    0.750  ok
+[P2.1] specificity     0.667    0.667  ok
+[P2.1] ppv             0.600    0.600  ok
+[P2.1] npv             0.800    0.800  ok
+[P2.1] auroc           0.833    0.833  ok
+[P2.1] auprc           0.830    0.830  ok
+[P2.2]   prevalence  10%: PPV 0.308  NPV 0.973
+[P2.2]   prevalence  28%: PPV 0.609  NPV 0.911
+[P2.2]   prevalence  51%: PPV 0.806  NPV 0.794
+[P2.2]   PI-CAI-like   prev 0.28  AUROC 0.809  AUPRC 0.609  sens 0.73  spec 0.74  PPV 0.52  NPV 0.87
+[P2.2]   external-like prev 0.51  AUROC 0.785  AUPRC 0.786  sens 0.71  spec 0.70  PPV 0.71  NPV 0.70
+[P2.2]   PPV predicted for 51% from the PI-CAI-like cohort: 0.74 (observed 0.71)
+[P2.3] n= 60 patients (17 csPCa): AUROC 0.863 95% CI [0.758, 0.947]  width 0.189
+[P2.3] n=600 patients (168 csPCa): AUROC 0.789 95% CI [0.747, 0.826]  width 0.079
+[P2.4] informative encoder: chosen C = 0.001; test AUROC 0.722 [0.614, 0.818]  (trainable numbers: 33)
+[P2.4] uninformative encoder: chosen C = 0.1; test AUROC 0.560 [0.441, 0.667]  (trainable numbers: 33)
+[P2.5] zero-shot AUROC, wording A      : 0.805
+[P2.5] zero-shot AUROC, wording B      : 0.909
+[P2.5] zero-shot AUROC, wording C      : 0.682
+[P2.5] zero-shot AUROC, ensemble A+B+C : 0.902
+[P2.5] prompt sensitivity: min 0.682  max 0.909  range 0.227  (no training labels were used to score)
+[P2.6] 500 items, 4 distinct texts
+[P2.6] random image embeddings      : R@1 0.240
+[P2.6] approx. chance (random ranking): R@1 0.597  R@5 0.896  R@10 0.947
+[P2.6] constant model (ignores image) : R@1 0.742 = share of the largest group 371/500 = 0.742
+[P2.6] same constant model, 500 unique texts: R@1 0.002 (chance 0.002)
+[P2.6] text-only AUROC (label-free text, no image): 0.563
+[P2.7] seq1 ref=t2w  'It could be T2W or ADC.'                        -> invalid
+[P2.7] det1 ref=yes  'Yes, with extraprostatic extension.'            -> correct  unsupported: [...]
+[P2.7] det1 ref=yes  'Yes. There is no extraprostatic extension.'     -> correct  unsupported: [...]
+[P2.7] det1 ref=yes  'Yes - unclear margins.'                         -> correct
+[P2.7] n=12: correct 6, incorrect 2, abstain 1, invalid 3; responses with unsupported findings 3
+[P2.7] accuracy (all questions) 0.500   accuracy (answered only) 0.750
+[P2.8] 1) evaluate before locking   -> ProtocolError: no external lock for toy-e1: lock the protocol before external evaluation
+[P2.8] 2) lock, then evaluate      -> external n=200, prevalence 0.51: AUROC 0.733, sensitivity 0.85, specificity 0.43
+[P2.8] 3) re-tune threshold on external (-0.451) -> ProtocolError
+[P2.8] 4) overwrite the lock        -> ProtocolError (locks are write-once)
+[P2.8] 5) change one label          -> hash 61fd4585 != 678d3e8c -> ProtocolError
+[P2.9] input  (2, 3, 24, 128, 128)  = [batch, channels, slices, height, width]
+[P2.9] output (2, 1)  = one csPCa logit per exam (untrained)
+[P2.9] embed  (2, 512)  = features a linear probe would use
+[P2.9] parameters: 33,167,681
+```
+
+Figure in `outputs/onboarding/phase3/`: `p2_ppv_npv_vs_prevalence.png`.
+
+**How to read this:**
+- **The library is not magic.** Every number in 2.1 can be done with a pencil. If yours and the library's disagree, one of you has a bug, and finding out which is the exercise.
+- **Prevalence moves PPV, NPV and AUPRC, not AUROC.** The same model has PPV 0.52 at 28% and 0.71 at 51%. AUROC stays near 0.8 in both, and AUPRC rises mostly because its chance level (the prevalence) rises. Bayes' rule predicts the external PPV from the development cohort's sensitivity and specificity (0.74 vs 0.71 observed; the gap is sampling noise in these toy cohorts).
+- **Small test sets are uncertain.** With 60 patients the CI is about 0.19 wide; with 600 it is about 0.08. Ten times more patients gives an interval roughly √10 ≈ 3 times narrower. The 60-patient estimate (0.86) is also further from the "true" toy value (about 0.8): small samples can be lucky.
+- **A probe reads what is already there.** The probe learns only 33 numbers. On the uninformative encoder it scores near chance, and its CI includes 0.5. A probe cannot create information that the frozen encoder did not keep.
+- **Prompts matter.** Three wordings of the same idea give AUROCs from 0.68 to 0.91. Reporting only wording B would be cherry-picking. The ensemble is not the best single prompt here, but it protects against picking a bad one, and it can be chosen *before* looking at any result.
+- **Repeated texts inflate retrieval.** With 4 distinct texts, a model that never looks at the image gets R@1 = 0.74, simply by always returning the most common text. With unique texts the same trick gets 0.002. The library's `approx_chance` (0.60) assumes a random ranking of all 500 text copies. The random-embedding model (0.24) is near 1/4, because identical texts have identical embeddings, so each image effectively picks one of only 4 texts. All three reference points tell you the raw recall is meaningless on its own. And the text-only AUROC of 0.56 shows that "label-free" text still carries a weak label signal.
+- **How the rules read an answer.** The answer is taken from the **first sentence**; only if that sentence contains no allowed answer is the whole response searched. So "Yes. There is no extraprostatic extension." is `correct`: the "no" in the second sentence does not count. An abstain phrase counts only if it comes **before** the first answer word (or if there is no answer at all): "Yes - unclear margins." is `correct`, but "Unclear, possibly ADC." would be `abstain`. "It could be T2W or ADC." gives two different answers in one sentence, so it is `invalid`.
+- **Scoring rules still have a blind spot.** "Yes. There is no extraprostatic extension." is still flagged as an **unsupported finding**, although it *denies* extraprostatic extension. The unsupported-finding rules look for the words and do not understand negation. (One could argue the flag is still useful, because our data cannot confirm the absence of extraprostatic extension either.) The project accepts such blind spots because rules are fixed, reproducible and auditable, and it checks a sample of scored answers by hand. Notice too that 0.75 (answered only) looks better than 0.50 (all questions).
+- **The lock makes cheating loud.** Choosing the threshold on the external cohort, overwriting a lock or editing a label all raise `ProtocolError`. External sensitivity (0.85) is below the 0.9 that was targeted on development data. That drop is the honest external result, and it must not be "fixed" by re-tuning.
+- **Shapes tell the story.** `[2, 3, 24, 128, 128]` is 2 exams × 3 sequences (T2W, HBV, ADC) × 24 slices × 128 × 128 voxels. The model outputs one number per exam (a patient-level score), and its 512-number penultimate features are what a linear probe of E1 would use. The output is meaningless here: the model is untrained and the input is noise.
+
+**Common mistakes:**
+- Choosing the probe's `C`, the prompt, or the threshold by looking at test (or external) results.
+- Comparing AUPRC or PPV between the 28% and 51% cohorts as if they measured model quality.
+- Reporting retrieval recall without the number of distinct texts and a chance level.
+- Treating the zero-shot "probability" as a risk of cancer.
+- Calling `abstain` and `invalid` "not counted". They are counted in `accuracy_all` and in their own rates.
+- Writing lock files or any per-patient output into `docs/` or `src/`. Here the locks go to a temporary folder.
+
+**Extension challenge:**
+1. Use `M.delong_test(y, s_a, s_b)` and `M.paired_bootstrap_difference(M.auroc, y, s_a, s_b)` to compare two made-up models on the same patients (for example `simulate_scores` with `separation` 1.2 and 1.0 and the same seed). Is the difference significant with 100 patients? With 1,000?
+2. Run `M.classification_report(y, s, threshold, reference_prevalence=0.51, n_boot=200)` on a toy cohort and find every field described in Module 14, section 5.4.
+3. Write a multi-positive version of the Module 8 soft-target example (section 6.3) for a batch of 8 with the 4 text keys. How many targets does each row have?
+4. Add two more phrasings of the detection question to part 7 and score a made-up answer to each. How would you report prompt sensitivity for VQA?
+
+**Estimated time:** 3 h
 
 ---
 

@@ -439,3 +439,22 @@ def test_grid_match_tolerates_float_noise_only():
     c.SetOrigin([0.5, 0, 0])  # one voxel shift
     assert not io.grids_match(a, c)
     assert io.grid_displacement_mm(a, sitk.Image([10, 10, 2], sitk.sitkUInt8)) == float("inf")
+
+
+def test_official_picai_folds_loader(tmp_path):
+    folds = [["99000_9900000", "99003_9900003"], ["99001_9900001", "99003_9900004"]]
+    for k in range(5):
+        subjects = folds[k] if k < 2 else []
+        (tmp_path / f"ds-config-valid-fold-{k}.json").write_text(
+            json.dumps({"subject_list": subjects})
+        )
+    m = sp.official_picai_folds(tmp_path)
+    assert m.assignments["picai:99003:9900004"] == "fold1"
+    # patient 99003 has exams in two official folds -> reported, not silently moved
+    rep = sp.check_leakage(m)
+    assert not rep.checks["patient_in_single_split"]["passed"]
+    (tmp_path / "ds-config-valid-fold-4.json").write_text(
+        json.dumps({"subject_list": ["99000_9900000"]})
+    )
+    with pytest.raises(ValueError):
+        sp.official_picai_folds(tmp_path)

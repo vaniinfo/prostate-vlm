@@ -13,8 +13,8 @@ These questions help you and your mentor find gaps in your understanding. Most o
 Question IDs look like `08.MC3` (Module 08, multiple choice 3), `08.SA1` (short answer 1), and `08.AP1` (application).
 
 
-| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) | [14](#module-14) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Module 01
 
@@ -799,6 +799,80 @@ Identify at least two problems with this code, explain how each could produce po
 - the experiment record in your PR.
 
 Also state one thing that must stay identical between the two variants, and why.
+
+[↑ Back to top](#)
+
+---
+
+## Module 14
+
+**Baselines and fair evaluation** — [MODULE_14_BASELINES_AND_EVALUATION.md](MODULE_14_BASELINES_AND_EVALUATION.md)
+
+### Multiple choice
+
+**14.MC1** On the same 444 PI-CAI test patients, a frozen VLM encoder with a linear probe reaches AUROC 0.74, and the supervised 3D CNN baseline reaches 0.80. Which conclusion is best supported?
+
+- A. The VLM is useful, because 0.74 is well above chance.
+- B. For this task, the VLM's frozen features are currently less useful than a plain supervised CNN trained on the same patients, so this result does not show that language helps.
+- C. The CNN must be overfitting, because it scores higher.
+- D. The two numbers cannot be compared, because the models have different architectures.
+
+**14.MC2** Which statement about a linear probe is correct?
+
+- A. It fine-tunes every weight of the encoder on the csPCa labels.
+- B. It fits a logistic regression on the frozen encoder's embeddings, with its regularisation strength chosen on the validation split.
+- C. Its regularisation strength should be chosen on the test split, to get the most accurate estimate.
+- D. It needs text prompts for each class.
+
+**14.MC3** In two-class zero-shot classification, you change the similarity scale (inverse temperature) from 100 to 10. What happens?
+
+- A. AUROC goes up, because the probabilities become less extreme.
+- B. AUROC goes down.
+- C. AUROC stays the same; the predicted probabilities change.
+- D. Both AUROC and the probabilities stay the same.
+
+**14.MC4** A test has sensitivity 0.9 and specificity 0.9. It is used in a group where 10% have csPCa. What is its PPV?
+
+- A. 0.90
+- B. 0.50
+- C. 0.10
+- D. 0.99
+
+**14.MC5** A VLM answers 20 questions: 10 correct, 4 incorrect, 5 abstain, 1 invalid. What are its accuracy over all questions and its accuracy over answered questions?
+
+- A. 0.50 and 0.71
+- B. 0.67 and 0.71
+- C. 0.50 and 0.50
+- D. 0.71 and 0.50
+
+**14.MC6** Label-free annotation text for the 1,500 PI-CAI exams has 4 distinct texts, and the most common one is shared by 1,095 exams. A retrieval "model" gives every image the same embedding, equal to that most common text's embedding. About what image→text Recall@1 does it get, counting identical texts as correct?
+
+- A. 1 / 1,500 ≈ 0.001
+- B. 1 / 4 = 0.25
+- C. 1,095 / 1,500 ≈ 0.73
+- D. 1.00
+
+### Short answer
+
+**14.SA1** List what the project's external lock fixes before any external result exists. Explain why each item must be fixed in advance, and what the code does if someone tries to evaluate with a different threshold.
+
+**14.SA2** A model has AUPRC 0.55 on the PI-CAI test cohort and AUPRC 0.60 on the external cohort. A classmate says it "works better externally". Explain why this comparison is misleading, using the two cohorts' prevalences, and say which metric you would compare instead.
+
+**14.SA3** Explain, using the "4 distinct texts" finding, why plain CLIP-style (InfoNCE) training on label-free annotation text produces false negatives. Name the three alternatives the project is investigating, and say what is known so far about whether they work.
+
+**14.SA4** Why does the project score VQA answers with fixed rules instead of an LLM judge? Give one advantage of rules and one weakness of rules that exercise P2.7 revealed.
+
+### Application
+
+**14.AP1** You are asked to evaluate a new medical CLIP-style model in Study 1 for patient-level csPCa detection, on the PI-CAI research test cohort and on the external primary cohort. Write a plan that covers:
+
+- which baselines you report, and why the supervised CNN (E1) must be one of them;
+- how you use the model zero-shot (prompts, prompt sensitivity) and with a linear probe (which split is used for what);
+- how image slices or volumes are chosen without using lesion locations;
+- the threshold and the external lock;
+- which metrics you report on each cohort, and how you handle the different prevalences (28% vs 51%);
+- how you compare the new model with E1 on the same patients;
+- one reason the external result might not be "clean" for this model.
 
 [↑ Back to top](#)
 

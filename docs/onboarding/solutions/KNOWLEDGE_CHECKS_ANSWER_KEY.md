@@ -9,8 +9,8 @@
 - **Application:** rubrics list what a strong answer covers. Several approaches can be valid if they are well reasoned and avoid the listed pitfalls.
 
 
-| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) | [14](#module-14) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Module 01
 
@@ -702,6 +702,70 @@ What to ask for:
   - the same training budget (epochs) and hyperparameters, so only one independent variable changes (otherwise a confound, Module 10);
   - the same seeds;
   - the same evaluation protocol.
+
+[↑ Back to top](#)
+
+---
+
+## Module 14
+
+**Baselines and fair evaluation** — [MODULE_14_BASELINES_AND_EVALUATION.md](../MODULE_14_BASELINES_AND_EVALUATION.md)
+
+### Multiple choice
+
+**14.MC1: B.** A baseline result is read as a *difference*. On the same patients, the frozen VLM features plus a probe do worse than a CNN trained directly on the labels.
+- A ignores the baseline: being above chance is not enough.
+- C has no evidence behind it: the CNN's score is on held-out test patients.
+- D is wrong: both are scored on the same patients and the same metric, which is exactly what makes them comparable (same cohort hash; compare with `delong_test` or a paired bootstrap).
+
+**14.MC2: B.** The encoder is frozen; only the logistic regression is fitted (on train). `C` is chosen on validation (`LinearProbe.fit(x_train, y_train, x_val, y_val)`). C makes the test score optimistic. D describes zero-shot classification.
+
+**14.MC3: C.** With two classes, P(csPCa) = sigmoid(scale × (cos_csPCa − cos_no)). A positive scale does not change the *order* of patients, so AUROC is unchanged. The probabilities become less extreme, which shows they are not calibrated risks.
+
+**14.MC4: B.** Of 1,000 people, 100 have csPCa → 90 TP; 900 do not → 810 TN and 90 FP. PPV = 90 / (90 + 90) = 0.50. (Library: `ppv_npv_at_prevalence(0.9, 0.9, 0.1)` gives 0.500.) A confuses PPV with sensitivity; D is roughly the NPV (810 / 820 = 0.988).
+
+**14.MC5: A.** All questions: 10 / 20 = 0.50 (abstain and invalid count as not correct). Answered: 10 / (10 + 4) = 0.714. Both must be reported, plus the abstain rate (5 / 20 = 0.25) and invalid rate (1 / 20 = 0.05).
+
+**14.MC6: C.** Every image retrieves a copy of the most common text, which is "correct" for every exam that has that text: 1,095 / 1,500 = 0.73. A is the chance level with unique texts; B would be a random choice among 4 distinct texts. This is why recall on these texts must be reported with the number of distinct texts and a chance level.
+
+### Short answer
+
+**14.SA1: key points.**
+- The lock fixes the **model** (name/checkpoint), the **decision threshold** (chosen on development data), the **preprocessing version**, and the **external cohort** (name and content hash).
+- Each of these, if chosen after seeing external results, would let the external data influence the model. The external estimate would then be optimistic and no longer an honest test of generalisation. Changing the cohort (dropping or relabelling exams) could also make results look better.
+- `require_external_lock` raises `ProtocolError` if there is no lock, or if any fixed item differs (e.g. a re-tuned threshold). Locks are write-once: `lock_external_protocol` raises `ProtocolError` if a lock already exists.
+- Strong answers add: evaluate once, and report a performance drop rather than "fixing" it.
+
+**14.SA2: key points.**
+- AUPRC's chance level equals the prevalence: about 0.28 on PI-CAI and 0.51 externally.
+- 0.55 is about 0.27 above chance on PI-CAI; 0.60 is only about 0.09 above chance externally. The external number may actually reflect *weaker* discrimination.
+- Compare **AUROC** (with CIs), which does not depend on prevalence. If PPV/NPV are needed, compare them at the same reference prevalence (`threshold_metrics(..., reference_prevalence=...)`).
+- Full credit also notes that the populations differ in more than prevalence (all external patients were biopsied; different scanners), so even AUROC differences reflect case mix as well as the model.
+
+**14.SA3: key points.**
+- InfoNCE treats every other text in the batch as a negative. Label-free text without numbers collapses to 4 distinct texts for 1,500 exams, and 73% share one text. In a batch of 32, an exam with that text has about 23 batch-mates with an identical text, each wrongly treated as a negative: a **false negative**. Identical texts have identical embeddings, so the training target cannot even be met.
+- Alternatives: **multi-positive contrastive loss** (all items with the same text key are positives), **supervised contrastive learning / SupCon** (all items with the same label are positives), and **structured-label supervision** (use the fields as labels directly; experiment E3).
+- What is known: **none has yet been shown to work on this project's data**. Contrastive training is Phase 4, which needs the project lead's review before it starts. An answer claiming one of them "solves" the problem is incorrect.
+- Bonus: even "label-free" text carries a weak label signal (csPCa rates of 25–49% across the 4 texts).
+
+**14.SA4: key points.**
+- Advantages of rules (any one): reproducible (the same answer always gets the same score), auditable (you can see why), they do not drift with a judge model's version, and they cannot be fooled by persuasive wording.
+- Weakness of rules shown in P2.7: the unsupported-finding check matches words, not meaning, so "Yes. There is no extraprostatic extension." is flagged as an unsupported finding even though it *denies* extraprostatic extension. Also accept the general point that any fixed rule set misses some phrasings, which is why the rules are refined and a sample is checked by hand. (Older versions of the scorer also mis-read "Yes - unclear margins." as an abstention; the current rules read the first sentence first and count an abstain phrase only before the answer.)
+- Mitigation: rules and answer sets are fixed before seeing outputs, and a person checks a sample of scored answers.
+
+### Application
+
+**14.AP1: rubric (10 points).**
+
+- **Baselines (2 pts).** Chance and majority class; optionally a clinical-only model; **E1, the supervised 3D CNN, on the same cohorts**, because a VLM is only interesting if it beats a plain supervised model trained on the same patients (Module 14, section 4.2). If available, a general-domain model with the same backbone (Module 10, section 4.2).
+- **Zero-shot and probe (2 pts).** Prompts, or a prompt ensemble, chosen on development data; all prompt variants reported with `prompt_sensitivity`. Probe: fitted on the training cohort, `C` chosen on validation, applied once to test. The encoder stays frozen.
+- **Input selection (1 pt).** A fixed, label-independent rule: whole volume, a fixed central slab, or slices covering the anatomical gland. **No** lesion masks for detection (Module 10, section 4.8).
+- **Threshold and lock (1 pt).** Threshold chosen on validation (e.g. sensitivity ≥ 0.9). Before external evaluation: `lock_external_protocol` with model, threshold, preprocessing version and cohort hash. External evaluated once.
+- **Metrics and prevalence (2 pts).** Patient-level AUROC with bootstrap 95% CI (primary); AUPRC with prevalence stated (chance 0.28 vs 0.51); sensitivity, specificity, PPV and NPV at the locked threshold, with PPV/NPV also at a common reference prevalence; n and n positive.
+- **Comparison with E1 (1 pt).** Same cohort (checked with `check_same_cohort`); `delong_test` or `paired_bootstrap_difference` on the same patients; no claim from overlapping or non-overlapping single CIs alone.
+- **Not clean (1 pt).** Any of: the model may have seen PI-CAI or Prostate-MRI-US-Biopsy during pretraining (pretraining overlap); preprocessing differs from what the model was trained on; the external reference standard and population differ.
+
+Deduct for: tuning anything on the test or external cohort; lesion-guided slice selection in detection; comparing PPV/AUPRC across cohorts as model quality.
 
 [↑ Back to top](#)
 

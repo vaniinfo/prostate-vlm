@@ -1,0 +1,45 @@
+# E1: supervised 3D CNN baseline, research split (docs/BASELINE_MODELS.md).
+_base_: base.yaml
+
+experiment:
+  name: e1-cnn3d-t2w-hbv-adc
+
+seed: 42
+deterministic: true
+
+data:
+  cache: ${env:PROSTATE_VLM_DATA_ROOT,data}/processed/picai/v1_ds2   # [3,24,128,128] @ 1x1x3 mm
+  cohorts: ${env:PROSTATE_VLM_DATA_ROOT,data}/splits/eval_cohorts_v1.json
+  preprocessing_version: picai/v1 + ds2
+  train: picai_research_train
+  val: picai_research_val
+  test: picai_research_test
+  channels: [T2W, HBV, ADC]
+  subset: 0          # >0: stratified subset of the training cohort (smoke test)
+  val_subset: 0
+
+model:
+  arch: resnet18_3d  # MONAI ResNet-18, 3D, random init
+  dropout: 0.0
+
+train:
+  epochs: 40
+  batch_size: 8
+  lr: 3.0e-4
+  weight_decay: 0.05
+  warmup_epochs: 2
+  amp: bf16
+  pos_weight: auto   # = negatives / positives in the training cohort
+
+augment:
+  flip_lr: true
+  max_shift_vox: 8
+  intensity_scale: 0.1
+  intensity_shift: 0.1
+  noise_std: 0.02
+
+eval:
+  threshold_rule: sensitivity   # chosen on validation
+  target_sensitivity: 0.9
+  reference_prevalence: 0.51    # also report PPV/NPV at the external cohort's prevalence
+  n_boot: 2000

@@ -123,7 +123,9 @@ BiomedCLIP, MedSigLIP-448, UniMed-CLIP.
     or count statement reveals the label.
   - The implemented schema ([ANNOTATION_TEXT_SCHEMA.md](ANNOTATION_TEXT_SCHEMA.md))
     therefore makes B1-noTarget = lesion count + clinical covariates. Without
-    those covariates it has only 7 distinct texts across 1,500 exams.
+    those covariates it has only 4 distinct texts across 1,500 exams (corrected
+    in Phase 3 from an earlier, leaky count of 7; see
+    [ANNOTATION_TEXT_ANALYSIS.md](ANNOTATION_TEXT_ANALYSIS.md)).
   - Whether to add AI-derived or geometric, label-free concepts (gland and
     zonal volumes, lesion side from masks) is a **Phase 4 review decision**.
 - **Text variants** (leakage control):

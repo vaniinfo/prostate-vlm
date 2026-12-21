@@ -9,7 +9,7 @@ flowchart TD
     S3 --> S4["Stage 4<br/>Deep learning & vision<br/>M06"]
     S4 --> S5["Stage 5<br/>Vision-language models<br/>M07–M08"]
     S5 --> S6["Stage 6<br/>Medical AI research<br/>M09–M11"]
-    S6 --> S7["Stage 7<br/>Project-specific training<br/>M12–M13"]
+    S6 --> S7["Stage 7<br/>Project-specific training<br/>M12–M14"]
     S2 -. "can already contribute:<br/>docs, dataset exploration,<br/>visualization" .-> C(("First<br/>contributions"))
     S7 --> C2(("Supervised project<br/>contribution"))
 ```
@@ -34,8 +34,8 @@ flowchart TD
 | 4. Deep learning & vision | M06 | ~9 | A5 (~3) | Preprocessing, embedding visualization |
 | 5. Vision-language models | M07, M08 | ~14 | A1–A4 (~14) | Track A model runs, paper summaries |
 | 6. Medical AI research | M09, M10, M11 | ~15 | A6 (~4), P1 (~2.5) | Evaluation and statistics, data QA |
-| 7. Project-specific training | M12, M13 | ~10 | — | Supervised code contributions, CLIP experiments |
-| **Total** | 13 modules | **~80** | **~21** | |
+| 7. Project-specific training | M12, M13, M14 | ~15 | P2 (~3) | Supervised code contributions, Phase 3 evaluations and baselines, CLIP experiments |
+| **Total** | 14 modules | **~85** | **~21** (plus P1, P2) | |
 
 At 3–5 hours per week, the core path takes roughly **4–6 months**. [FIRST_30_DAYS.md](FIRST_30_DAYS.md) describes a lighter first pass through the essentials, so you are oriented and making a small contribution within a month. You then return to each module in depth.
 
@@ -243,17 +243,18 @@ At 3–5 hours per week, the core path takes roughly **4–6 months**. [FIRST_30
 
 ## Stage 7: Project-specific training
 
-**Modules:** [M12 Project architecture](MODULE_12_PROJECT_ARCHITECTURE.md) · [M13 Reproducible experiments](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) · [Contribution guide](CONTRIBUTION_GUIDE.md)
+**Modules:** [M12 Project architecture](MODULE_12_PROJECT_ARCHITECTURE.md) · [M13 Reproducible experiments](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) · [M14 Baselines and fair evaluation](MODULE_14_BASELINES_AND_EVALUATION.md) · [Contribution guide](CONTRIBUTION_GUIDE.md)
 
 **Learning objectives.** By the end you can:
 - Navigate the Prostate-VLM repository and explain what each implemented component does.
 - Load and override a YAML configuration, seed an experiment, and record a run with `ExperimentRun`.
 - Distinguish implemented components from planned ones (dataset loaders, model registry, training pipeline, evaluation framework are **planned**; see Module 12).
+- Evaluate a model fairly with the Phase 3 evaluation package: baselines (including the supervised CNN, E1), linear probes, zero-shot prompts, VQA scoring, prevalence-aware metrics and the external-evaluation lock (Module 14).
 - Complete a small contribution through a reviewed pull request.
 
 **Required concepts:** the Prostate-VLM repository layout; configuration system; experiment runs, logging, and checkpoints; tests and continuous integration; results analysis. The data loaders, model registry, evaluation framework, and training pipeline are part of this stage. They are introduced as they are implemented, and Module 12 is updated when that happens.
 
-**Estimated time:** ~10 h (M12 3 h, remaining M13 1.5 h, first supervised contribution ~5 h).
+**Estimated time:** ~15 h (M12 3 h, remaining M13 1.5 h, M14 5 h, first supervised contribution ~5 h). Extension: P2 (~3 h).
 
 **Recommended resources:**
 - The repository itself: [README.md](../../README.md), [docs/ARCHITECTURE.md](../ARCHITECTURE.md), and the source code under [src/prostate_vlm/](../../src/prostate_vlm/).
@@ -261,13 +262,14 @@ At 3–5 hours per week, the core path takes roughly **4–6 months**. [FIRST_30
 - [PEP 8](https://peps.python.org/pep-0008/): the Python style guide that our linter (ruff) enforces in part.
 - [uv documentation](https://docs.astral.sh/uv/): the environment tool used in the project README.
 
-**Hands-on activity:** Run a dummy experiment with `ExperimentRun` (Module 12), then complete a first contribution from the [contribution guide](CONTRIBUTION_GUIDE.md).
+**Hands-on activity:** Run a dummy experiment with `ExperimentRun` (Module 12). Do **P2**, [baselines and fair evaluation](HANDS_ON_EXERCISES.md#p2--baselines-and-fair-evaluation), with the project's evaluation package (Module 14). Then complete a first contribution from the [contribution guide](CONTRIBUTION_GUIDE.md).
 
-**Knowledge checkpoint:** Module 12–13 questions. Your mentor reviews your pull request.
+**Knowledge checkpoint:** Module 12–14 questions. Your mentor reviews your pull request and your P2 output.
 
 **Completion criteria:**
 - [ ] You can explain the data flow `.env` → `configs/base.yaml` → `load_config` → `ProjectPaths` → run directory.
 - [ ] You have created an experiment run directory and can explain each file in it.
+- [ ] You can explain, with numbers, why PPV differs between the 28% and 51% cohorts, and why Recall@1 on label-free annotation text needs a chance level.
 - [ ] One pull request has been reviewed and merged, with tests passing in CI.
 
 ---

@@ -38,6 +38,7 @@ This folder takes a new student from little or no background in medical-imaging 
 | 11 | [Evaluation metrics](MODULE_11_EVALUATION_METRICS.md) | 6 Medical AI research | 5 h |
 | 12 | [Project architecture](MODULE_12_PROJECT_ARCHITECTURE.md) | 7 Project-specific | 3 h |
 | 13 | [Reproducible experiments](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) | 2 (Git) and 7 | 3 h |
+| 14 | [Baselines and fair evaluation](MODULE_14_BASELINES_AND_EVALUATION.md) (Phase 3) | 7 Project-specific | 5 h |
 
 Every module has the same twelve sections: what we are learning · why it matters to Prostate-VLM · prerequisites · conceptual explanation · technical explanation · real project example · visual explanation · common misconceptions · hands-on exercise · knowledge check · further reading · completion criteria.
 
@@ -45,9 +46,9 @@ Every module has the same twelve sections: what we are learning · why it matter
 
 | Document | Purpose |
 |---|---|
-| [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md) | 20 exercises (Beginner B1–B6, Intermediate I1–I7, Advanced A1–A6, and the project-data exercise P1 "Your first prostate MRI exam") |
-| [exercises/](exercises/) | Starter code and the synthetic data generator [synthetic_prostate.py](exercises/synthetic_prostate.py); P1 starter [phase2_mri_data.py](exercises/phase2_mri_data.py) uses the project's `prostate_vlm.data` package |
-| [KNOWLEDGE_CHECKS.md](KNOWLEDGE_CHECKS.md) | Per module: 5 multiple-choice, 3 short-answer, 1 application question (Modules 9–10: 6, 4 and 1) |
+| [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md) | 21 exercises (Beginner B1–B6, Intermediate I1–I7, Advanced A1–A6, the project-data exercise P1 "Your first prostate MRI exam" and the project-evaluation exercise P2 "Baselines and fair evaluation") |
+| [exercises/](exercises/) | Starter code and the synthetic data generator [synthetic_prostate.py](exercises/synthetic_prostate.py); P1 starter [phase2_mri_data.py](exercises/phase2_mri_data.py) uses the project's `prostate_vlm.data` package; P2 starter [phase3_evaluation.py](exercises/phase3_evaluation.py) uses `prostate_vlm.evaluation` |
+| [KNOWLEDGE_CHECKS.md](KNOWLEDGE_CHECKS.md) | Per module: 5 multiple-choice, 3 short-answer, 1 application question (Modules 9, 10 and 14: 6, 4 and 1) |
 | [CONTRIBUTION_GUIDE.md](CONTRIBUTION_GUIDE.md) | Student roles, exact Git workflow, code and research standards |
 | [solutions/](solutions/) | **Instructor-only** exercise solutions and knowledge-check answer key (see note below) |
 
@@ -55,10 +56,10 @@ Every module has the same twelve sections: what we are learning · why it matter
 
 | Part | Hours |
 |---|---|
-| Core path (modules + core exercises + first contribution) | ~80 |
-| Project-data exercise (P1) | ~2.5 |
+| Core path (modules + core exercises + first contribution) | ~85 |
+| Project exercises (P1, P2) | ~5.5 |
 | Extension exercises (A1–A6) | ~21 |
-| **Full program** | **~100** (plus P1) |
+| **Full program** | **~105** (plus P1, P2) |
 
 At 3–5 hours per week, that is roughly 4–6 months for the core path. See [LEARNING_ROADMAP.md](LEARNING_ROADMAP.md#time-overview).
 
@@ -89,7 +90,7 @@ The onboarding material is only useful if it matches the actual code and data. *
 | A planned component is implemented (data loaders, model registry, training, evaluation) | Move it from "[Planned]" to "[Implemented]" in Module 12, and add a real example; update the Stage 7 description in the [roadmap](LEARNING_ROADMAP.md) |
 | A new model is evaluated or added | [MODULE_07](MODULE_07_TRANSFORMERS_AND_VLMS.md) (model families and caveats), Module 12 |
 | A new dataset is added or access terms change | [MODULE_09](MODULE_09_MEDICAL_IMAGE_DATASETS.md) (dataset table, re-verify date), the [Glossary](GLOSSARY.md) |
-| An evaluation metric is added or changed | [MODULE_11](MODULE_11_EVALUATION_METRICS.md), relevant exercises |
+| An evaluation metric is added or changed | [MODULE_11](MODULE_11_EVALUATION_METRICS.md), [MODULE_14](MODULE_14_BASELINES_AND_EVALUATION.md), relevant exercises (P2) |
 | Setup commands, dependencies or extras change (`pyproject.toml`) | Module 4 setup section, [CONTRIBUTION_GUIDE](CONTRIBUTION_GUIDE.md), [HANDS_ON_EXERCISES](HANDS_ON_EXERCISES.md) setup, [FIRST_30_DAYS](FIRST_30_DAYS.md) week 2 |
 | Config format (`src/prostate_vlm/utils/config.py`) or run directory layout (`src/prostate_vlm/experiments/run.py`) | Module 12, [MODULE_13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
 | Research questions or Track B stages (B1/B2/B3) | [Onboarding guide](STUDENT_ONBOARDING_GUIDE.md), [MODULE_10](MODULE_10_RESEARCH_METHODOLOGY.md), [MODULE_08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md) |
@@ -112,6 +113,7 @@ The onboarding material is only useful if it matches the actual code and data. *
 | Dataset facts (PI-CAI, PROSTATEx, PROSTATEx-2, PROMISE12, Prostate158) | 2026-12-21 | Official dataset pages, label repositories and papers. See Module 9 |
 | Module 9–10 Phase 1/2 updates (dataset roles, PI-CAI marksheet checks, external test set, approved research plan, evaluation settings) | 2026-12-21 | Project docs in `docs/` (DATASETS, EXTERNAL_DATASET_VERIFICATION, PAIRED_DATA_ASSESSMENT, RESEARCH_QUESTIONS, EXPERIMENTAL_DESIGN, PHASE_1_SUMMARY); counts re-computed from the downloaded `picai_labels` files |
 | Exercise P1 (starter and solution) | 2026-12-21 | Both scripts run in the project venv on synthetic phantoms (solution 2–7 s on CPU); `--picai-root` path tested on a PI-CAI-layout folder only, not on real images |
+| Module 14 and exercise P2 (starter and solution) | 2026-12-21 | Read `src/prostate_vlm/evaluation/`, `models/cnn3d.py`, `training/`; both scripts run in the project venv on synthetic data (solution 4.5 s, 10.9 s with the CNN part, identical output on re-run); `ruff check` and `ruff format --check` clean. Project numbers taken from aggregate reports (evaluation cohorts v1; annotation text analysis) |
 | External links | 2026-12-21 | HTTP check of every URL. Exceptions: `docs.monai.io` could not be reached from the verification network (DNS failure), so the MONAI GitHub repository is given as well. Radiopaedia, BMJ, RSNA and Zenodo block automated checks but were confirmed to exist. |
 
 ← Back to the [repository README](../../README.md)

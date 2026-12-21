@@ -551,4 +551,4 @@ You have completed this module when you can:
 
 ---
 
-← Previous: [Module 12 — Project Architecture](MODULE_12_PROJECT_ARCHITECTURE.md) | [Roadmap](LEARNING_ROADMAP.md) | Next: [Contribution Guide](CONTRIBUTION_GUIDE.md) →
+← Previous: [Module 12 — Project Architecture](MODULE_12_PROJECT_ARCHITECTURE.md) | [Roadmap](LEARNING_ROADMAP.md) | Next: [Module 14 — Baselines and Fair Evaluation](MODULE_14_BASELINES_AND_EVALUATION.md) →
