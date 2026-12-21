@@ -20,7 +20,7 @@ identical cohort, checked by hash and exam keys
 
 | Field | Value |
 |---|---|
-| Code | launched from commit `59ee1fc` with the uncommitted Phase 3 code (`git.dirty = true` in `metadata.json`). That code is committed in the Phase 3 checkpoint commit on branch `phase-3-checkpoint`. |
+| Code | launched from commit `59ee1fc` with the uncommitted Phase 3 code (`git.dirty = true` in `metadata.json`). That code is committed as `f083bfa` on branch `phase-3-checkpoint` (no further code changes after the runs except the VQA scorer, which E1 does not use). |
 | Dataset version | PI-CAI public v2.0 (Zenodo 6624726) + `picai_labels` `ce4a472` |
 | Preprocessing version | `picai/v1 + ds2` (cache [3, 24, 128, 128] at 1 × 1 × 3 mm, float16) |
 | Split | research split `picai_dev_v1` → cohorts `eval_cohorts_v1` |
