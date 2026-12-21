@@ -1,0 +1,92 @@
+{
+  "generated": "2026-12-21",
+  "description": "Known/possible patient overlaps between datasets and pretraining corpora (leakage risks).",
+  "verification_legend": {
+    "verified_fulltext": "Full text read by the research agent; numbers checked against tables/text.",
+    "verified_record": "Official record (DOI/PubMed/arXiv/publisher) opened; bibliographic data confirmed; numbers from abstract.",
+    "verified_primary": "Primary source (model card, repository, official dataset page or paper) opened and fields confirmed.",
+    "verified_partial": "Some fields confirmed from primary sources; others marked in-field as estimate/unverified/from memory.",
+    "verified_secondary": "Only a secondary source was available.",
+    "unverified": "Seen only in search results or citations; not confirmed. Do not rely on it without checking.",
+    "inaccessible": "Exists, but the source could not be opened."
+  },
+  "caveat": "Research-agent output, partly spot-checked by the lead session (see lead_spot_check). All performance numbers are author-reported unless stated otherwise. Not a formal systematic review.",
+  "records": [
+    {
+      "datasets": [
+        "picai_public",
+        "prostatex"
+      ],
+      "description": "PI-CAI public set includes 328 ProstateX cases; organizers 'strongly recommend using this dataset exclusively, and not in addition to the ProstateX dataset'. TCIA PROSTATEx page says PI-CAI 'includes the PROSTATEx training and test cases' (344 patients) - count conflict (328 vs 204+140). Case-ID mapping not published in sources read. Same license conflict: CC BY 3.0 (TCIA) vs CC BY-NC 4.0 (PI-CAI).",
+      "source": "https://github.com/DIAGNijmegen/picai_labels ; https://pi-cai.grand-challenge.org/DATA/ ; https://www.cancerimagingarchive.net/collection/prostatex/",
+      "source_area": "datasets"
+    },
+    {
+      "datasets": [
+        "prostatex2",
+        "prostatex"
+      ],
+      "description": "PROSTATEx-2 cases are a subset of PROSTATEx cases.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6228312/",
+      "source_area": "datasets"
+    },
+    {
+      "datasets": [
+        "prostatex_masks_cuocolo",
+        "prostatex_seg_hires",
+        "prostatex_seg_zones",
+        "prostatex"
+      ],
+      "description": "Derived annotations on PROSTATEx images (204 training exams; 66; 98 cases respectively) -> also overlap PI-CAI.",
+      "source": "repo/TCIA analysis-result pages",
+      "source_area": "datasets"
+    },
+    {
+      "datasets": [
+        "nci_isbi_2013",
+        "prostate_diagnosis",
+        "prostate_3t"
+      ],
+      "description": "NCI-ISBI 2013 images come from PROSTATE-DIAGNOSIS (Boston, 1.5T) and Prostate-3T (Radboud, 3T); PROSTATE-DIAGNOSIS page says CG/PZ for 30 subjects from NCI-ISBI.",
+      "source": "https://www.cancerimagingarchive.net/analysis-result/isbi-mr-prostate-2013/",
+      "source_area": "datasets"
+    },
+    {
+      "datasets": [
+        "msd_task05",
+        "promise12",
+        "prostate_3t",
+        "prostatex",
+        "picai_public"
+      ],
+      "description": "All include Radboud UMC data; MSD Task05 is from 'a previous segmentation study'. No primary source read documents patient-level overlap or non-overlap - treat as POSSIBLE overlap (unverified).",
+      "source": "https://arxiv.org/pdf/1902.09063 ; PMC4137968",
+      "source_area": "datasets"
+    },
+    {
+      "datasets": [
+        "picai_public",
+        "picai_hidden"
+      ],
+      "description": "Same centers (RUMC/ZGT/PCNN) across public and hidden sets; hidden test includes an unseen external center (STOH, Norway). Patients with multiple studies exist within public set.",
+      "source": "https://pi-cai.grand-challenge.org/DATA/",
+      "source_area": "datasets"
+    },
+    {
+      "datasets": [
+        "picai_public",
+        "prostatex",
+        "bimcv_prostate",
+        "prostate_mri_us_biopsy",
+        "fastmri_prostate",
+        "prostate_diagnosis",
+        "prostate_3t",
+        "prostate_fused_mri_pathology",
+        "prostate_mri_tcia"
+      ],
+      "description": "All used in Triad (TriadMR-131K) self-supervised pretraining -> using Triad weights and then 'externally validating' on any of these is pretraining leakage (image-level, unlabeled).",
+      "source": "https://arxiv.org/html/2502.14064 (Table 1)",
+      "source_area": "datasets"
+    }
+  ]
+}

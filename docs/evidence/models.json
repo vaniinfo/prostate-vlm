@@ -1,0 +1,2059 @@
+{
+  "generated": "2026-12-21",
+  "description": "Capability audit of models considered for Track A benchmarking and Track B encoders.",
+  "verification_legend": {
+    "verified_fulltext": "Full text read by the research agent; numbers checked against tables/text.",
+    "verified_record": "Official record (DOI/PubMed/arXiv/publisher) opened; bibliographic data confirmed; numbers from abstract.",
+    "verified_primary": "Primary source (model card, repository, official dataset page or paper) opened and fields confirmed.",
+    "verified_partial": "Some fields confirmed from primary sources; others marked in-field as estimate/unverified/from memory.",
+    "verified_secondary": "Only a secondary source was available.",
+    "unverified": "Seen only in search results or citations; not confirmed. Do not rely on it without checking.",
+    "inaccessible": "Exists, but the source could not be opened."
+  },
+  "caveat": "Research-agent output, partly spot-checked by the lead session (see lead_spot_check). All performance numbers are author-reported unless stated otherwise. Not a formal systematic review.",
+  "records": [
+    {
+      "id": "medgemma-4b-it",
+      "name": "MedGemma 4B (v1, -it / -pt)",
+      "family": "medical_lvlm",
+      "developer": "Google",
+      "release_date": "2025-05-20 (v1.0.1 fix 2025-07-09)",
+      "paper_title": "MedGemma Technical Report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2507.05201",
+      "peer_review_status": "preprint (arXiv)",
+      "repo_url": "https://github.com/Google-Health/medgemma",
+      "weights_url": "https://huggingface.co/google/medgemma-4b-it",
+      "availability": "gated",
+      "code_license": "not checked (repo not opened)",
+      "weights_license": "Health AI Developer Foundations (HAI-DEF) terms of use; gated on HF (accept terms, processed immediately)",
+      "architecture": "Gemma 3 decoder-only transformer (GQA) + SigLIP image encoder pre-trained on de-identified medical data",
+      "params": "4B (BF16)",
+      "image_input": "2D RGB, normalized to 896x896, 256 tokens/image; primarily evaluated single-image",
+      "text_encoder_or_llm": "Gemma 3 4B",
+      "modalities_documented": "CXR, dermatology, ophthalmology, histopathology, CT (proprietary), radiology VQA (SLAKE, VQA-RAD), PMC-OA",
+      "mri_exposure": "MRI not mentioned on model card (documented absence on card)",
+      "prostate_exposure": "prostate only in histopathology data (model card); no prostate MRI",
+      "native_tasks": [
+        "VQA",
+        "medical image classification via prompting",
+        "CXR report generation",
+        "medical text QA"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI-specific classification (OOD; inference)",
+        "segmentation (not supported)",
+        "3D volumes (not supported in v1)"
+      ],
+      "inference_vram_estimate": "~9-10 GB bf16 (estimate: 4B x 2 bytes + overhead); ~4-5 GB 4-bit (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot VQA / yes-no classification on single 2D MRI slices (MRI is OOD per card)",
+        "free-text description of a slice"
+      ],
+      "usable_as_track_b_encoder": "image (vision tower is SigLIP-based; for encoder use, MedSigLIP is the documented standalone option)",
+      "known_limitations": [
+        "not evaluated for multi-image or multi-turn",
+        "more prompt-sensitive than Gemma 3 (card)",
+        "data contamination / bias caveats (card)",
+        "superseded by MedGemma 1.5 for 3D"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/medgemma-4b-it",
+        "https://huggingface.co/collections/google/medgemma-release-680aade845f90bec6a3f60c4"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medgemma-27b",
+      "name": "MedGemma 27B (multimodal -it and text-only 27b-text-it)",
+      "family": "medical_lvlm",
+      "developer": "Google",
+      "release_date": "2025-07 (card created 2025-07-09)",
+      "paper_title": "MedGemma Technical Report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2507.05201",
+      "peer_review_status": "preprint (arXiv)",
+      "repo_url": "https://github.com/Google-Health/medgemma",
+      "weights_url": "https://huggingface.co/google/medgemma-27b-it",
+      "availability": "gated",
+      "code_license": "not checked",
+      "weights_license": "Health AI Developer Foundations (HAI-DEF) terms of use; gated on HF (accept terms, processed immediately)",
+      "architecture": "Gemma 3 27B decoder + SigLIP image encoder (multimodal variant)",
+      "params": "27B (BF16)",
+      "image_input": "2D, 896x896, 256 tokens/image (multimodal variant only)",
+      "text_encoder_or_llm": "Gemma 3 27B",
+      "modalities_documented": "as MedGemma 4B plus EHR/FHIR text",
+      "mri_exposure": "not mentioned on card",
+      "prostate_exposure": "not documented for MRI",
+      "native_tasks": [
+        "VQA",
+        "report generation",
+        "medical text QA",
+        "EHR QA"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI tasks (OOD; inference)"
+      ],
+      "inference_vram_estimate": "~55 GB bf16 (estimate); ~16-18 GB 4-bit (estimate); card says unquantized needs Colab Enterprise-class GPUs",
+      "fits_rtx3090_24gb": "with_quantization",
+      "suggested_track_a_tasks": [
+        "2D slice VQA (4-bit only; quantization effects must be reported)"
+      ],
+      "usable_as_track_b_encoder": "no (too large; use MedSigLIP instead)",
+      "known_limitations": [
+        "only instruction-tuned versions",
+        "MRI not documented",
+        "4-bit quality not validated by Google (card warns quantized versions may differ)"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/medgemma-27b-it"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medgemma-1.5-4b-it",
+      "name": "MedGemma 1.5 4B",
+      "family": "medical_lvlm",
+      "developer": "Google",
+      "release_date": "2026-01-13",
+      "paper_title": "MedGemma 1.5 Technical Report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2604.05081",
+      "peer_review_status": "preprint (arXiv, v2 2026-05-01)",
+      "repo_url": "https://github.com/Google-Health/medgemma",
+      "weights_url": "https://huggingface.co/google/medgemma-1.5-4b-it",
+      "availability": "gated",
+      "code_license": "not checked",
+      "weights_license": "Health AI Developer Foundations (HAI-DEF) terms of use; gated on HF (accept terms, processed immediately)",
+      "architecture": "Gemma 3 decoder-only (GQA) + SigLIP image encoder; 3D volumes fed as sequence of 2D slices (tech report / secondary sources)",
+      "params": "4B",
+      "image_input": "2D 896x896 (256 tokens each); 3D CT/MRI supported as slice sequences after pre-processing (card points to notebooks; slice-count limit not on card). Tech report: CT-RATE eval with up to 85 axial slices",
+      "text_encoder_or_llm": "Gemma 3 4B",
+      "modalities_documented": "CXR (incl. longitudinal), CT 3D, MRI 3D, WSI histopathology, derm, ophtho, documents/EHR; bounding-box localization",
+      "mri_exposure": "documented: 'MRI Dataset 1' - de-identified axial multi-parametric MRI of head, abdomen, knee from a US outpatient network; 10-condition MRI classification macro-acc 64.7 (vs 51.3 for MedGemma 1 4B) - card",
+      "prostate_exposure": "none for MRI (prostate only in pathology data)",
+      "native_tasks": [
+        "3D CT/MRI interpretation / condition classification via prompting",
+        "VQA",
+        "report-style text",
+        "bounding-box anatomical localization",
+        "WSI pathology"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate-specific classification/PI-RADS (no prostate MRI training; inference)",
+        "pixel segmentation (not supported)"
+      ],
+      "inference_vram_estimate": "~9-10 GB bf16 weights (estimate) + KV cache; a volume of N slices costs ~256*N tokens (e.g. 24 slices ~ 6K tokens) -> plausibly 12-16 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot csPCa / PI-RADS>=4 yes-no on multi-slice T2/ADC/DWI input",
+        "VQA on slices",
+        "free-text findings (with hallucination checks)",
+        "bounding-box localization of prostate (documented anatomical localization, prostate untested)"
+      ],
+      "usable_as_track_b_encoder": "image (SigLIP vision tower) but MedSigLIP is the documented standalone encoder",
+      "known_limitations": [
+        "not evaluated for multi-image comprehension in general (card)",
+        "prompt-sensitive (card)",
+        "A4-MR paper reports MedGemma-1.5-4B (3D) balanced accuracy 43.8 on PI-RADS>=4, i.e. at/below chance (third-party, preprint)"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/medgemma-1.5-4b-it",
+        "https://arxiv.org/abs/2604.05081",
+        "https://arxiv.org/abs/2610.13056"
+      ],
+      "source_area": "model_audit",
+      "lead_spot_check": "Lead check: HF card confirms MRI Dataset 1 (head, abdomen, knee), 64.7 macro acc on 10 conditions (internal), 3D CT/MRI volume support, HAI-DEF terms; prostate only in pathology data."
+    },
+    {
+      "id": "medgemma-2-e4b-it",
+      "name": "MedGemma 2 E4B",
+      "family": "medical_lvlm",
+      "developer": "Google",
+      "release_date": "2026-12-03",
+      "paper_title": "not found (Google Research blog announcement only)",
+      "paper_doi_or_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/ (blog URL from search, not opened)",
+      "peer_review_status": "none (model card/blog)",
+      "repo_url": "not checked",
+      "weights_url": "https://huggingface.co/google/medgemma-2-E4B-it",
+      "availability": "gated",
+      "code_license": "not checked",
+      "weights_license": "HAI-DEF terms of use + Prohibited Use Policy (card); press reports conflict (one says Apache 2.0 with health addendum) - trust the card",
+      "architecture": "Gemma 4 E4B dense decoder; ~150M vision encoder, ~300M audio encoder; p-RoPE; native tool calling",
+      "params": "~8B total incl. per-layer embeddings; 4.5B effective",
+      "image_input": "variable aspect/resolution, visual token budget 70/140/280(default)/560/1120 per image; 3D CT/MRI as ordered 2D slices at 70 or 140 tokens/slice; video frames",
+      "text_encoder_or_llm": "Gemma 4 E4B",
+      "modalities_documented": "CXR, CT, MRI, ultrasound, mammography, pathology, derm, ophtho, ECG, endoscopy video, audio, FHIR/EHR",
+      "mri_exposure": "documented: one licensed multi-parametric axial MRI dataset (head, abdomen, knee); NO MRI/CT evaluation published on card",
+      "prostate_exposure": "none for MRI (prostate pathology WSIs only)",
+      "native_tasks": [
+        "VQA",
+        "report-style generation",
+        "tool calling / FHIR agents",
+        "medical text QA",
+        "localization (Chest ImaGenome IoU reported)"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate MRI classification (untested; inference)",
+        "segmentation"
+      ],
+      "inference_vram_estimate": "~16-17 GB bf16 (estimate from 8B BF16 checkpoint) + KV cache; ~6-8 GB 4-bit (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot multi-slice prostate MRI yes/no & VQA (new, no MRI benchmarks published - good comparison vs MedGemma 1.5)"
+      ],
+      "usable_as_track_b_encoder": "no (generative; vision tower not documented as standalone encoder)",
+      "known_limitations": [
+        "card reports no CT/MRI evaluation",
+        "Tech Times notes E4B lower than MedGemma 1.5 4B on some imaging tests (card: MIMIC-CXR macro-F1 86.3 vs 89.5, PathMCQA 63.3 vs 70.0)",
+        "requires transformers>=5.15",
+        "3 weeks old - little independent evaluation"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/medgemma-2-E4B-it",
+        "https://the-decoder.com/google-releases-medgemma-2-as-an-open-healthcare-ai-that-runs-offline-on-phones-and-local-computers/"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medgemma-2-26b-a4b-it",
+      "name": "MedGemma 2 26B-A4B (MoE)",
+      "family": "medical_lvlm",
+      "developer": "Google",
+      "release_date": "2026-12-03",
+      "paper_title": "not found",
+      "paper_doi_or_url": "see MedGemma 2 E4B entry",
+      "peer_review_status": "none (model card)",
+      "repo_url": "not checked",
+      "weights_url": "https://huggingface.co/google/medgemma-2-26B-A4B-it",
+      "availability": "gated",
+      "code_license": "not checked",
+      "weights_license": "HAI-DEF terms of use + Prohibited Use Policy (card)",
+      "architecture": "Gemma 4 26B-A4B mixture-of-experts (128 experts, 8 active + 1 shared, 30 layers)",
+      "params": "25.2B total, 3.8B active",
+      "image_input": "same token-budget scheme as E4B; 3D as ordered 2D slices (70-140 tokens/slice recommended)",
+      "text_encoder_or_llm": "Gemma 4 26B-A4B",
+      "modalities_documented": "as E4B minus audio",
+      "mri_exposure": "same MRI dataset as E4B; no MRI evaluation on card",
+      "prostate_exposure": "none for MRI",
+      "native_tasks": [
+        "VQA",
+        "report-style text",
+        "tool calling"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate MRI (untested)"
+      ],
+      "inference_vram_estimate": "~50 GB bf16 (estimate; all experts must be resident); ~15-17 GB 4-bit (estimate); 39 community quantizations linked on card",
+      "fits_rtx3090_24gb": "with_quantization",
+      "suggested_track_a_tasks": [
+        "zero-shot multi-slice VQA in 4-bit (report quantization)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "MoE memory = total params, not active params",
+        "quantized versions not validated by Google (card)"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/medgemma-2-26B-A4B-it"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medsiglip-448",
+      "name": "MedSigLIP-448",
+      "family": "medical_clip",
+      "developer": "Google",
+      "release_date": "2025-07-09",
+      "paper_title": "MedGemma Technical Report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2507.05201",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/Google-Health/medsiglip (not opened)",
+      "weights_url": "https://huggingface.co/google/medsiglip-448",
+      "availability": "gated",
+      "code_license": "not checked",
+      "weights_license": "Health AI Developer Foundations (HAI-DEF) terms of use; gated on HF (accept terms, processed immediately)",
+      "architecture": "SigLIP-400M two-tower: 400M vision encoder + 400M text encoder",
+      "params": "~0.9B total (F32 on HF)",
+      "image_input": "2D 448x448; text up to 64 tokens",
+      "text_encoder_or_llm": "SigLIP text transformer (400M)",
+      "modalities_documented": "CXR, dermatology, ophthalmology, histopathology, CT slices and MRI slices with reports/descriptions, plus natural images",
+      "mri_exposure": "documented: MRI slices paired with reports/descriptions (details/body regions not on card)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "image-text retrieval",
+        "embeddings for linear probe / data-efficient classification"
+      ],
+      "tasks_needing_adaptation": [
+        "3D/volume-level prediction (slice aggregation needed)",
+        "segmentation"
+      ],
+      "inference_vram_estimate": "~2-4 GB fp16 (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot slice-level csPCa / lesion-present classification via text prompts",
+        "image-report retrieval"
+      ],
+      "usable_as_track_b_encoder": "both (image + text towers; strongest documented MRI-exposed 2D CLIP-style encoder; 64-token text limit is short for reports)",
+      "known_limitations": [
+        "64-token text context",
+        "MRI body regions not stated",
+        "2D only"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/medsiglip-448"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "llava-med-v1.5-mistral-7b",
+      "name": "LLaVA-Med v1.5 (Mistral-7B)",
+      "family": "medical_lvlm",
+      "developer": "Microsoft",
+      "release_date": "weights trained 2024-04; paper 2023-06",
+      "paper_title": "LLaVA-Med: Training a Large Language-and-Vision Assistant for Biomedicine in One Day",
+      "paper_doi_or_url": "https://arxiv.org/abs/2306.00890",
+      "peer_review_status": "peer-reviewed (NeurIPS 2023 Datasets & Benchmarks - from memory, not re-verified)",
+      "repo_url": "https://github.com/microsoft/LLaVA-Med",
+      "weights_url": "https://huggingface.co/microsoft/llava-med-v1.5-mistral-7b",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "card metadata Apache-2.0 but License section defers to Mistral-7B-Instruct-v0.2 license; research-only intended use",
+      "architecture": "LLaVA (CLIP-style ViT + projector + LLM)",
+      "params": "~7-8B (HF lists 8B)",
+      "image_input": "2D single image (LLaVA-1.5 style)",
+      "text_encoder_or_llm": "Mistral-7B-Instruct-v0.2",
+      "modalities_documented": "PMC-15M figure-caption pairs (mixed biomedical figures)",
+      "mri_exposure": "not documented (PMC figures may incidentally include MRI)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "image description"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI classification",
+        "3D"
+      ],
+      "inference_vram_estimate": "~15-16 GB fp16 (estimate); ~5-6 GB 4-bit (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "baseline 2D slice VQA (weak legacy baseline)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "any deployed use out of scope (card)",
+        "ProbMed ablation: poor visual understanding (Yan et al., ACL Findings 2025)",
+        "CARES: trustworthiness issues"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/microsoft/llava-med-v1.5-mistral-7b"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "radfm",
+      "name": "RadFM",
+      "family": "medical_lvlm",
+      "developer": "Shanghai Jiao Tong University / Shanghai AI Lab (Wu, Zhang, Zhang, Hui, Wang, Xie)",
+      "release_date": "2023-08 (preprint); journal 2025-08-23",
+      "paper_title": "Towards generalist foundation model for radiology by leveraging web-scale 2D&3D medical data",
+      "paper_doi_or_url": "https://doi.org/10.1038/s41467-025-62385-7",
+      "peer_review_status": "peer-reviewed (Nature Communications 16:7866, 2025)",
+      "repo_url": "https://github.com/chaoyi-wu/RadFM",
+      "weights_url": "https://huggingface.co/chaoyi-wu/RadFM",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "not stated separately (base MedLLaMA-13B/LLaMA lineage - check)",
+      "architecture": "12-layer 3D ViT (patch 32x32x4) + 6-layer perceiver (32 visual tokens) interleaved into MedLLaMA-13B",
+      "params": "14B (paper)",
+      "image_input": "2D (512x512, replicated to depth 4) and 3D (256x256 in-plane, depth multiple of 4, <=64); multi-image interleaved",
+      "text_encoder_or_llm": "MedLLaMA-13B (PMC-LLaMA)",
+      "modalities_documented": "MedMD: 16M items (15.5M 2D, ~500k 3D) incl. Radiopaedia 3D (RP3D), MedPix, PMC",
+      "mri_exposure": "MRI present in RP3D/Radiopaedia-derived data (modality breakdown only in paper figure, not quantified in text); BraTS2019 AUC 90.61 after adaptation",
+      "prostate_exposure": "not mentioned",
+      "native_tasks": [
+        "VQA",
+        "report generation",
+        "disease diagnosis (generative)",
+        "modality recognition"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate-specific classification"
+      ],
+      "inference_vram_estimate": "~28-30 GB bf16 (estimate); authors recommend >=1 A100-80GB; 8-bit ~15-16 GB (estimate, untested)",
+      "fits_rtx3090_24gb": "with_quantization",
+      "suggested_track_a_tasks": [
+        "native 3D VQA on resampled prostate volumes (only if 8/4-bit loading works; unverified)"
+      ],
+      "usable_as_track_b_encoder": "image (3D ViT could be extracted; not documented as standalone)",
+      "known_limitations": [
+        "heavy; authors recommend A100 80GB",
+        "older LLM",
+        "CARES lists RadFM among models with trustworthiness issues"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://github.com/chaoyi-wu/RadFM",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12375113/",
+        "https://arxiv.org/abs/2308.02463"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "m3d-lamed",
+      "name": "M3D-LaMed (Phi-3-4B and Llama-2-7B variants)",
+      "family": "medical_lvlm",
+      "developer": "BAAI-DCAI (Bai, Du, Huang, Meng, Zhao)",
+      "release_date": "2024-04",
+      "paper_title": "M3D: Advancing 3D Medical Image Analysis with Multi-Modal Large Language Models",
+      "paper_doi_or_url": "https://arxiv.org/abs/2404.00578",
+      "peer_review_status": "preprint (venue not stated on repo)",
+      "repo_url": "https://github.com/BAAI-DCAI/M3D",
+      "weights_url": "https://huggingface.co/GoodBaiBai88/M3D-LaMed-Phi-3-4B ; https://huggingface.co/GoodBaiBai88/M3D-LaMed-Llama-2-7B",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "not stated (data from Radiopaedia, non-commercial ML use)",
+      "architecture": "3D ViT (M3D-CLIP) + projector + LLM (LoRA) + SegVol-based promptable segmentation module",
+      "params": "~4B (Phi-3) / ~7B (Llama-2)",
+      "image_input": "3D volume 1x32x256x256, normalized 0-1, .npy",
+      "text_encoder_or_llm": "Phi-3-mini-4B or Llama-2-7B",
+      "modalities_documented": "M3D-Data from Radiopaedia: M3D-Cap 120K image-text pairs, M3D-VQA, M3D-Seg, M3D-RefSeg (repo does not say CT-only)",
+      "mri_exposure": "not documented explicitly (Radiopaedia contains MRI cases; inference only)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "image-text retrieval",
+        "report generation",
+        "VQA",
+        "positioning/grounding",
+        "referring segmentation"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate-specific labels"
+      ],
+      "inference_vram_estimate": "~10-16 GB fp16 (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "native 3D VQA/report generation on prostate volumes resampled to 32x256x256",
+        "text-prompted 3D segmentation of prostate (zero-shot)"
+      ],
+      "usable_as_track_b_encoder": "image (M3D-CLIP 3D ViT; see m3d-clip)",
+      "known_limitations": [
+        "32-slice fixed depth",
+        "MRI coverage undocumented",
+        "not peer-reviewed per repo"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/BAAI-DCAI/M3D"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "m3d-clip",
+      "name": "M3D-CLIP",
+      "family": "medical_3d_clip",
+      "developer": "BAAI-DCAI",
+      "release_date": "2024-04",
+      "paper_title": "M3D (see m3d-lamed)",
+      "paper_doi_or_url": "https://arxiv.org/abs/2404.00578",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/BAAI-DCAI/M3D",
+      "weights_url": "https://huggingface.co/GoodBaiBai88/M3D-CLIP",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "not stated",
+      "architecture": "3D ViT image encoder + text encoder, contrastive",
+      "params": "not documented",
+      "image_input": "3D 32x256x256",
+      "text_encoder_or_llm": "not documented on repo page",
+      "modalities_documented": "M3D-Cap (Radiopaedia 3D)",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "3D image-text retrieval",
+        "zero-shot via text embeddings"
+      ],
+      "tasks_needing_adaptation": [
+        "classification heads"
+      ],
+      "inference_vram_estimate": "<4 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "3D image-report retrieval"
+      ],
+      "usable_as_track_b_encoder": "both (3D)",
+      "known_limitations": [
+        "MRI exposure undocumented"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/BAAI-DCAI/M3D"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "med-flamingo",
+      "name": "Med-Flamingo",
+      "family": "medical_lvlm",
+      "developer": "Stanford (snap-stanford)",
+      "release_date": "2023-07",
+      "paper_title": "Med-Flamingo: a Multimodal Medical Few-shot Learner",
+      "paper_doi_or_url": "https://arxiv.org/abs/2307.15189",
+      "peer_review_status": "preprint per repo (a workshop version may exist - unverified)",
+      "repo_url": "https://github.com/snap-stanford/med-flamingo",
+      "weights_url": "not linked on repo page (requires LLaMA-7B v1 weights separately)",
+      "availability": "public (code); weights location unverified",
+      "code_license": "not stated on page",
+      "weights_license": "unverified; depends on LLaMA-1 license",
+      "architecture": "OpenFlamingo (cross-attention) on LLaMA-7B",
+      "params": "~8-9B (estimate)",
+      "image_input": "2D interleaved multi-image (few-shot)",
+      "text_encoder_or_llm": "LLaMA-7B v1",
+      "modalities_documented": "not stated on repo",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "few-shot VQA"
+      ],
+      "tasks_needing_adaptation": [
+        "everything MRI-specific"
+      ],
+      "inference_vram_estimate": "~16-18 GB fp16 (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "legacy few-shot VQA baseline only"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "legacy, LLaMA-1 dependency",
+        "ProbMed/CARES show weak performance"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/snap-stanford/med-flamingo"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "huatuogpt-vision",
+      "name": "HuatuoGPT-Vision (7B; 34B sibling)",
+      "family": "medical_lvlm",
+      "developer": "FreedomIntelligence (CUHK-Shenzhen)",
+      "release_date": "2024-06",
+      "paper_title": "HuatuoGPT-Vision, Towards Injecting Medical Visual Knowledge into Multimodal LLMs at Scale",
+      "paper_doi_or_url": "https://arxiv.org/abs/2406.19280",
+      "peer_review_status": "preprint (EMNLP 2024 acceptance not re-verified)",
+      "repo_url": "https://github.com/FreedomIntelligence/HuatuoGPT-Vision",
+      "weights_url": "https://huggingface.co/FreedomIntelligence/HuatuoGPT-Vision-7B",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "Apache-2.0 (card)",
+      "architecture": "LLaVA-v1.5 architecture on Qwen2-7B",
+      "params": "~8B (HF metadata)",
+      "image_input": "2D",
+      "text_encoder_or_llm": "Qwen2-7B",
+      "modalities_documented": "PubMedVision (~1.3-2.15M entries from PubMed figures)",
+      "mri_exposure": "not documented on card",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "description"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI classification"
+      ],
+      "inference_vram_estimate": "~16 GB bf16 (estimate); ~6 GB 4-bit (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "2D slice VQA baseline"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "2D only",
+        "MRI undocumented"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/FreedomIntelligence/HuatuoGPT-Vision-7B"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "lingshu",
+      "name": "Lingshu (7B, 32B)",
+      "family": "medical_lvlm",
+      "developer": "Alibaba DAMO Academy (lingshu-medical-mllm)",
+      "release_date": "2025-06",
+      "paper_title": "Lingshu: A Generalist Foundation Model for Unified Multimodal Medical Understanding and Reasoning",
+      "paper_doi_or_url": "https://arxiv.org/abs/2506.07044",
+      "peer_review_status": "preprint",
+      "repo_url": "not checked",
+      "weights_url": "https://huggingface.co/lingshu-medical-mllm/Lingshu-7B",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "MIT (card)",
+      "architecture": "Qwen2.5-VL architecture (Qwen2_5_VLForConditionalGeneration)",
+      "params": "~8B (7B); 32B sibling",
+      "image_input": "2D, dynamic resolution, multi-image (inherited from Qwen2.5-VL; inference)",
+      "text_encoder_or_llm": "Qwen2.5 LLM",
+      "modalities_documented": ">12 modalities incl. X-ray, CT, MRI, ultrasound, histopathology, fundus, PET (card)",
+      "mri_exposure": "documented as supported modality on card; dataset details in paper not verified",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "report generation",
+        "medical text QA",
+        "reasoning"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate-specific scoring"
+      ],
+      "inference_vram_estimate": "7B: ~16-17 GB bf16 (estimate), ~6 GB 4-bit; 32B: ~64 GB bf16, ~18-20 GB 4-bit (estimate)",
+      "fits_rtx3090_24gb": "yes (7B); with_quantization (32B, tight)",
+      "suggested_track_a_tasks": [
+        "2D slice / multi-slice VQA",
+        "free-text findings"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "may produce inaccurate/harmful output (card)"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/lingshu-medical-mllm/Lingshu-7B"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "hulu-med",
+      "name": "Hulu-Med (7B; other sizes in model zoo)",
+      "family": "medical_lvlm",
+      "developer": "ZJU-AI4H (Zhejiang University)",
+      "release_date": "2025-10-08",
+      "paper_title": "Hulu-Med: A Transparent Generalist Model towards Holistic Medical Vision-Language Understanding",
+      "paper_doi_or_url": "https://arxiv.org/abs/2510.08668",
+      "peer_review_status": "preprint",
+      "repo_url": "not opened",
+      "weights_url": "https://huggingface.co/ZJU-AI4H/Hulu-Med-7B",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "Apache-2.0 (card)",
+      "architecture": "SigLIP-based encoder with 2D RoPE + Qwen2.5-7B",
+      "params": "~7-8B",
+      "image_input": "2D, 3D volumes (NIfTI), video, multi-image, interleaved",
+      "text_encoder_or_llm": "Qwen2.5-7B",
+      "modalities_documented": "14 modalities incl. CT, MRI, X-ray, US, PET...; 16.7M samples",
+      "mri_exposure": "documented (MRI among training modalities); no MRI-specific benchmark on card",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "2D/3D/video VQA",
+        "report generation",
+        "diagnosis via prompting"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate-specific scoring"
+      ],
+      "inference_vram_estimate": "~16-18 GB bf16 + volume tokens (estimate); 4-bit ~6-8 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "native NIfTI 3D VQA on prostate volumes",
+        "report generation"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "preprint",
+        "3D handling is slice/token-based (paper detail not verified)"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/ZJU-AI4H/Hulu-Med-7B"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "omnimri",
+      "name": "OmniMRI",
+      "family": "medical_lvlm",
+      "developer": "MGH / Harvard (I3T lab; He, ..., Fang Liu)",
+      "release_date": "2025-08 (preprint)",
+      "paper_title": "OmniMRI: A Unified Vision-Language Foundation Model for Generalist MRI Interpretation",
+      "paper_doi_or_url": "https://arxiv.org/abs/2508.17524",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/I3Tlab/OmniMRI",
+      "weights_url": "none ('Coming soon...' on repo)",
+      "availability": "not_released",
+      "code_license": "BSD-2-Clause (repo)",
+      "weights_license": "n/a",
+      "architecture": "unified vision-language autoregressive transformer (per search summary of paper)",
+      "params": "not documented",
+      "image_input": "not documented on repo",
+      "text_encoder_or_llm": "not documented",
+      "modalities_documented": "MRI only: 60 public datasets, 220k+ volumes, 19M slices (paper, via search)",
+      "mri_exposure": "MRI-native",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "reconstruction",
+        "segmentation",
+        "detection",
+        "diagnosis",
+        "report generation"
+      ],
+      "tasks_needing_adaptation": [
+        "n/a until released"
+      ],
+      "inference_vram_estimate": "unknown",
+      "fits_rtx3090_24gb": "unknown",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "no (not released)",
+      "known_limitations": [
+        "weights not released as of check"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/I3Tlab/OmniMRI"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "mr3d-vl",
+      "name": "Mr3D-VL",
+      "family": "medical_lvlm",
+      "developer": "Qiao, Wu, He, Shi (affiliation not checked)",
+      "release_date": "2026-08 (preprint)",
+      "paper_title": "Mr3D-VL: A generalist vision language foundation model for Multiparametric 3D Magnetic Resonance Imaging",
+      "paper_doi_or_url": "https://arxiv.org/abs/2608.12689",
+      "peer_review_status": "preprint",
+      "repo_url": "not found",
+      "weights_url": "not found",
+      "availability": "not_released",
+      "code_license": "n/a",
+      "weights_license": "n/a",
+      "architecture": "shared unsupervised-pretrained 3D encoder + 4D rotary PE + cross-modal projector + LLM",
+      "params": "~4B (abstract)",
+      "image_input": "multiparametric 3D MRI",
+      "text_encoder_or_llm": "not documented",
+      "modalities_documented": "MRI (brain tumour focus in abstract)",
+      "mri_exposure": "MRI-native (brain)",
+      "prostate_exposure": "not mentioned",
+      "native_tasks": [
+        "report generation",
+        "VQA"
+      ],
+      "tasks_needing_adaptation": [
+        "n/a"
+      ],
+      "inference_vram_estimate": "unknown",
+      "fits_rtx3090_24gb": "unknown",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "no (not released)",
+      "known_limitations": [
+        "no weights found"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://arxiv.org/abs/2608.12689"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "qwen2.5-vl",
+      "name": "Qwen2.5-VL (3B/7B/32B/72B)",
+      "family": "general_lvlm",
+      "developer": "Alibaba Qwen",
+      "release_date": "2025-01",
+      "paper_title": "Qwen2.5-VL Technical Report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2502.13923",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/QwenLM/Qwen2.5-VL",
+      "weights_url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "availability": "public",
+      "code_license": "Apache-2.0 (7B card)",
+      "weights_license": "Apache-2.0 for 7B (card); other sizes' licenses not checked (72B historically uses Qwen license - verify)",
+      "architecture": "native-resolution ViT + Qwen2.5 LLM",
+      "params": "3B / 7B(~8B) / 32B / 72B",
+      "image_input": "2D dynamic resolution (4-16384 visual tokens), multi-image, video",
+      "text_encoder_or_llm": "Qwen2.5",
+      "modalities_documented": "general natural images/documents/video",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "grounding (bbox/points JSON)",
+        "multi-image reasoning"
+      ],
+      "tasks_needing_adaptation": [
+        "any medical classification (OOD; inference)"
+      ],
+      "inference_vram_estimate": "7B ~17 GB bf16 (estimate); 3B ~8 GB; 32B 4-bit ~20 GB (estimate)",
+      "fits_rtx3090_24gb": "yes (3B/7B); with_quantization (32B)",
+      "suggested_track_a_tasks": [
+        "general-VLM baseline for slice/multi-slice VQA",
+        "bbox grounding of prostate"
+      ],
+      "usable_as_track_b_encoder": "no (vision tower extractable but undocumented use)",
+      "known_limitations": [
+        "A4-MR reports Qwen2.5-VL 3B/32B at chance on PI-RADS>=4 (preprint)"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+        "https://arxiv.org/abs/2610.13056"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "qwen3-vl",
+      "name": "Qwen3-VL (e.g. 8B Instruct)",
+      "family": "general_lvlm",
+      "developer": "Alibaba Qwen",
+      "release_date": "2025 (date not on card)",
+      "paper_title": "not checked",
+      "paper_doi_or_url": "not checked",
+      "peer_review_status": "n/a",
+      "repo_url": "https://github.com/QwenLM/Qwen3-VL (not opened)",
+      "weights_url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "Apache-2.0 (8B card)",
+      "architecture": "dense and MoE variants; ViT + Qwen3",
+      "params": "8B card lists ~9B",
+      "image_input": "2D, multi-image, video; 256K context",
+      "text_encoder_or_llm": "Qwen3",
+      "modalities_documented": "general",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "2D grounding",
+        "multi-image/video"
+      ],
+      "tasks_needing_adaptation": [
+        "medical tasks"
+      ],
+      "inference_vram_estimate": "~18-20 GB bf16 (estimate); ~7 GB 4-bit",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "general-VLM multi-slice VQA baseline"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "no medical training documented"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "qwen3.5",
+      "name": "Qwen3.5 (natively multimodal; 0.8B/2B/4B/9B/27B/35B-A3B/122B-A10B/397B-A17B)",
+      "family": "general_lvlm",
+      "developer": "Alibaba Qwen",
+      "release_date": "2026-02 (flagship 397B-A17B)",
+      "paper_title": "blog: Qwen3.5: Towards Native Multimodal Agents",
+      "paper_doi_or_url": "https://qwen.ai/blog?id=qwen3.5",
+      "peer_review_status": "n/a",
+      "repo_url": "https://github.com/QwenLM/Qwen3.5 (from search; not opened)",
+      "weights_url": "https://huggingface.co/collections/Qwen/qwen35",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "Apache-2.0 per secondary sources (individual small-model cards not opened)",
+      "architecture": "early-fusion multimodal, hybrid linear attention + MoE (large variants)",
+      "params": "see name",
+      "image_input": "image, video (details not verified)",
+      "text_encoder_or_llm": "Qwen3.5",
+      "modalities_documented": "general",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "multi-image/video"
+      ],
+      "tasks_needing_adaptation": [
+        "medical tasks"
+      ],
+      "inference_vram_estimate": "9B ~19 GB bf16 (estimate); 27B GPTQ-Int4 ~16-18 GB (estimate)",
+      "fits_rtx3090_24gb": "yes (<=9B); with_quantization (27B, 35B-A3B)",
+      "suggested_track_a_tasks": [
+        "newest general-VLM baseline (9B)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "small-model cards not opened; Qwen4 releases (Nov-Dec 2026) reported by Wikipedia - unverified"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/collections/Qwen/qwen35"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "gemma-3",
+      "name": "Gemma 3 (4B/12B/27B multimodal; 1B text)",
+      "family": "general_lvlm",
+      "developer": "Google DeepMind",
+      "release_date": "2025-03 (not on card)",
+      "paper_title": "Gemma 3 Technical Report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2503.19786",
+      "peer_review_status": "preprint",
+      "repo_url": "n/a",
+      "weights_url": "https://huggingface.co/google/gemma-3-4b-it",
+      "availability": "gated",
+      "code_license": "n/a",
+      "weights_license": "Gemma Terms of Use (gated on HF)",
+      "architecture": "decoder-only + SigLIP vision encoder (encoder not named on card)",
+      "params": "1/4/12/27B",
+      "image_input": "2D 896x896, 256 tokens/image; 128K context",
+      "text_encoder_or_llm": "Gemma 3",
+      "modalities_documented": "general",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "captioning"
+      ],
+      "tasks_needing_adaptation": [
+        "medical"
+      ],
+      "inference_vram_estimate": "4B ~9 GB bf16; 12B ~25 GB bf16 / ~8 GB 4-bit (estimates)",
+      "fits_rtx3090_24gb": "yes (4B); with_quantization (12B, 27B)",
+      "suggested_track_a_tasks": [
+        "ablation control vs MedGemma (same backbone)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "MedGemma 1.5 card: Gemma 3 4B 51.1 on internal MRI classification"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/google/gemma-3-4b-it"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "gemma-4",
+      "name": "Gemma 4 (E2B/E4B/12B Unified/26B-A4B/31B)",
+      "family": "general_lvlm",
+      "developer": "Google DeepMind",
+      "release_date": "2026-04-02",
+      "paper_title": "Gemma 4 technical report",
+      "paper_doi_or_url": "https://arxiv.org/abs/2607.02770 (linked from card; not opened)",
+      "peer_review_status": "preprint",
+      "repo_url": "n/a",
+      "weights_url": "https://huggingface.co/google/gemma-4-E4B-it",
+      "availability": "public",
+      "code_license": "n/a",
+      "weights_license": "Apache-2.0 (card)",
+      "architecture": "decoder + ~150M vision encoder (E4B), variable aspect ratio, token budgets 70-1120",
+      "params": "E4B ~8B total / 4.5B effective",
+      "image_input": "2D variable resolution, video (60 s @1fps), audio (small models)",
+      "text_encoder_or_llm": "Gemma 4",
+      "modalities_documented": "general",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "OCR",
+        "tool calling"
+      ],
+      "tasks_needing_adaptation": [
+        "medical"
+      ],
+      "inference_vram_estimate": "E4B ~16-17 GB bf16 (estimate)",
+      "fits_rtx3090_24gb": "yes (E2B/E4B); with_quantization (26B-A4B, 31B)",
+      "suggested_track_a_tasks": [
+        "control vs MedGemma 2 (same backbone)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "no medical training"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/google/gemma-4-E4B-it"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "internvl3.5",
+      "name": "InternVL3.5 (e.g. 8B)",
+      "family": "general_lvlm",
+      "developer": "OpenGVLab / Shanghai AI Lab",
+      "release_date": "2025-08",
+      "paper_title": "InternVL3.5",
+      "paper_doi_or_url": "https://arxiv.org/abs/2508.18265 (ID from memory - unverified)",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/OpenGVLab/InternVL",
+      "weights_url": "https://huggingface.co/OpenGVLab/InternVL3_5-8B",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "Apache-2.0 (card)",
+      "architecture": "InternViT-300M + Qwen3 LLM (8B variant)",
+      "params": "8.5B (0.3B vision + 8.2B LLM)",
+      "image_input": "2D dynamic tiling 448x448 (up to 12 tiles + thumbnail), multi-image, video",
+      "text_encoder_or_llm": "Qwen3 / GPT-OSS series",
+      "modalities_documented": "general",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA",
+        "multi-image"
+      ],
+      "tasks_needing_adaptation": [
+        "medical"
+      ],
+      "inference_vram_estimate": "~18 GB bf16 (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "general-VLM baseline (strong on RadImageNet-VQA per that preprint)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "RadImageNet-VQA: fine-grained pathology ID weak"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/OpenGVLab/InternVL3_5-8B"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "llava-onevision",
+      "name": "LLaVA-OneVision (0.5B/7B/72B)",
+      "family": "general_lvlm",
+      "developer": "LLaVA team / lmms-lab",
+      "release_date": "2024-08",
+      "paper_title": "LLaVA-OneVision: Easy Visual Task Transfer",
+      "paper_doi_or_url": "https://arxiv.org/abs/2408.03326",
+      "peer_review_status": "preprint (TMLR status not verified)",
+      "repo_url": "https://github.com/LLaVA-VL/LLaVA-NeXT",
+      "weights_url": "https://huggingface.co/lmms-lab/llava-onevision-qwen2-7b-ov",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "Apache-2.0 (card)",
+      "architecture": "SigLIP SO400M + Qwen2",
+      "params": "0.5/7(~8)/72B",
+      "image_input": "2D single/multi-image, video",
+      "text_encoder_or_llm": "Qwen2",
+      "modalities_documented": "general",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "VQA"
+      ],
+      "tasks_needing_adaptation": [
+        "medical"
+      ],
+      "inference_vram_estimate": "7B ~16 GB bf16 (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "older general baseline (low priority)"
+      ],
+      "usable_as_track_b_encoder": "no",
+      "known_limitations": [
+        "superseded"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://huggingface.co/lmms-lab/llava-onevision-qwen2-7b-ov"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "openai-clip",
+      "name": "OpenAI CLIP",
+      "family": "general_clip",
+      "developer": "OpenAI",
+      "release_date": "2021-01",
+      "paper_title": "Learning Transferable Visual Models From Natural Language Supervision",
+      "paper_doi_or_url": "https://arxiv.org/abs/2103.00020",
+      "peer_review_status": "peer-reviewed (ICML 2021 - from memory)",
+      "repo_url": "https://github.com/openai/CLIP",
+      "weights_url": "via clip.available_models() / HF openai/clip-*",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "MIT repo; model card restricts deployed use (card not opened)",
+      "architecture": "dual encoder (ResNet / ViT image, transformer text)",
+      "params": "~150M (ViT-B) to ~430M (ViT-L) (estimate)",
+      "image_input": "2D 224 or 336",
+      "text_encoder_or_llm": "GPT-style text transformer, 77 tokens",
+      "modalities_documented": "natural web images",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "any medical task"
+      ],
+      "inference_vram_estimate": "<2 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "lower-bound zero-shot baseline"
+      ],
+      "usable_as_track_b_encoder": "both (general-domain reference)",
+      "known_limitations": [
+        "no medical exposure"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/openai/CLIP"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "openclip",
+      "name": "OpenCLIP (LAION-2B / DataComp / SigLIP weights)",
+      "family": "general_clip",
+      "developer": "mlfoundations / LAION",
+      "release_date": "2021+",
+      "paper_title": "Reproducible scaling laws for contrastive language-image learning",
+      "paper_doi_or_url": "https://arxiv.org/abs/2212.07143",
+      "peer_review_status": "peer-reviewed (CVPR 2023 - from memory)",
+      "repo_url": "https://github.com/mlfoundations/open_clip",
+      "weights_url": "HF hub (open_clip tag)",
+      "availability": "public",
+      "code_license": "not shown in fetched excerpt (MIT expected - verify)",
+      "weights_license": "per checkpoint",
+      "architecture": "CLIP/SigLIP/SigLIP2 dual encoders",
+      "params": "ViT-B to ViT-bigG",
+      "image_input": "2D 224-384",
+      "text_encoder_or_llm": "transformer text encoder",
+      "modalities_documented": "web images",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "medical"
+      ],
+      "inference_vram_estimate": "<1-6 GB depending on size",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "general CLIP baseline"
+      ],
+      "usable_as_track_b_encoder": "both; also the loader framework for BiomedCLIP/UniMed-CLIP",
+      "known_limitations": [
+        "no medical exposure"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/mlfoundations/open_clip"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "siglip2",
+      "name": "SigLIP 2 (e.g. so400m-patch14-384)",
+      "family": "general_clip",
+      "developer": "Google",
+      "release_date": "2025-02",
+      "paper_title": "SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features",
+      "paper_doi_or_url": "https://arxiv.org/abs/2502.14786",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/google-research/big_vision (not opened)",
+      "weights_url": "https://huggingface.co/google/siglip2-so400m-patch14-384",
+      "availability": "public",
+      "code_license": "n/a",
+      "weights_license": "Apache-2.0",
+      "architecture": "SigLIP sigmoid-loss dual encoder",
+      "params": "~1B (so400m pair, F32)",
+      "image_input": "2D 384 (from name)",
+      "text_encoder_or_llm": "SigLIP text tower",
+      "modalities_documented": "WebLI",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval",
+        "VLM vision encoder"
+      ],
+      "tasks_needing_adaptation": [
+        "medical"
+      ],
+      "inference_vram_estimate": "~2-4 GB fp16 (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "general control for MedSigLIP"
+      ],
+      "usable_as_track_b_encoder": "both (strong general encoder; dense features)",
+      "known_limitations": [
+        "no medical training"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/google/siglip2-so400m-patch14-384"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "biomedclip",
+      "name": "BiomedCLIP (PubMedBERT_256-vit_base_patch16_224)",
+      "family": "medical_clip",
+      "developer": "Microsoft",
+      "release_date": "2023",
+      "paper_title": "A Multimodal Biomedical Foundation Model Trained from Fifteen Million Image-Text Pairs",
+      "paper_doi_or_url": "https://doi.org/10.1056/AIoa2400640",
+      "peer_review_status": "peer-reviewed (NEJM AI 2(1), 2024/2025)",
+      "repo_url": "n/a (open_clip)",
+      "weights_url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "MIT; research-only intended use, any deployed use out of scope (card)",
+      "architecture": "ViT-B/16 + PubMedBERT",
+      "params": "~200M (estimate)",
+      "image_input": "2D 224x224",
+      "text_encoder_or_llm": "PubMedBERT (256 tokens)",
+      "modalities_documented": "PMC-15M figures (microscopy, radiography, histology...)",
+      "mri_exposure": "not explicitly listed; card example uses 'brain MRI' label",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI-specific classification heads/prompt tuning"
+      ],
+      "inference_vram_estimate": "<2 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot slice classification baseline",
+        "retrieval"
+      ],
+      "usable_as_track_b_encoder": "both (widely used baseline; 224 px limits detail)",
+      "known_limitations": [
+        "English only",
+        "low resolution"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "pubmedclip",
+      "name": "PubMedCLIP",
+      "family": "medical_clip",
+      "developer": "Eslami, Meinel, de Melo (HPI)",
+      "release_date": "2021-12 (preprint) / 2023",
+      "paper_title": "PubMedCLIP: How Much Does CLIP Benefit Visual Question Answering in the Medical Domain?",
+      "paper_doi_or_url": "https://aclanthology.org/2023.findings-eacl.88/ (anthology ID not re-verified)",
+      "peer_review_status": "peer-reviewed (Findings of EACL 2023)",
+      "repo_url": "https://github.com/sarahESL/PubMedCLIP",
+      "weights_url": "not stated on repo page (HF mirror flaviagiammarino/pubmed-clip-vit-base-patch32 unverified)",
+      "availability": "public (code); weights location unverified",
+      "code_license": "MIT",
+      "weights_license": "unverified",
+      "architecture": "CLIP fine-tuned on ROCO",
+      "params": "~150M (estimate)",
+      "image_input": "2D 224",
+      "text_encoder_or_llm": "CLIP text",
+      "modalities_documented": "ROCO (PubMed radiology figures)",
+      "mri_exposure": "not documented (ROCO contains radiology incl. MRI - inference)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "VQA encoder"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI tasks"
+      ],
+      "inference_vram_estimate": "<1 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "legacy zero-shot baseline"
+      ],
+      "usable_as_track_b_encoder": "both (weak, legacy)",
+      "known_limitations": [
+        "small, old"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/sarahESL/PubMedCLIP"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medclip",
+      "name": "MedCLIP",
+      "family": "medical_clip",
+      "developer": "Wang, Wu, Agarwal, Sun (UIUC)",
+      "release_date": "2022-10",
+      "paper_title": "MedCLIP: Contrastive Learning from Unpaired Medical Images and Text",
+      "paper_doi_or_url": "https://arxiv.org/abs/2210.10163",
+      "peer_review_status": "peer-reviewed (EMNLP 2022)",
+      "repo_url": "https://github.com/RyanWangZf/MedCLIP",
+      "weights_url": "via pip package from_pretrained (host not stated)",
+      "availability": "public",
+      "code_license": "not stated on page",
+      "weights_license": "not stated",
+      "architecture": "ResNet-50 or ViT image + BioClinicalBERT-style text (text encoder not verified)",
+      "params": "not documented",
+      "image_input": "2D chest X-ray",
+      "text_encoder_or_llm": "not verified",
+      "modalities_documented": "chest X-ray (examples/CheXpert classes)",
+      "mri_exposure": "none documented (CXR model)",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "zero-shot CXR classification"
+      ],
+      "tasks_needing_adaptation": [
+        "any MRI task"
+      ],
+      "inference_vram_estimate": "<1 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "no (CXR-only; not suitable)",
+      "known_limitations": [
+        "CXR-only; license unclear"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/RyanWangZf/MedCLIP"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "pmc-clip",
+      "name": "PMC-CLIP",
+      "family": "medical_clip",
+      "developer": "Lin, Zhao, Zhang, Wu, Zhang, Wang, Xie (SJTU)",
+      "release_date": "2023-03",
+      "paper_title": "PMC-CLIP: Contrastive Language-Image Pre-training using Biomedical Documents",
+      "paper_doi_or_url": "https://arxiv.org/abs/2303.07240",
+      "peer_review_status": "peer-reviewed (MICCAI 2023)",
+      "repo_url": "https://github.com/WeixiongLin/PMC-CLIP",
+      "weights_url": "HF datasets/axiong/pmc_oa_beta ; Baidu",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "not stated separately",
+      "architecture": "ResNet-50 (RN50_fusion4) image + BERT-style text",
+      "params": "not documented",
+      "image_input": "2D 224 (estimate)",
+      "text_encoder_or_llm": "not named on repo",
+      "modalities_documented": "PMC-OA (PubMed Central figures)",
+      "mri_exposure": "not documented",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI tasks"
+      ],
+      "inference_vram_estimate": "<1 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "legacy retrieval baseline"
+      ],
+      "usable_as_track_b_encoder": "both (legacy)",
+      "known_limitations": [
+        "older RN50"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/WeixiongLin/PMC-CLIP"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "unimed-clip",
+      "name": "UniMed-CLIP",
+      "family": "medical_clip",
+      "developer": "MBZUAI (Khattak et al.)",
+      "release_date": "2024-12",
+      "paper_title": "UniMed-CLIP: Towards a Unified Image-Text Pretraining Paradigm for Diverse Medical Imaging Modalities",
+      "paper_doi_or_url": "https://arxiv.org/abs/2412.10372",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/mbzuai-oryx/UniMed-CLIP",
+      "weights_url": "SharePoint folder linked from repo (not HF)",
+      "availability": "public",
+      "code_license": "LICENSE file present; type not extracted",
+      "weights_license": "not stated",
+      "architecture": "MetaCLIP-initialized ViT-B/16 or ViT-L/14 + BiomedBERT",
+      "params": "not documented",
+      "image_input": "2D 224 (B/16) or 336 (L/14)",
+      "text_encoder_or_llm": "BiomedBERT base/large (256 tokens)",
+      "modalities_documented": "UniMed 5.3M pairs: X-ray, CT, MRI, ultrasound, pathology, fundus",
+      "mri_exposure": "documented (MRI is one of 6 modalities; subset size not given)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "3D aggregation"
+      ],
+      "inference_vram_estimate": "<2-3 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot slice classification"
+      ],
+      "usable_as_track_b_encoder": "both",
+      "known_limitations": [
+        "license unclear",
+        "weights on SharePoint"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/mbzuai-oryx/UniMed-CLIP"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medimageinsight",
+      "name": "MedImageInsight (open version)",
+      "family": "medical_clip",
+      "developer": "Microsoft",
+      "release_date": "2024-10",
+      "paper_title": "MedImageInsight: An Open-Source Embedding Model for General Domain Medical Imaging",
+      "paper_doi_or_url": "https://arxiv.org/abs/2410.06542",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/microsoft/healthcareai-examples",
+      "weights_url": "Azure AI Foundry catalog (https://ai.azure.com/catalog/models/MedImageInsight); unofficial mirror huggingface.co/lion-ai/MedImageInsights",
+      "availability": "public (via Azure ML/Foundry asset; Premium version closed-weight preview)",
+      "code_license": "MIT (catalog, per search)",
+      "weights_license": "MIT for open version per Foundry catalog (secondary); unofficial HF mirror tagged MIT",
+      "architecture": "Florence-derived: 360M image encoder + 252M language encoder (per Microsoft Research page via search)",
+      "params": "~0.6B",
+      "image_input": "2D",
+      "text_encoder_or_llm": "252M language encoder",
+      "modalities_documented": "X-ray, CT, MRI, dermoscopy, OCT, fundus, ultrasound, histopathology, mammography (abstract)",
+      "mri_exposure": "documented (MRI among modalities)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "retrieval",
+        "embeddings"
+      ],
+      "tasks_needing_adaptation": [
+        "3D aggregation"
+      ],
+      "inference_vram_estimate": "~2-3 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot slice classification",
+        "retrieval"
+      ],
+      "usable_as_track_b_encoder": "both",
+      "known_limitations": [
+        "official access via Azure deployment is cumbersome; HF copy is unofficial"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://arxiv.org/abs/2410.06542",
+        "https://huggingface.co/lion-ai/MedImageInsights",
+        "https://ai.azure.com/catalog/models/MedImageInsight"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "radclip",
+      "name": "RadCLIP",
+      "family": "medical_clip",
+      "developer": "Lu, Li, Parikh, Dillman, He (Cincinnati Children's)",
+      "release_date": "2024-03 (preprint) / 2025",
+      "paper_title": "RadCLIP: Enhancing Radiologic Image Analysis through Contrastive Language-Image Pre-training",
+      "paper_doi_or_url": "https://doi.org/10.1109/TNNLS.2025.3568036",
+      "peer_review_status": "peer-reviewed (IEEE TNNLS 2025)",
+      "repo_url": "https://github.com/luzhixiu/RadCLIP",
+      "weights_url": "https://huggingface.co/zluvolyote/RadCLIP",
+      "availability": "public",
+      "code_license": "not stated",
+      "weights_license": "not stated",
+      "architecture": "CLIP dual encoder: fine-tuned 2D image encoder + frozen text encoder + attention slice-pooling adapter for 3D",
+      "params": "not documented",
+      "image_input": "2D slices; 3D via slice pooling",
+      "text_encoder_or_llm": "frozen (unnamed)",
+      "modalities_documented": "1.15M 2D + 52,766 3D pairs; X-ray, CT, MRI from 14 public collections",
+      "mri_exposure": "documented (MRI included)",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot classification",
+        "image-text matching"
+      ],
+      "tasks_needing_adaptation": [
+        "prostate labels"
+      ],
+      "inference_vram_estimate": "<4 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "zero-shot 2D/3D classification"
+      ],
+      "usable_as_track_b_encoder": "both (slice-pooling adapter fits multi-slice MRI)",
+      "known_limitations": [
+        "no license stated - clarify before use"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/luzhixiu/RadCLIP",
+        "https://arxiv.org/abs/2403.09948"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "ct-clip",
+      "name": "CT-CLIP",
+      "family": "medical_3d_clip",
+      "developer": "Hamamci et al.",
+      "release_date": "2024-03",
+      "paper_title": "Developing generalist foundation models from a multimodal dataset for 3D computed tomography",
+      "paper_doi_or_url": "https://arxiv.org/abs/2403.17834",
+      "peer_review_status": "preprint per repo",
+      "repo_url": "https://github.com/ibrahimethemhamamci/CT-CLIP",
+      "weights_url": "HF CT-RATE dataset repo (gating not stated)",
+      "availability": "public",
+      "code_license": "CC-BY-NC-SA 4.0",
+      "weights_license": "CC-BY-NC-SA 4.0",
+      "architecture": "3D CT-ViT image encoder + text encoder",
+      "params": "not documented",
+      "image_input": "3D chest CT",
+      "text_encoder_or_llm": "CXR-BERT (from memory - unverified)",
+      "modalities_documented": "CT-RATE: 25,692 non-contrast chest CT volumes, 21,304 patients",
+      "mri_exposure": "none (CT only)",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "zero-shot 18-pathology chest CT classification",
+        "retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "any MRI use"
+      ],
+      "inference_vram_estimate": "unknown; training used A100-80GB",
+      "fits_rtx3090_24gb": "unknown (inference likely yes - estimate)",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "image (3D, but CT-only domain gap - low priority)",
+      "known_limitations": [
+        "non-commercial",
+        "chest CT only"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/ibrahimethemhamamci/CT-CLIP"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "merlin",
+      "name": "Merlin",
+      "family": "medical_3d_clip",
+      "developer": "Stanford MIMI",
+      "release_date": "2024-06 (preprint); Nature 2026",
+      "paper_title": "Merlin (3D VLM for CT)",
+      "paper_doi_or_url": "https://doi.org/10.1038/s41586-026-10181-8",
+      "peer_review_status": "peer-reviewed (Nature 2026, per repo)",
+      "repo_url": "https://github.com/StanfordMIMI/Merlin",
+      "weights_url": "https://huggingface.co/stanfordmimi/Merlin",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "MIT (HF tag)",
+      "architecture": "3D (I3) ResNet image encoder + Clinical Longformer text (inferred from checkpoint filename)",
+      "params": "not documented",
+      "image_input": "3D abdominal CT (NIfTI)",
+      "text_encoder_or_llm": "Clinical Longformer (inferred)",
+      "modalities_documented": "abdominal CT + EHR + reports",
+      "mri_exposure": "none",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "embeddings",
+        "phenotype classification",
+        "report generation"
+      ],
+      "tasks_needing_adaptation": [
+        "MRI"
+      ],
+      "inference_vram_estimate": "unknown",
+      "fits_rtx3090_24gb": "unknown",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "image (3D CT; domain gap)",
+      "known_limitations": [
+        "CT only"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/StanfordMIMI/Merlin",
+        "https://huggingface.co/stanfordmimi/Merlin"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "decipher-mr",
+      "name": "Decipher-MR",
+      "family": "medical_3d_clip",
+      "developer": "GE HealthCare (Yang et al.)",
+      "release_date": "2025-09 (preprint); npj Digit Med 2026",
+      "paper_title": "Decipher-MR: a vision-language foundation model for 3D MRI representations",
+      "paper_doi_or_url": "https://www.nature.com/articles/s41746-026-02596-4",
+      "peer_review_status": "peer-reviewed (npj Digital Medicine, per search)",
+      "repo_url": "none",
+      "weights_url": "none",
+      "availability": "not_released",
+      "code_license": "n/a",
+      "weights_license": "n/a (paper: weights may not be shared for safety/IP/commercial reasons)",
+      "architecture": "3D ViT (8x8x8 patches), SSL + report contrastive",
+      "params": "not documented",
+      "image_input": "3D MRI series",
+      "text_encoder_or_llm": "not documented",
+      "modalities_documented": "203k MRI series / 22.6k studies, diverse regions",
+      "mri_exposure": "MRI-native",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "zero-shot retrieval",
+        "embeddings"
+      ],
+      "tasks_needing_adaptation": [
+        "n/a"
+      ],
+      "inference_vram_estimate": "unknown",
+      "fits_rtx3090_24gb": "unknown",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "no (not released)",
+      "known_limitations": [
+        "weights not shared"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://arxiv.org/abs/2509.21249"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "a4-mr",
+      "name": "A4-MR",
+      "family": "medical_3d_clip",
+      "developer": "GE HealthCare / AWS authors (D'souza et al.)",
+      "release_date": "2026-10 (preprint)",
+      "paper_title": "A4-MR: Abnormality Aware Anatomical Alignment for MR",
+      "paper_doi_or_url": "https://arxiv.org/abs/2610.13056",
+      "peer_review_status": "preprint",
+      "repo_url": "none found",
+      "weights_url": "none found",
+      "availability": "not_released",
+      "code_license": "n/a",
+      "weights_license": "n/a",
+      "architecture": "3D vision-language FM, anatomy-level alignment",
+      "params": "not documented",
+      "image_input": "3D MRI",
+      "text_encoder_or_llm": "not documented",
+      "modalities_documented": "~50k MRI studies (491k series), ~half with reports",
+      "mri_exposure": "MRI-native",
+      "prostate_exposure": "evaluated on prostate PI-RADS>=4 (balanced acc 60.0, weak)",
+      "native_tasks": [
+        "abnormality detection",
+        "segmentation (frozen encoder)",
+        "localization"
+      ],
+      "tasks_needing_adaptation": [
+        "n/a"
+      ],
+      "inference_vram_estimate": "unknown",
+      "fits_rtx3090_24gb": "unknown",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "no (not released)",
+      "known_limitations": [
+        "not released; useful mainly as evidence that zero-shot VLMs are at chance on PI-RADS>=4"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://arxiv.org/abs/2610.13056"
+      ],
+      "source_area": "model_audit",
+      "lead_spot_check": "Lead check: arXiv record and Table 8 confirmed."
+    },
+    {
+      "id": "biomedparse",
+      "name": "BiomedParse (v1 2D; v2 3D)",
+      "family": "segmentation_foundation",
+      "developer": "Microsoft",
+      "release_date": "2024-05 (v1 preprint); v2 2025",
+      "paper_title": "A foundation model for joint segmentation, detection and recognition of biomedical objects across nine modalities",
+      "paper_doi_or_url": "https://doi.org/10.1038/s41592-024-02499-w",
+      "peer_review_status": "peer-reviewed (Nature Methods 22:166-176, 2025) for v1",
+      "repo_url": "https://github.com/microsoft/BiomedParse",
+      "weights_url": "https://huggingface.co/microsoft/BiomedParse (biomedparse_v2.ckpt ~4.46 GB)",
+      "availability": "gated",
+      "code_license": "Apache-2.0",
+      "weights_license": "not stated (HF card shows cc-by-nc-sa-4.0 for dataset only); research use only, not for clinical use",
+      "architecture": "text-prompted segmentation/detection transformer (v1 SEEM-style; v2 3D slice-wise with neighbour context as RGB)",
+      "params": "not documented",
+      "image_input": "v1: 2D 1024x1024 8-bit; v2: 3D NPZ volumes processed slice by slice",
+      "text_encoder_or_llm": "text prompt encoder (details not on card)",
+      "modalities_documented": "v1: 9 modalities incl. MRI (FLAIR/T1-Gd/T2); v2: CT, MRI, US, PET, 3D microscopy",
+      "mri_exposure": "documented",
+      "prostate_exposure": "documented: v2 MRI targets include prostate transition zone and prostate lesion; CT prostate",
+      "native_tasks": [
+        "text-prompted segmentation",
+        "object existence detection",
+        "recognition"
+      ],
+      "tasks_needing_adaptation": [
+        "csPCa classification (derive from masks)"
+      ],
+      "inference_vram_estimate": "unknown; reduce --slice_batch_size if limited (repo); likely <16 GB (estimate)",
+      "fits_rtx3090_24gb": "yes (likely; estimate)",
+      "suggested_track_a_tasks": [
+        "zero-shot text-prompted prostate gland / TZ / lesion segmentation (Dice vs PI-CAI/PROSTATEx masks)"
+      ],
+      "usable_as_track_b_encoder": "image (segmentation backbone; not a CLIP)",
+      "known_limitations": [
+        "v2 trained on CVPR 2025 text-guided 3D seg challenge data - possible overlap with public prostate sets (check for leakage)"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://github.com/microsoft/BiomedParse",
+        "https://huggingface.co/microsoft/BiomedParse"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medsam",
+      "name": "MedSAM",
+      "family": "segmentation_foundation",
+      "developer": "Bo Wang lab (Ma et al.)",
+      "release_date": "2023-04 (preprint); 2024-01",
+      "paper_title": "Segment anything in medical images",
+      "paper_doi_or_url": "https://doi.org/10.1038/s41467-024-44824-z",
+      "peer_review_status": "peer-reviewed (Nature Communications 15:654, 2024)",
+      "repo_url": "https://github.com/bowang-lab/MedSAM",
+      "weights_url": "Google Drive (README)",
+      "availability": "public",
+      "code_license": "Apache-2.0",
+      "weights_license": "not stated separately",
+      "architecture": "SAM ViT-B fine-tuned, box prompt",
+      "params": "~94M (SAM ViT-B; estimate)",
+      "image_input": "2D 1024x1024 + box",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "multi-modality incl. MRI (abstract reportedly 1.57M image-mask pairs, 10 modalities - abstract not opened)",
+      "mri_exposure": "documented in paper (not re-opened)",
+      "prostate_exposure": "not verified",
+      "native_tasks": [
+        "box-prompted 2D segmentation"
+      ],
+      "tasks_needing_adaptation": [
+        "automatic (promptless) segmentation"
+      ],
+      "inference_vram_estimate": "<4 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "box-prompted prostate/lesion segmentation"
+      ],
+      "usable_as_track_b_encoder": "image (SAM encoder)",
+      "known_limitations": [
+        "needs box prompts"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/bowang-lab/MedSAM"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "medsam2",
+      "name": "MedSAM2",
+      "family": "segmentation_foundation",
+      "developer": "Bo Wang lab (Ma et al.)",
+      "release_date": "2025-04",
+      "paper_title": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+      "paper_doi_or_url": "https://arxiv.org/abs/2504.03600",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/bowang-lab/MedSAM2",
+      "weights_url": "https://huggingface.co/wanglab/MedSAM2",
+      "availability": "public",
+      "code_license": "Apache-2.0",
+      "weights_license": "not stated",
+      "architecture": "SAM2.1 Hiera-tiny fine-tuned; box prompt on a slice propagated through volume",
+      "params": "~39M (Hiera-T; estimate)",
+      "image_input": "3D volumes (D,H,W npz) and video",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "455k 3D image-mask pairs + 76k frames; CT, MRI (liver MRI lesions), echo video",
+      "mri_exposure": "documented",
+      "prostate_exposure": "not mentioned",
+      "native_tasks": [
+        "box-prompted 3D segmentation"
+      ],
+      "tasks_needing_adaptation": [
+        "promptless segmentation"
+      ],
+      "inference_vram_estimate": "<8 GB (estimate); CPU-capable efficient variant",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "box-prompted 3D gland/lesion segmentation"
+      ],
+      "usable_as_track_b_encoder": "image (Hiera features)",
+      "known_limitations": [
+        "prompt required"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://github.com/bowang-lab/MedSAM2",
+        "https://arxiv.org/abs/2504.03600"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "sam-med3d",
+      "name": "SAM-Med3D (-turbo)",
+      "family": "segmentation_foundation",
+      "developer": "Shanghai AI Lab (uni-medical)",
+      "release_date": "2023-10",
+      "paper_title": "SAM-Med3D: Towards General-purpose Segmentation Models for Volumetric Medical Images",
+      "paper_doi_or_url": "https://arxiv.org/abs/2310.15161",
+      "peer_review_status": "ECCV 2024 BIC workshop (oral)",
+      "repo_url": "https://github.com/uni-medical/SAM-Med3D",
+      "weights_url": "HF / Google Drive (sam_med3d_turbo.pth)",
+      "availability": "public",
+      "code_license": "Apache-2.0",
+      "weights_license": "not stated",
+      "architecture": "fully 3D promptable SAM-style model",
+      "params": "not documented",
+      "image_input": "3D volume + point prompts (128^3 crops - not on README, unverified)",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "SA-Med3D-140K: ~22K 3D images, 143K masks, 245 categories, multiple modalities",
+      "mri_exposure": "not explicitly listed on README",
+      "prostate_exposure": "not documented",
+      "native_tasks": [
+        "point-prompted 3D segmentation"
+      ],
+      "tasks_needing_adaptation": [
+        "promptless"
+      ],
+      "inference_vram_estimate": "<8 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "point-prompted gland segmentation"
+      ],
+      "usable_as_track_b_encoder": "image (3D)",
+      "known_limitations": [
+        "prompt points derived from GT in eval"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/uni-medical/SAM-Med3D",
+        "https://arxiv.org/abs/2310.15161"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "triad",
+      "name": "Triad",
+      "family": "mri_or_3d_foundation",
+      "developer": "Emory (Wang, ..., Xiaofeng Yang)",
+      "release_date": "2025-02 (preprint); 2026 MedIA",
+      "paper_title": "Triad: Vision Foundation Model for 3D Magnetic Resonance Imaging",
+      "paper_doi_or_url": "https://doi.org/10.1016/j.media.2026.103992",
+      "peer_review_status": "peer-reviewed (Medical Image Analysis 110:103992, 2026, per repo/search)",
+      "repo_url": "https://github.com/wangshansong1/Triad",
+      "weights_url": "Google Drive links in README (PlainConvUNet MAE/SimMIM, Swin-B MAE/SimMIM)",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "not separately stated (MIT repo)",
+      "architecture": "autoencoder SSL (MAE/SimMIM) for nnU-Net PlainConvUNet and Swin-B",
+      "params": "not documented",
+      "image_input": "3D MRI",
+      "text_encoder_or_llm": "organ-independent imaging descriptions used in pretraining (no text encoder released)",
+      "modalities_documented": "131,170 3D MRI volumes (19,721 patients, 36 datasets): breast, brain, prostate",
+      "mri_exposure": "MRI-native",
+      "prostate_exposure": "documented (prostate one of three organs; counts not on README)",
+      "native_tasks": [
+        "initialization for segmentation/classification/registration"
+      ],
+      "tasks_needing_adaptation": [
+        "all tasks need fine-tuning/heads"
+      ],
+      "inference_vram_estimate": "<8-12 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "image (3D MRI incl. prostate - strong candidate)",
+      "known_limitations": [
+        "no text alignment"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/wangshansong1/Triad",
+        "https://arxiv.org/abs/2502.14064"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "mri-core",
+      "name": "MRI-CORE",
+      "family": "mri_or_3d_foundation",
+      "developer": "Duke (Mazurowski lab)",
+      "release_date": "2025-06",
+      "paper_title": "MRI-CORE: A Foundation Model for Magnetic Resonance Imaging",
+      "paper_doi_or_url": "https://arxiv.org/abs/2506.12186",
+      "peer_review_status": "preprint",
+      "repo_url": "https://github.com/mazurowski-lab/mri_foundation",
+      "weights_url": "Google Drive (README)",
+      "availability": "public",
+      "code_license": "Apache-2.0 (code and models)",
+      "weights_license": "Apache-2.0",
+      "architecture": "SAM ViT-B initialized, DINOv2 SSL",
+      "params": "~90M (ViT-B; estimate)",
+      "image_input": "2D slices 1024x1024 normalized [0,1]",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "6M+ slices, 110k+ MRI volumes, 18 body locations (Duke single institution; paper via search)",
+      "mri_exposure": "MRI-native",
+      "prostate_exposure": "not documented (body regions not listed on README)",
+      "native_tasks": [
+        "few-shot segmentation",
+        "linear probe",
+        "embeddings"
+      ],
+      "tasks_needing_adaptation": [
+        "classification heads"
+      ],
+      "inference_vram_estimate": "<6 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "image (2D MRI-native)",
+      "known_limitations": [
+        "single institution; README citation ID mismatch"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/mazurowski-lab/mri_foundation"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "brainiac",
+      "name": "BrainIAC",
+      "family": "mri_or_3d_foundation",
+      "developer": "Kann lab (Mass General Brigham / Harvard)",
+      "release_date": "2024-12 (preprint); 2026 Nature Neuroscience",
+      "paper_title": "A generalizable foundation model for analysis of human brain MRI",
+      "paper_doi_or_url": "https://doi.org/10.1038/s41593-026-02202-6",
+      "peer_review_status": "peer-reviewed (per search)",
+      "repo_url": "https://github.com/AIM-KannLab/BrainIAC",
+      "weights_url": "repo checkpoints; HF Divytak/brainiac",
+      "availability": "public",
+      "code_license": "not checked",
+      "weights_license": "non-commercial academic (per third-party HF copy; unverified)",
+      "architecture": "3D ViT-B (MONAI) SimCLR (per third-party card)",
+      "params": "~88M",
+      "image_input": "3D 96^3 brain MRI",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "32k brain MRI",
+      "mri_exposure": "brain only",
+      "prostate_exposure": "none",
+      "native_tasks": [
+        "embeddings"
+      ],
+      "tasks_needing_adaptation": [
+        "all"
+      ],
+      "inference_vram_estimate": "<4 GB",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "image (but brain-only; low relevance)",
+      "known_limitations": [
+        "brain-only"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://github.com/AIM-KannLab/BrainIAC"
+      ],
+      "source_area": "model_audit"
+    },
+    {
+      "id": "provicnet",
+      "name": "ProViCNet",
+      "family": "prostate_specific",
+      "developer": "Stanford PIMed (Lee et al.)",
+      "release_date": "2025-02",
+      "paper_title": "Prostate-Specific Foundation Models for Enhanced Detection of Clinically Significant Cancer",
+      "paper_doi_or_url": "https://arxiv.org/abs/2502.00366 (npj Digital Medicine 2026 in press per search: 10.1038/s41746-026-02831-y)",
+      "peer_review_status": "preprint; journal version reported in press (unverified)",
+      "repo_url": "https://github.com/pimed/ProViCNet",
+      "weights_url": "https://huggingface.co/pimed/ProViCNet",
+      "availability": "public",
+      "code_license": "MIT",
+      "weights_license": "MIT",
+      "architecture": "DINOv2 ViT-S w/ registers + patch-level contrastive learning + segmentation head",
+      "params": "~22M backbone (estimate)",
+      "image_input": "2D, 448 px, 9 consecutive slices as channels; separate T2W, ADC, DWI, fusion models (+ TRUS)",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "mpMRI and TRUS",
+      "mri_exposure": "prostate mpMRI",
+      "prostate_exposure": "yes - prostate-specific (4,401 patients, 6 cohorts per search)",
+      "native_tasks": [
+        "csPCa / indolent / normal gland segmentation",
+        "patch features"
+      ],
+      "tasks_needing_adaptation": [
+        "text alignment"
+      ],
+      "inference_vram_estimate": "<4 GB (estimate)",
+      "fits_rtx3090_24gb": "yes",
+      "suggested_track_a_tasks": [
+        "non-VLM supervised reference for csPCa detection"
+      ],
+      "usable_as_track_b_encoder": "image (prostate-native; strong candidate)",
+      "known_limitations": [
+        "training data not described on repo; check overlap with PI-CAI"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://github.com/pimed/ProViCNet",
+        "https://huggingface.co/pimed/ProViCNet"
+      ],
+      "source_area": "model_audit",
+      "lead_spot_check": "Lead check: HF pimed/ProViCNet exists, license:mit tag."
+    },
+    {
+      "id": "embeddingprostate",
+      "name": "EmbeddingProstate",
+      "family": "prostate_specific",
+      "developer": "Liu, Gu, Zhang, Bao, Wang, Yang",
+      "release_date": "2026-11-26 (preprint)",
+      "paper_title": "EmbeddingProstate: A Unified Model Integrating Diagnostic, Spatial, and Semantic Representations for Prostate MRI",
+      "paper_doi_or_url": "https://arxiv.org/abs/2611.35785",
+      "peer_review_status": "preprint",
+      "repo_url": "none",
+      "weights_url": "none ('upon acceptance')",
+      "availability": "not_released",
+      "code_license": "n/a",
+      "weights_license": "n/a",
+      "architecture": "single encoder distilled from three specialists (classification, segmentation, image-report retrieval)",
+      "params": "not documented",
+      "image_input": "prostate MRI",
+      "text_encoder_or_llm": "report encoder (details not verified)",
+      "modalities_documented": "prostate MRI from 3 hospitals + PI-CAI, PROMIS",
+      "mri_exposure": "prostate MRI",
+      "prostate_exposure": "yes",
+      "native_tasks": [
+        "csPCa classification",
+        "lesion segmentation",
+        "image-report retrieval"
+      ],
+      "tasks_needing_adaptation": [
+        "n/a"
+      ],
+      "inference_vram_estimate": "unknown",
+      "fits_rtx3090_24gb": "unknown",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "no (not released) - closest published analogue to the project's goal; watch for release",
+      "known_limitations": [
+        "not released"
+      ],
+      "verification_status": "verified_partial",
+      "sources": [
+        "https://arxiv.org/abs/2611.35785"
+      ],
+      "source_area": "model_audit",
+      "lead_spot_check": "Lead check: arXiv 2611.35785 abstract confirmed; weights not released."
+    }
+  ]
+}

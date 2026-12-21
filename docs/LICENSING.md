@@ -30,8 +30,32 @@ repository. Licenses below are read from installed package metadata
 | pytest | 9.2.0 | MIT | dev |
 | ruff | 0.17.8 | MIT | dev |
 
-Deep-learning and imaging extras (PyTorch, MONAI, transformers, SimpleITK, ...)
-are added to this table when they are installed.
+Deep-learning, imaging and visualisation extras (installed 2026-12-21; exact
+versions in `requirements-gpu.txt`):
+
+| Package | Version | License (package metadata; *full text in metadata* = see package) |
+|---|---|---|
+| torch | 2.15.0+cu132 | Apache-2.0 AND BSD-2/3-Clause AND MIT AND others (compound) |
+| torchvision | 0.29.2+cu132 | BSD |
+| monai | 1.6.2 | Apache-2.0 |
+| torchio | 1.2.1 | Apache-2.0 |
+| transformers | 5.27.1 | Apache-2.0 |
+| huggingface_hub | 2.8.0 | Apache-2.0 |
+| tokenizers / safetensors | 0.23.3 / 0.8.0 | Apache-2.0 |
+| timm | 1.0.32 | Apache-2.0 |
+| open_clip_torch | 4.3.0 | MIT |
+| scikit-learn | 1.10.0 | BSD-3-Clause |
+| scipy | 1.18.1 | BSD-style (*full text in metadata*) |
+| pandas | 3.1.2 | BSD-3-Clause |
+| SimpleITK | 2.6.0 | Apache-2.0 |
+| nibabel | 5.5.0 | MIT |
+| pydicom | 3.0.2 | MIT |
+| pynrrd | 1.1.4 | MIT-style (*full text in metadata*) |
+| matplotlib | 3.11.2 | Matplotlib license (PSF-based; *full text in metadata*) |
+
+The CUDA runtime libraries pulled in by the PyTorch wheels are under NVIDIA's
+own license terms. Note that a permissive *code* license (e.g. open_clip, MIT)
+says nothing about the *weights* loaded through it — see §3.
 
 ## 3. Pretrained models and weights
 

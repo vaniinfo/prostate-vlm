@@ -25,13 +25,13 @@ phased implementation plan.
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Repository, environment, config/seed/experiment infrastructure, tests | Done |
-| 1 | Literature review, model and dataset survey | Not started |
+| 1 | Literature review, model and dataset survey | Done — awaiting review ([summary](docs/PHASE_1_SUMMARY.md)) |
 | 2 | Data pipeline (loaders, preprocessing, patient-level splits, QC) | Not started |
 | 3 | Baseline benchmarking (Track A) | Not started |
 | 4 | Prostate CLIP implementation (Track B) | Not started |
 | 5 | Experiments and analysis | Not started |
 
-No dataset has been downloaded, no model has been trained or evaluated.
+No dataset has been downloaded; no model has been downloaded, trained or evaluated.
 
 ## New students: start here
 

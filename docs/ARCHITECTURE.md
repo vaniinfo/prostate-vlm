@@ -1,6 +1,6 @@
 # Architecture and implementation plan
 
-Status: Phase 0 complete (2026-12-21). This document records design decisions
+Status: Phase 0 complete; Phase 1 (literature/feasibility) complete and awaiting review (2026-12-21). This document records design decisions
 and their rationale. Update it whenever a significant decision changes.
 
 ## 1. Guiding principles
@@ -27,8 +27,9 @@ and their rationale. Update it whenever a significant decision changes.
 prostate-vlm/
 ├── configs/base.yaml              # inherited by all experiment configs
 ├── data/README.md                 # data root (git-ignored contents)
-├── docs/                          # ARCHITECTURE, ENVIRONMENT, (Phase 1:) LITERATURE_REVIEW, ...
-├── scripts/inspect_environment.py
+├── docs/                          # architecture, environment, licensing, Phase 1 review docs
+│   └── evidence/                  # canonical JSON evidence + generated CSV
+├── scripts/                       # inspect_environment.py, build_evidence_tables.py
 ├── src/prostate_vlm/
 │   ├── utils/        config.py, paths.py, seed.py, log.py, environment.py
 │   ├── experiments/  run.py (experiment IDs, run dirs, metrics/results)
@@ -68,8 +69,26 @@ prostate-vlm/
 
 ## 4. Planned technical design (to be confirmed per phase)
 
-These are working plans, not results. They will be revised after the Phase 1
-literature/dataset review.
+These are working plans, not results. Phase 1 findings that changed or
+confirmed them (see [PHASE_1_SUMMARY.md](PHASE_1_SUMMARY.md) and
+[EXPERIMENTAL_DESIGN.md](EXPERIMENTAL_DESIGN.md)):
+
+- **Datasets:** develop on PI-CAI public (patient-level splits; 1,476
+  patients / 1,500 exams); external test on Prostate-MRI-US-Biopsy; **exclude
+  PROSTATEx** (contained in PI-CAI). Readers must support MHA (PI-CAI), DICOM +
+  STL/XLSX (TCIA) and NIfTI.
+- **No DCE** in PI-CAI → the default pipeline is biparametric (T2W, high-b DWI,
+  ADC); DCE support stays optional.
+- **Track B is B1-first** (annotation-derived descriptions, never called
+  reports) with explicit label-leakage controls (target-free text variant,
+  patient-disjoint pretraining pool, shuffled-text control). The same code must
+  accept authentic reports (B2) unchanged.
+- **Comparators required by the literature:** image-only SSL and supervised
+  pretraining with the same labels (is language needed?), same-backbone
+  medical/general VLM pairs, PI-CAI evaluation conventions (exam-level AUROC,
+  lesion-level AP).
+- **Encoders with pretraining overlap** (e.g. Triad, ProFound, ProViCNet) are
+  flagged when evaluated on datasets they may have seen.
 
 - **Data (Phase 2).** SimpleITK as the primary reader (DICOM series, MHA,
   NIfTI, NRRD); pydicom for header metadata; MONAI/TorchIO transforms for
@@ -96,16 +115,14 @@ literature/dataset review.
 
 ## 5. Key risks
 
-1. **Paired MRI–report data.** Track B depends on genuine image–report pairs.
-   It must be verified in Phase 1 whether any public prostate MRI dataset
-   provides free-text radiology reports; my working assumption (unverified) is
-   that the commonly used public datasets provide labels/annotations and
-   limited clinical variables but not reports. If so, Track B needs either
-   institutional data under appropriate approvals or text constructed from
-   structured labels, which limits what retrieval results can mean (see §6).
-2. **Shared GPU.** At inspection the RTX 3090 (24 GiB) had ~0.4 GiB free; most
-   VRAM was held by another process (a local `llama-server`/Ollama instance was
-   running). Training and LVLM inference need that memory released.
+1. **Paired MRI–report data.** Phase 1 confirmed: no public prostate MRI
+   dataset provides authentic reports at useful scale (only ~54 subjects in
+   TCIA PROSTATE-DIAGNOSIS, content not yet inspected). See
+   [PAIRED_DATA_ASSESSMENT.md](PAIRED_DATA_ASSESSMENT.md). Track B2/B3 require an
+   institutional partner.
+2. **Shared GPU.** Free VRAM varied between ~0.4 and 21.5 GiB on the same day
+   because Ollama loads models on demand. Never stopped automatically; ask first.
+   PyTorch pinned `<2.16` (MONAI 1.6.2 incompatible with 2.16); CUDA 13.2 wheels.
 3. **Model availability/licensing.** Several medical VLMs are gated (licence
    acceptance) or have restrictive terms; each must be verified before use.
 4. **3D compute.** Volumetric mpMRI encoders at useful resolution may exceed a
