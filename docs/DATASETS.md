@@ -1,7 +1,10 @@
 # Prostate MRI datasets
 
-Status: Phase 1 survey, 2026-12-21. **No dataset has been downloaded.** All
-facts come from official pages/papers opened during the survey; full records,
+Status: Phase 1 survey, 2026-12-21. Phase 2 update (same day): PI-CAI public and
+the MR part of Prostate-MRI-US-Biopsy were downloaded and inspected; measured
+characteristics are in [DATASETS_PHASE2.md](DATASETS_PHASE2.md) and
+[EXTERNAL_DATASET_VERIFICATION.md](EXTERNAL_DATASET_VERIFICATION.md). The
+survey facts below come from official pages/papers opened during the survey; full records,
 source URLs and per-field provenance are in
 [`evidence/datasets.json`](evidence/datasets.json) (CSV:
 [`evidence/datasets.csv`](evidence/datasets.csv)). Lead-session spot checks are
@@ -22,7 +25,7 @@ numbers are given.
 | PROSTATEx_masks (derived) | 204 exams | 204 | T2W, ADC | 299 lesion masks; gland/PZ/TZ | from PROSTATEx | No | Open (GitHub) | CC BY 4.0 |
 | PROSTATEx-Seg-HiRes / -Seg-Zones | 66 / 98 | — | T2W | Gland / 4-zone masks | — | No | Open (TCIA) | CC BY 3.0 |
 | Prostate158 | 158 (139 + 19) | 158 | T2W, DWI (b1000), ADC (resampled, cropped) | PI-RADS ≥ 4 lesion masks; zones | Patient GG; **csPCa defined as GGG ≥ 1** | No | Zenodo request; sharing prohibited (terms conflict) | Data license not stated; code MIT |
-| Prostate-MRI-US-Biopsy (UCLA) | 1,151 | 2,799 | T2W (mostly 3D); ADC + high-b for 837; 3D TRUS | Target ROIs (STL) | Per-core Gleason; **UCLA 1–5 score (not PI-RADS)** | No | Open (TCIA), 80 GB | CC BY 4.0 |
+| Prostate-MRI-US-Biopsy (UCLA) | 1,151 (842 with MR) | 2,799 (1,037 MR + 1,762 US) | T2W (mostly 3D); ADC + high-b for 837; 3D TRUS | Target ROIs (STL; DICOM-SEG on MR via IDC) | Per-core Gleason; **UCLA 1–5 score (not PI-RADS)** | No | Open (TCIA), 80 GB | CC BY 4.0 |
 | UCSF-ProstateMR (2026) | n.r. | 973 | T2W, ADC, high-b (registered) | Lesion **bounding boxes** (≤ 4), sextant regions | Fusion + sextant biopsy, PI-RADS | No | **Controlled** (requirements unverified) | CC BY 4.0 (AWS registry) |
 | BIMCV-Prostate (2026) | 8,441 (Sci Rep) vs 1,501 (Triad table) | 9,341 sessions | T2W, DWI, ADC | csPCa boxes for 125 sessions | csPCa label, provenance unclear | No (reports "planned") | Restricted (Zenodo request) | Not stated |
 | fastMRI Prostate | 312 | 312 | T2W, DWI (raw k-space + DICOM) | None | Single-reader PI-RADS v2.1, **no pathology** | No | Registration + DUA | NYU DUA |
@@ -93,7 +96,7 @@ Downloads are **not** started in Phase 1. When approved:
 |---|---|---|
 | PI-CAI public | Images: Zenodo record 6624726 (5 fold zips); labels: `github.com/DIAGNijmegen/picai_labels` | 26.9 GB |
 | PROSTATEx | TCIA NBIA Data Retriever / NCI Imaging Data Commons | ~16.7 GB |
-| Prostate-MRI-US-Biopsy | TCIA NBIA Data Retriever (+ Aspera for STL) | ~80 GB |
+| Prostate-MRI-US-Biopsy | NCI IDC (`scripts/download_prostate_mri_us_biopsy.py`: MR + DICOM-SEG only, 13.1 GB measured) or TCIA NBIA Data Retriever | 80 GB total, of which ~68 GB ultrasound |
 | PROSTATE-DIAGNOSIS | TCIA (images + XLS clinical/report file) | ~5.7 GB |
 | Prostate158 | Zenodo access request (institutional e-mail) | 2.8 GB |
 

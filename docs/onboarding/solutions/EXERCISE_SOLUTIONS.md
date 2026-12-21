@@ -238,6 +238,46 @@ Six `ExperimentRun` directories are written under `outputs/onboarding/runs/`. Ea
 
 ---
 
+## Project data — [`phase2_mri_data_solutions.py`](phase2_mri_data_solutions.py)
+
+### P1 — Your first prostate MRI exam
+
+**Setup used:** synthetic phantoms from `prostate_vlm.data.synthetic.make_fake_picai` (default; no download), the project venv (Python 3.12, SimpleITK, matplotlib, SciPy), CPU. Observed on 2026-12-21. A full run took **1.7–6.6 s** of wall time across runs; the rigid registration in part 1.4b accounts for most of the variation. The starter runs in about 1 s and prints `TODO` for every part.
+
+```bash
+python docs/onboarding/solutions/phase2_mri_data_solutions.py
+```
+
+**Approach and observed output, by part:**
+
+| Part | Approach | Observed (synthetic) |
+|---|---|---|
+| 1.1 Load | `img.GetSize/GetSpacing/GetOrigin/GetDirection`, `io.to_array`, `TransformIndexToPhysicalPoint` | size (128, 128, 16), spacing (0.5, 0.5, 3.0), origin (−32, −32, −24), identity direction (LPS), array (16, 128, 128) float32; voxel (0, 0, 0) at the origin |
+| 1.2 Sequences | `parse_picai_filename` per file; `identify_from_dicom` on the six example strings | 3 files → ADC/HBV/T2W, bpMRI complete. `localizer` → UNKNOWN (excluded type); `t2 dwi combined` → UNKNOWN (two families matched). The other four strings are classified as T2W, ADC, HBV (b = 1400) and DWI (b = 50). |
+| 1.3 Grids | `io.image_geometry(...).physical_extent_mm`, product of the spacing | T2W 0.75 mm³ vs HBV/ADC 12 mm³ voxels, same 64 × 64 × 48 mm extent; one ADC voxel = 16 T2W voxels |
+| 1.4 Slices | index → mm → index; `resample_to_reference(adc, t2w)`; `qa_figure` | T2W (64, 64, 8) = (0, 0, 0) mm = ADC (16, 16, 8); resampled ADC on the T2W grid (`same_grid` True); figure `p4_corresponding_slices.png` |
+| 1.4b Motion | `make_fake_picai(..., shift_adc_mm=6.0)`, checkerboard, `estimate_misalignment` | broken gland edges in the checkerboard; estimated rigid shift 6.78–6.80 mm (true shift 6 mm) |
+| 1.5 Overlay | mask values; nearest vs linear resampling to the ADC grid; contour at the largest-lesion slice | values [0, 2]; nearest → [0, 2]; linear → [0, 1, 2]; lesion largest on slice 8 |
+| 1.6 Split | exam-level 60/20/20 shuffle vs `make_development_split(n_folds=5)`; `check_leakage`; repeat for the hash | 115 exams / 100 patients. Exam-level: **FAIL**, 7 patients in > 1 split. Patient-level: **PASS**, test 20 / val 20 / train 60 patients (22 / 24 / 69 exams). Same seed → same hash. Patient 10003's two exams → train, train. |
+
+**Points the student must be able to explain:**
+- **Axis order:** the header lists (x, y, z); the NumPy array is `[z, y, x]` (C order, slowest axis first).
+- **Why diffusion voxels are bigger:** echo-planar DWI has low signal-to-noise and is prone to distortion, so protocols use larger voxels. The student should say that real spacings vary by protocol and must be read from the header, not assumed.
+- **Resampling vs registration:** `resample_to_reference` uses the scanner coordinates in the headers (identity transform). It cannot undo motion between acquisitions. The project reports estimated shifts and does not apply them silently.
+- **Nearest-neighbour for masks:** linear interpolation of a label image invents values. Here it creates `1`, which in a PI-CAI resampled mask would read as an ISUP grade that was never reported.
+- **Patient-level splitting:** an exam-level split places some multi-exam patients in two splits. `make_development_split` assigns *patients* to folds, so every exam of a patient follows the patient.
+
+**Real-data mode (`--picai-root`):** the code path was tested on a folder with the PI-CAI layout (built by `make_fake_picai`), not on real PI-CAI images. On 2026-12-21 the PI-CAI image archives were still downloading. Real spacings, fields of view and direction matrices have not yet been checked by us, so have the student report them rather than compare against fixed numbers. Expect non-empty expert lesion masks only for csPCa-positive exams. `pick_exam` skips exams without all of T2W, HBV and ADC. Part 1.4b is skipped on real data (motion cannot be simulated there).
+
+**Rubric:**
+- *Meets:* all parts run; the mask is resampled with nearest-neighbour; the leaky split fails and the patient split passes; the student explains "resampling ≠ registration" and the axis-order difference in their own words.
+- *Partially meets:* the code works, but the student cannot say why the linear-interpolated mask is wrong, or calls the resampled images "registered".
+- *Not yet:* the split is made by exam; the array is indexed with header-order coordinates; real-data figures are saved inside the repository.
+
+**Ask:** "If a QA figure shows the lesion contour on T2W sitting next to, rather than on, the dark spot in ADC, what are two possible explanations?" (Patient motion or DWI distortion between sequences; a mask drawn on a different grid or resampled wrongly.)
+
+---
+
 ## Common feedback snippets
 
 - "Report the unit of analysis: patients or slices?"

@@ -23,6 +23,42 @@ using public data and one shared RTX 3090.
 
 ---
 
+## Decisions of 2026-12-21 (Phase 2 authorization)
+
+The project lead approved the two-study plan with these refinements:
+
+- **Study 1** (RQ1 + RQ2): benchmark existing general-purpose and medical VLMs
+  on prostate MRI.
+- **Study 2** (RQ6): does annotation-derived clinical text improve prostate MRI
+  representation learning, compared with image-only and structured-label
+  learning? Experimental arms:
+
+  | Arm | Pretraining signal | Role |
+  |---|---|---|
+  | E1 | Conventional supervised image classification | Supervised reference |
+  | E2 | Image-only self-supervised learning | Is language needed at all? |
+  | E3 | Image learning with structured clinical-label supervision | Is text better than the labels it was generated from? |
+  | E4 | Image–text contrastive learning with annotation-derived text (B1) | Main condition |
+  | E5 | Authentic MRI–report contrastive learning (B2) | Only if suitable data become available |
+
+  Arms use comparable image encoders, training data, downstream protocols and
+  compute budgets wherever possible. Outcomes: downstream classification,
+  label efficiency, external generalization.
+- **Not evidence:** retrieval of repeated annotation templates is not evidence
+  of report understanding.
+- **False negatives:** clinically equivalent descriptions create false
+  negatives in InfoNCE. Multi-positive or supervised contrastive objectives are
+  evaluated alongside standard InfoNCE. Phase 2 measured how pervasive
+  identical descriptions are:
+  [ANNOTATION_TEXT_SCHEMA.md](ANNOTATION_TEXT_SCHEMA.md) §6.
+- **RQ7** (localization and segmentation) is deferred. Spatial annotations stay
+  in the data contract, so it can be resumed.
+- **RQ3, RQ4, RQ5** are retained where relevant:
+  - RQ3 becomes a pipeline/retrieval check inside Study 2 (E4);
+  - RQ4 is the sequence ablation inside Studies 1 and 2;
+  - RQ5 is the external-validation axis of both studies (Prostate-MRI-US-Biopsy).
+- **No novelty claims** until the literature review supports them.
+
 ## RQ1 — How well do existing general-purpose LVLMs understand prostate MRI?
 
 - **Already studied:** one preprint (A4-MR ✔︎) — zero-shot PI-RADS ≥ 4 balanced

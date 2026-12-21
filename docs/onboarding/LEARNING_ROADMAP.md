@@ -33,7 +33,7 @@ flowchart TD
 | 3. Machine learning | M05 | ~8 | — | Simple analyses of metadata |
 | 4. Deep learning & vision | M06 | ~9 | A5 (~3) | Preprocessing, embedding visualization |
 | 5. Vision-language models | M07, M08 | ~14 | A1–A4 (~14) | Track A model runs, paper summaries |
-| 6. Medical AI research | M09, M10, M11 | ~15 | A6 (~4) | Evaluation and statistics |
+| 6. Medical AI research | M09, M10, M11 | ~15 | A6 (~4), P1 (~2.5) | Evaluation and statistics, data QA |
 | 7. Project-specific training | M12, M13 | ~10 | — | Supervised code contributions, CLIP experiments |
 | **Total** | 13 modules | **~80** | **~21** | |
 
@@ -229,7 +229,7 @@ At 3–5 hours per week, the core path takes roughly **4–6 months**. [FIRST_30
 - [scikit-learn: Metrics and scoring](https://scikit-learn.org/stable/modules/model_evaluation.html): the reference for computing AUROC, F1, and other metrics.
 - [CLAIM 2024 update](https://pubs.rsna.org/doi/10.1148/ryai.240300): a checklist for reporting AI studies in medical imaging. Use it when writing up results.
 
-**Hands-on activity:** **I6**, compute AUROC and F1 by hand and with scikit-learn. Extension: **A6**, an ablation study with multiple seeds.
+**Hands-on activity:** **I6**, compute AUROC and F1 by hand and with scikit-learn. Extension: **A6**, an ablation study with multiple seeds. Before working with real data: **P1**, [your first prostate MRI exam](HANDS_ON_EXERCISES.md#p1--your-first-prostate-mri-exam), using the project's data package.
 
 **Knowledge checkpoint:** Module 9–11 questions. Present a one-page experimental plan for a small research question to your mentor.
 

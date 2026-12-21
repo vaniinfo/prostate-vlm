@@ -1,7 +1,9 @@
 # Experimental design (proposal)
 
-Status: proposal for review; **nothing here has been run**. Implements the
-recommended studies in [RESEARCH_QUESTIONS.md](RESEARCH_QUESTIONS.md).
+Status: proposal approved 2026-12-21 (see [RESEARCH_QUESTIONS.md](RESEARCH_QUESTIONS.md),
+"Decisions of 2026-12-21"). **No model has been run.** Phase 2 implemented the
+data foundations of §1; the Phase 2 notes below record where implementation
+differs from, or constrains, this proposal.
 
 ## 1. Shared foundations (both studies)
 
@@ -20,6 +22,23 @@ recommended studies in [RESEARCH_QUESTIONS.md](RESEARCH_QUESTIONS.md).
   and its external result reported as "not clean".
 - **Leakage checks** (automated, Phase 2): no patient in two splits; no
   duplicate images across splits (content hash); one study per patient in test.
+- *Phase 2 implementation:*
+  - `picai_dev_v1` = 10 stratified patient folds (csPCa × centre, seed
+    20261221). Folds 0–2 are test (444 patients), fold 3 is validation (148)
+    and folds 4–9 are train (884).
+  - `picai_folds10_v1` fixes the folds, so Study 2's pretraining and
+    downstream pools are built from whole folds.
+  - Patients with several exams in val/test are evaluated on their earliest
+    exam (9 test and 3 val exams set aside).
+  - Manifests are hash-checked. They contain patient IDs, so they are
+    git-ignored.
+- *Phase 2 note on the external label:* "any core, any session" was replaced
+  by the **earliest biopsy session 0–180 days after the MRI**. Reasons:
+  - one MRI links to up to 4 sessions, some years later;
+  - see [EXTERNAL_DATASET_VERIFICATION.md](EXTERNAL_DATASET_VERIFICATION.md) §5.
+
+  "Any session" is kept as the sensitivity analysis. The bp-complete subset is
+  974 studies from 799 patients.
 
 ### 1.2 Labels (kept separate)
 | Target | Definition | Unit |
@@ -98,6 +117,15 @@ BiomedCLIP, MedSigLIP-448, UniMed-CLIP.
 - Templates produce **descriptions**, never called reports. Fields: sequence(s),
   gland volume, PSA/PSAD (binned), lesion count, per-lesion zone, laterality,
   level (base/mid/apex), size bin; optionally the PI-RADS/ISUP value.
+- *Phase 2 finding:*
+  - Per-lesion **zone, laterality and level are not annotated** in PI-CAI.
+  - The only lesion masks are expert **csPCa** masks, so any mask-derived size
+    or count statement reveals the label.
+  - The implemented schema ([ANNOTATION_TEXT_SCHEMA.md](ANNOTATION_TEXT_SCHEMA.md))
+    therefore makes B1-noTarget = lesion count + clinical covariates. Without
+    those covariates it has only 7 distinct texts across 1,500 exams.
+  - Whether to add AI-derived or geometric, label-free concepts (gland and
+    zonal volumes, lesion side from masks) is a **Phase 4 review decision**.
 - **Text variants** (leakage control):
   - *B1-full:* includes the downstream target (e.g. ISUP) — upper bound / leakage demonstration only.
   - *B1-noTarget:* excludes csPCa/ISUP/PI-RADS (location, size, volume, PSA only).
@@ -117,6 +145,14 @@ BiomedCLIP, MedSigLIP-448, UniMed-CLIP.
   accumulation does not add negatives (use a feature queue if needed).
 
 ### 3.3 Comparisons (same downstream protocol)
+
+Mapping to the approved arms:
+- E1 = supervised pretraining with the downstream labels;
+- E2 = image-only SSL;
+- E3 = supervised pretraining with the same labels as B1 text;
+- E4 = B1 contrastive (noTarget main; full and shuffled as controls);
+- E5 = authentic reports (future).
+
 | Initialisation | Purpose |
 |---|---|
 | Random | floor |

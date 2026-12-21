@@ -2,11 +2,14 @@
 
 These exercises turn the ideas in the modules into working code. They go in order of difficulty: **Beginner (B1–B6) → Intermediate (I1–I7) → Advanced (A1–A6)**. By the end, you will have built a small CLIP-style image–text model and evaluated it the way a research paper would.
 
+A separate **project-data exercise, P1**, teaches the data skills of the project's Phase 2 pipeline (loading an MRI exam, sequences, voxel grids, overlays, patient-level splits) using the real `prostate_vlm.data` package. Do it after B4 and I7. See [P1 — Your first prostate MRI exam](#p1--your-first-prostate-mri-exam).
+
 | Level | Exercises | Approx. total time | Modules you should have read first |
 |---|---|---|---|
 | Beginner | B1–B6 | ~6 h | [Module 3](MODULE_03_MRI_FUNDAMENTALS.md), [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md) |
 | Intermediate | I1–I7 | ~12 h | [Module 5](MODULE_05_MACHINE_LEARNING.md), [Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md), [Module 7](MODULE_07_TRANSFORMERS_AND_VLMS.md), [Module 11](MODULE_11_EVALUATION_METRICS.md) |
 | Advanced | A1–A6 | ~20 h | [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md), [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
+| Project data | P1 | ~2.5 h | [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md), plus B4 and I7 |
 
 Time estimates assume you have read the linked module. Taking twice as long is normal and fine. If you get stuck for more than about 30 minutes, write down what you tried and ask your mentor.
 
@@ -755,6 +758,93 @@ That is also what we should *expect*: in the phantom, the lesion is equally obvi
 **Extension challenge:** Make ADC genuinely informative: in a copy of the generator, set `T2_LESION` close to `T2_PZ`, so lesions are subtle on T2W but still dark on ADC. Re-run the ablation. Does T2W + ADC now clearly win? Write up the result as a short "methods + results + limitations" note following [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md).
 
 **Estimated time:** 4 h
+
+---
+
+## Project-data exercise
+
+### P1 — Your first prostate MRI exam
+
+**Objective:** Work with one biparametric prostate MRI exam the way the project's Phase 2 data pipeline does. You will load it in physical space, identify T2W, HBV (high-b-value DWI) and ADC, compare their voxel grids, show the same anatomical slice in all three, overlay the expert lesion outline, and make a patient-level split that passes the leakage checks.
+
+**Background:** [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md) sections 5.2–5.3 and 5.7 (geometry, aligning sequences, patient-level splitting) and [Module 3](MODULE_03_MRI_FUNDAMENTALS.md) (what T2W, DWI and ADC show). This exercise uses the project's own data package, `prostate_vlm.data`, instead of the onboarding phantom from B1–B5:
+
+| Module | What you use from it |
+|---|---|
+| `prostate_vlm.data.io` | `read_image`, `to_array` (`[z, y, x]`), `image_geometry`, `same_grid` |
+| `prostate_vlm.data.sequences` | `parse_picai_filename`, `identify_from_dicom`, `BPMRI` |
+| `prostate_vlm.data.preprocessing` | `resample_to_reference`, `estimate_misalignment` |
+| `prostate_vlm.data.visualization` | `qa_figure`, `checkerboard` |
+| `prostate_vlm.data.splitting` | `SplitUnit`, `make_development_split`, `check_leakage`, `SplitManifest` |
+| `prostate_vlm.data.synthetic` | `make_fake_picai`: the default data source |
+
+> **About the data.** By default the script builds **synthetic geometric phantoms** with `make_fake_picai` in a temporary folder and deletes them afterwards. The phantoms copy the PI-CAI file names and folder layout, and the voxel spacing of real bpMRI (T2W 0.5 × 0.5 × 3 mm; HBV/ADC 2 × 2 × 3 mm). Inside, they are ellipsoids and spheres, **not MRI**. Five exams from four patients are made; patient `99003` has two exams on purpose.
+>
+> If your mentor has approved it and PI-CAI is downloaded (Module 9, section 5.6), you can add `--picai-root <data_root>/raw/picai --n-cases 2`. The script then reads images from `<root>/images` and labels from `<root>/labels/repo`. Real-data figures contain patient images. They are saved under `outputs/`, which Git ignores; never commit, upload or share them.
+
+**Instructions:** Work through the parts in [`exercises/phase2_mri_data.py`](exercises/phase2_mri_data.py). The exercise has six parts, 1.1–1.6. Each part is a function (`part1_describe_image`, …, `part6_patient_split`) that currently raises `NotImplementedError`.
+
+1. **Part 1.1 — Load an exam.** Print the T2W header geometry: size, spacing, origin and direction. Also print the NumPy array shape and the physical position of voxel (0, 0, 0). Write one sentence explaining why `GetSize()` is `(x, y, z)` while the array is `[z, y, x]`.
+2. **Part 1.2 — Identify the sequences.** Use `parse_picai_filename` to label each file as T2W, HBV or ADC, and check that all of `BPMRI` are present. Then run `identify_from_dicom` on the example header strings provided. Note which strings come back as `UNKNOWN`. When a series is ambiguous, the project flags it for a human instead of guessing.
+3. **Part 1.3 — Compare the grids.** For each sequence, print the size, spacing, physical extent (size × spacing) and the volume of one voxel. How many T2W voxels fit into one ADC voxel?
+4. **Part 1.4 — Corresponding slices.** Map the T2W centre voxel to millimetres and then to an ADC voxel index. Resample ADC onto the T2W grid with `resample_to_reference` and save `qa_figure` (T2W | HBV | ADC | checkerboard). **Part 1.4b:** repeat with phantoms whose ADC is shifted by 6 mm (`shift_adc_mm=6.0`) and save a checkerboard. Can resampling fix the shift?
+5. **Part 1.5 — Overlay the lesion.** Print the lesion mask's values. Resample the mask onto the ADC grid with nearest-neighbour and with linear interpolation, and compare the values each produces. Draw the lesion contour on T2W and on ADC at the slice where the lesion is largest.
+6. **Part 1.6 — Patient-level split.** Implement a deliberately leaky *exam-level* 60/20/20 split and the correct patient-level split (`make_development_split`) of a simulated 100-patient cohort. Run `check_leakage` on both. Check that the same seed gives the same split hash, and that patient `99003`'s two exams land in the same split.
+
+Run it from the repository root (each part prints `TODO` until you implement it):
+
+```bash
+python docs/onboarding/exercises/phase2_mri_data.py
+```
+
+**Starter code:** [`exercises/phase2_mri_data.py`](exercises/phase2_mri_data.py). Helper functions that load the data are already written; read them to see how `picai.build_records` and `load_exam` work.
+
+**Expected output (synthetic phantoms, about 2 s on CPU; the `reason` texts may be worded slightly differently):**
+
+```text
+[P1.1] T2W: size (x, y, z)        = (128, 128, 16)
+[P1.1] T2W: spacing (x, y, z) mm  = (0.5, 0.5, 3.0)
+[P1.1] T2W: origin (mm)           = (-32.0, -32.0, -24.0)
+[P1.1] T2W: NumPy array [z, y, x] = (16, 128, 128) float32
+[P1.2] 99000_9900000_t2w.mha        -> patient 99000, study 9900000, T2W  (PI-CAI suffix '_t2w')
+[P1.2] bpMRI complete: True  (missing: [])
+[P1.2]   'localizer'           b=None  -> UNKNOWN  FLAGGED for a human: excluded series type ...
+[P1.2]   't2 dwi combined'     b=None  -> UNKNOWN  FLAGGED for a human: several families matched ['DWI', 'T2W'] ...
+[P1.3] T2W  (128, 128, 16)   (0.5, 0.5, 3.0)      (64.0, 64.0, 48.0)     0.750
+[P1.3] ADC  (32, 32, 16)     (2.0, 2.0, 3.0)      (64.0, 64.0, 48.0)     12.000
+[P1.3] one ADC voxel covers the volume of 16 T2W voxels
+[P1.4] T2W voxel (64, 64, 8) = (0.0, 0.0, 0.0) mm = ADC voxel (16, 16, 8)
+[P1.4] moved phantom: estimated rigid shift ≈ 6.8 mm (expected about 6)
+[P1.5] mask -> ADC grid, nearest neighbour: values [0, 2]
+[P1.5] mask -> ADC grid, linear           : values [0, 1, 2]  <-- invented labels
+[P1.6] exam-level (leaky): FAIL
+[P1.6]     [FAIL] patient_in_single_split: 7 patients in >1 split
+[P1.6] patient-level: PASS
+[P1.6] patient 99003 has 2 exams -> splits ['train', 'train']
+```
+
+Figures in `outputs/onboarding/phase2/`: `p4_corresponding_slices.png`, `p4_misaligned_checkerboard.png` and `p5_lesion_overlay.png`.
+
+**How to read this:**
+- **Same place, different index.** The T2W voxel `(64, 64, 8)` and the ADC voxel `(16, 16, 8)` are the same point in the scanner, `(0, 0, 0)` mm. Comparing sequences by array index is wrong. Comparing them by physical position (millimetres) is right.
+- **HBV and ADC are coarser.** Diffusion images are acquired with a fast technique (echo-planar imaging) that has a lower signal-to-noise ratio, so scanners use bigger voxels to collect enough signal. Here one ADC voxel covers 16 T2W voxels. A real exam's numbers depend on the scanner protocol, so check them rather than assuming.
+- **Resampling is not registration.** `resample_to_reference` places voxels that share a scanner coordinate together. If the patient moved between the T2W and the DWI acquisition, the images stay misaligned. Part 1.4b shows this as broken edges in the checkerboard. The project *measures* such shifts (`estimate_misalignment`) and reports them; it does not silently correct them.
+- **Masks need nearest-neighbour interpolation.** A mask value is a category (here 2 = ISUP grade group 2), not a brightness. Linear interpolation averages neighbours and creates `1` at the lesion border, an ISUP grade that no pathologist reported. Nearest-neighbour only copies existing values.
+- **Split by patient.** With an exam-level split, 7 of the 15 two-exam patients land in more than one split. The same person is then in training and test. A patient-level split cannot do this, by construction.
+
+**Common mistakes:**
+- Indexing the array with `(x, y, z)` from the header, e.g. `arr[x, y, z]`. The array is `[z, y, x]`.
+- Resampling the mask with the default `"linear"` interpolation.
+- Calling the checkerboard "registered" because it looks fine on the phantom. Real patients move; look at every QA figure.
+- Choosing which slice to show a *model* by looking at the lesion mask. `qa_figure` picks the largest-lesion slice for **human QA only**. In a detection experiment, choosing inputs from the lesion mask leaks the answer (see [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md), section 4.8).
+- Saving real-data figures or split files with patient IDs inside the repository folder (`docs/`, `src/`, ...). Use `outputs/` or the data root.
+
+**Extension challenge:**
+1. Open `prostate_vlm/data/views.py`. Call `select_slices(16, EvaluationSetting.PATIENT_DETECTION, "lesion", lesion_mask=...)`. What happens, and why is that a safety feature?
+2. Use `make_cv_split` for 5 cross-validation folds of the simulated cohort, and confirm each patient appears in exactly one fold.
+3. With mentor approval and real PI-CAI data, run with `--n-cases 5`. Compare the real T2W and ADC spacings with the phantom's. Is the real ADC volume's field of view the same as T2W's?
+
+**Estimated time:** 2.5 h
 
 ---
 

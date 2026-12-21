@@ -18,7 +18,7 @@ The full core curriculum is about 80 hours ([Learning roadmap](LEARNING_ROADMAP.
 | are new to Python | spend Week 2 entirely on Module 4 sections 1–5 and exercise B1–B3. Move B4–B5 to Week 3. |
 | already program in Python | do Week 2's stretch goals and start Module 5 early. |
 | find biology/MRI hard | keep Module 2–3 open as reference in Weeks 2–4. Ask questions in each check-in. |
-| are ahead overall | take an exercise from the extension list in the roadmap (e.g., I7, A2). |
+| are ahead overall | take an exercise from the extension list in the roadmap (e.g., I7, A2), or, after B4 and I7, the project-data exercise [P1](HANDS_ON_EXERCISES.md#p1--your-first-prostate-mri-exam). |
 
 ## Weekly rhythm
 

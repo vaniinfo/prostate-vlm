@@ -28,6 +28,15 @@ imaging = [
     "nibabel>=5.2",
     "pydicom>=2.4",
     "pynrrd>=1.0",
+    "scipy>=1.12",        # connected components of lesion masks
+    "pandas>=2.2",        # clinical spreadsheets
+    "openpyxl>=3.1",      # .xlsx (TCIA biopsy/target sheets)
+    "highdicom>=0.23",    # DICOM-SEG masks (Prostate-MRI-US-Biopsy via IDC)
+    "matplotlib>=3.8",    # QA figures
+]
+# Dataset download helpers (NCI Imaging Data Commons).
+download = [
+    "idc-index>=0.14",
 ]
 # Phases 3-4: deep learning. Install torch from the CUDA index matching the
 # local driver (see README) *before* installing this extra.

@@ -1,6 +1,6 @@
 # Architecture and implementation plan
 
-Status: Phase 0 complete; Phase 1 (literature/feasibility) complete and awaiting review (2026-12-21). This document records design decisions
+Status: Phases 0–1 complete; Phase 2 (data pipeline) complete and awaiting review (2026-12-21). This document records design decisions
 and their rationale. Update it whenever a significant decision changes.
 
 ## 1. Guiding principles
@@ -29,11 +29,13 @@ prostate-vlm/
 ├── data/README.md                 # data root (git-ignored contents)
 ├── docs/                          # architecture, environment, licensing, Phase 1 review docs
 │   └── evidence/                  # canonical JSON evidence + generated CSV
-├── scripts/                       # inspect_environment.py, build_evidence_tables.py
+├── scripts/                       # inspect_environment.py, build_evidence_tables.py, make_splits.py,
+│                                  # inspect_dataset.py, preprocess.py, download_prostate_mri_us_biopsy.py
 ├── src/prostate_vlm/
 │   ├── utils/        config.py, paths.py, seed.py, log.py, environment.py
 │   ├── experiments/  run.py (experiment IDs, run dirs, metrics/results)
-│   ├── data/         Phase 2: loaders/, preprocessing/, datasets.py, splitting.py, validation.py
+│   ├── data/         Phase 2: io, sequences, contract, picai, pmub, inventory, preprocessing,
+│   │                 validation, visualization, splitting, views, text, synthetic
 │   ├── models/       Phase 3–4: registry.py, encoders/, clip/, vlm/, fusion/
 │   ├── training/     Phase 4: trainer.py, losses.py, optimizer.py, checkpointing.py
 │   ├── evaluation/   Phase 3: classification, retrieval, vqa, localization, segmentation,
@@ -113,6 +115,21 @@ confirmed them (see [PHASE_1_SUMMARY.md](PHASE_1_SUMMARY.md) and
   same patient. A controlled synthetic-pair test verifies the loss decreases;
   synthetic data is never presented as clinical validation.
 
+### Phase 2 decisions (implemented 2026-12-21)
+
+| Decision | Choice | Rationale / evidence |
+|---|---|---|
+| Package layout | Flat modules in `prostate_vlm.data` instead of `loaders/` and `preprocessing/` sub-packages | One module per concern was enough; easier for students to navigate |
+| Data contract | `ExamRecord` JSONL per dataset ([DATA_CONTRACT.md](DATA_CONTRACT.md)) | Adapters isolate dataset quirks; status fields make missing ≠ negative explicit |
+| Readers | SimpleITK (MHA, NIfTI, DICOM series); pydicom for headers; highdicom for DICOM-SEG | DICOM-SEG is converted through physical space; source-frame indexing is refused by highdicom for these files |
+| Sequence ID | Filename convention → `ImageType` → description text → b-value; ambiguous = `UNKNOWN` | ([DATA_CONTRACT.md](DATA_CONTRACT.md) §3) |
+| Grid equality | Physical corner displacement < 0.1 × voxel, not exact header equality | NIfTI quaternion rounding gave direction differences of ~4e-4 (< 0.1 mm) |
+| Alignment | Physical-space resampling plus a translation-only MI *screen*, reported and not applied | Measured noise floor 2–3 mm ([PREPROCESSING.md](PREPROCESSING.md) §2.1) |
+| Default grid | 0.5 × 0.5 × 3.0 mm, 256 × 256 × 24 crop centred on the anatomical gland mask | PI-CAI native T2W; crop never uses lesion masks |
+| Splits | 10 stratified patient folds; 60/10/30; earliest exam per patient in val/test | [EXPERIMENTAL_DESIGN.md](EXPERIMENTAL_DESIGN.md) §1.1 |
+| External set storage | IDC MR + SEG only (13.1 GB measured, of 80 GB), moved to short paths with a UID index | Windows 260-character path limit broke GDCM |
+| Evaluation settings | `views.py` raises `LeakageError` if lesion masks select inputs for patient-level detection or VQA | Oracle-assisted lesion characterization is labelled as such |
+
 ## 5. Key risks
 
 1. **Paired MRI–report data.** Phase 1 confirmed: no public prostate MRI
@@ -152,8 +169,8 @@ confirmed them (see [PHASE_1_SUMMARY.md](PHASE_1_SUMMARY.md) and
 | Phase | Deliverables | Acceptance |
 |---|---|---|
 | 0 ✅ | Package skeleton, config/paths/seed/logging/env inspection, experiment runs, hygiene tests, CI | Imports and tests pass; env documented; nothing sensitive tracked |
-| 1 | `LITERATURE_REVIEW.md`, `MODEL_COMPARISON.md`, `DATASETS.md`, `RESEARCH_GAPS.md`, `RESEARCH_QUESTIONS.md` (RQ1–RQ7 with variables, baselines, confounders) | Every entry has DOI/PubMed/arXiv/repo source; access conditions per dataset |
-| 2 | `data/` package: loaders, preprocessing, sequence ID, patient-level splitting, validation, dataset report; `inspect_dataset.py`, `preprocess.py` | Small dataset loads; image–annotation matching verified; leakage checks pass |
+| 1 ✅ | `LITERATURE_REVIEW.md`, `MODEL_COMPARISON.md`, `DATASETS.md`, `RESEARCH_GAPS.md`, `RESEARCH_QUESTIONS.md` (RQ1–RQ7 with variables, baselines, confounders) | Every entry has DOI/PubMed/arXiv/repo source; access conditions per dataset |
+| 2 ✅ | `data/` package: loaders, preprocessing, sequence ID, patient-level splitting, validation, dataset report; `inspect_dataset.py`, `preprocess.py` | Small dataset loads; image–annotation matching verified; leakage checks pass ([PHASE_2_SUMMARY.md](PHASE_2_SUMMARY.md)) |
 | 3 | Model interface + registry, first baseline(s), metrics + bootstrap, `evaluate_models.py` | ≥1 baseline end-to-end, reproducible, only on supported tasks |
 | 4 | Encoders, projection heads, InfoNCE, trainer, checkpointing, retrieval eval | Forward pass; loss decreases on synthetic pairs; checkpoint round-trip |
 | 5 | Baseline/sequence/encoder comparisons, ablations, external validation, figures | Consistent splits, CIs reported, negative results retained |

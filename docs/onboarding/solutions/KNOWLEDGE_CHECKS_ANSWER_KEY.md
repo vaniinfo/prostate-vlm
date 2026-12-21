@@ -395,6 +395,8 @@ Mentor note: also check that the student mentions recording configs and seeds wi
 
 **09.MC5: B.** CC BY-NC 4.0 allows non-commercial use with attribution. A is commercial; C and D violate the attribution requirement.
 
+**09.MC6: C.** `additional_resources/ProstateX-mapping.json` in `picai_labels` maps 328 PROSTATEx exams (327 subjects) to PI-CAI exams, and the TCIA PROSTATEx page says PI-CAI includes all PROSTATEx training *and* test cases, so B is wrong too. A is the misconception being tested. D confuses image geometry with patient identity. The project excludes PROSTATEx and uses Prostate-MRI-US-Biopsy (UCLA) as the external test set.
+
 ### Short answer
 
 **09.SA1: key points.**
@@ -419,6 +421,13 @@ Mentor note: also check that the student mentions recording configs and seeds wi
   - (a) it can contain the label itself, enabling shortcut learning;
   - (b) its language is far less varied than clinical language, so B1 results do not show how a model would handle authentic reports.
 - That question needs Track B2, with approved, de-identified reports.
+
+**09.SA4: key points.**
+- `lesion_ISUP` skips lesions whose Gleason score is `N/A`. The ISUP values belong, in order, to the lesions with a real Gleason score. So the single ISUP value (3) belongs to **lesion 2** (Gleason 4+3, which is ISUP 3, consistent).
+- Lesion 1 (PI-RADS 5) has Gleason `N/A`: it was **not sampled**. This is *missing* information, **not** a negative result. It must not be treated as "benign".
+- Pairing the columns by position would wrongly give lesion 1 the ISUP 3 grade.
+- Habit: documentation describes a dataset, but only the files are the dataset. Check how each column behaves on real rows, recompute derived values where possible (ISUP from Gleason), flag mismatches, and write a test for the rule. The project's parser did this and found the rule held for all 1,500 rows.
+- Bonus: in `lesion_PIRADS`, `N/A` has yet another meaning (a lesion found by pathology but not seen on MRI).
 
 ### Application
 
@@ -455,6 +464,8 @@ Full credit: points 1, 3 and 5. Excellent: all five.
 
 **10.MC5: B.** Mean = (0.74 + 0.77 + 0.72 + 0.79 + 0.75) / 5 = 0.754. Sample SD ≈ 0.027. Picking the best (A) is cherry-picking. Hiding the other seeds (D) is selective reporting. Reporting only the worst (C) misrepresents typical performance.
 
+**10.MC6: C.** Lesion characterisation with expert-centred crops is **oracle-assisted**: the hardest step, finding the lesion, was done by the expert. The two numbers answer different questions. D is tempting, but the same patients do not make the tasks the same. Oracle results are reported separately and labelled as such (Module 10, section 4.8).
+
 ### Short answer
 
 **10.SA1: key points.**
@@ -472,8 +483,19 @@ Each answer must say *why* the variable relates to both the input and the outcom
 
 **10.SA3: key points.**
 - **Internal validation** uses held-out patients from the same source/dataset.
-- **External validation** uses data from a different source (another hospital, scanner, protocol or dataset, e.g. train on PI-CAI, test on Prostate158).
+- **External validation** uses data from a different source (another hospital, scanner, protocol or dataset; in this project, develop on PI-CAI and test on Prostate-MRI-US-Biopsy).
 - Performance drops because of distribution shift: different scanners, protocols, populations, prevalence and annotation practices. The model may also have learned source-specific cues.
+- Strong answer: notes that a drop is hard to interpret when the datasets also differ in reference standard and population (e.g. every Prostate-MRI-US-Biopsy patient was biopsied; PI-CAI negatives include unbiopsied MRI-negatives), and that an external set must not overlap with training or pretraining data.
+
+**10.SA4: key points.**
+- InfoNCE treats the matching text as the only positive and **every other text in the batch as a negative**. For the 12 patients with equivalent descriptions, it pushes each image *away* from 11 texts that describe it equally well: these are **false negatives**.
+- Problem: the loss punishes the model for a correct association, gives noisy gradients, and can distort the embedding space (images with the same findings are pushed apart). Retrieval metrics also count an equally correct text as a "miss".
+- What Study 2 does (any two):
+  - compare plain InfoNCE with a **multi-positive** or **supervised contrastive** loss that treats all equivalent descriptions as positives (equivalent sentences share a canonical key in the project's text generator);
+  - score retrieval with equivalent texts counted as correct, and report per description class;
+  - patient-aware batching (at most one sample per patient per batch);
+  - paraphrase variation, while noting that paraphrases of the same facts are still equivalent.
+- Bonus: explains that retrieving repeated templates is not evidence of report understanding.
 
 ### Application
 

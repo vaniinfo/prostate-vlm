@@ -534,6 +534,13 @@ Identify at least two problems with this code, explain how each could produce po
 - C. Re-uploading the images to a public website without attribution.
 - D. Removing the license file and redistributing the data as your own.
 
+**09.MC6** A teammate wants to test a model developed on PI-CAI on PROSTATEx, "because it is a separate TCIA collection, so it is an independent external test". What is the best response?
+
+- A. Good idea: different collections never share patients.
+- B. Fine, as long as only the PROSTATEx *test* cases are used.
+- C. Not valid: PROSTATEx exams are included in PI-CAI (the `picai_labels` mapping links 328 of them), so the model may have trained on the same patients. Use the planned external set, Prostate-MRI-US-Biopsy, instead.
+- D. Fine, as long as all images are resampled to the same spacing first.
+
 ### Short answer
 
 **09.SA1** Explain the difference between de-identification and pseudonymisation, and why pseudonymised IDs are still needed in a dataset.
@@ -541,6 +548,8 @@ Identify at least two problems with this code, explain how each could produce po
 **09.SA2** Name three different kinds of labels available for prostate MRI (across the datasets in this module). For each, say what task it supports.
 
 **09.SA3** Why is the text we build for Track B1 called "annotation-derived text" rather than "radiology reports", and what limitation does this create for our conclusions?
+
+**09.SA4** A PI-CAI marksheet row has `lesion_PIRADS = 5,3`, `lesion_GS = N/A,4+3` and `lesion_ISUP = 3`. Which lesion has ISUP grade group 3, and what does `N/A` tell you about the other lesion? What general habit does this example teach?
 
 ### Application
 
@@ -591,6 +600,13 @@ Identify at least two problems with this code, explain how each could produce po
 - C. 0.72, the worst seed, to be conservative
 - D. Only the seed whose validation loss was lowest, without mentioning the others
 
+**10.MC6** Model X reaches AUROC 0.92 when classifying crops centred on expert-drawn lesions as csPCa or not. Model Y reaches AUROC 0.80 for patient-level csPCa detection using all slices of each exam. Which conclusion is correct?
+
+- A. Model X is better, because 0.92 > 0.80.
+- B. Model Y is better, because it uses more slices.
+- C. The numbers cannot be compared: X was evaluated in an oracle-assisted setting where the lesion had already been found by an expert, while Y had to find it.
+- D. They can be compared if both use the same test patients.
+
 ### Short answer
 
 **10.SA1** Explain the difference between a baseline and an ablation, with one Prostate-VLM example of each.
@@ -599,9 +615,11 @@ Identify at least two problems with this code, explain how each could produce po
 
 **10.SA3** What is the difference between internal and external validation, and why do we expect performance to drop on external data?
 
+**10.SA4** In a contrastive training batch of 32 annotation-derived texts, 12 patients have clinically equivalent descriptions (for example, the same "highest PI-RADS 2, no histopathology available" facts). Explain what standard InfoNCE does with these 12 pairs, why that is a problem, and name two things Study 2 does about it.
+
 ### Application
 
-**10.AP1** Choose candidate question RQ-B2 ("Does adding ADC to T2W improve retrieval Recall@K?"). Write a short experiment plan that includes: the hypothesis; the independent, dependent and controlled variables; at least two baselines; the statistical approach (including seeds); one possible confounder or shortcut; and a decision rule for concluding "ADC helps". Then write a one-sentence results template you would fill in afterwards.
+**10.AP1** Choose practice question RQ-B2 ("Does adding ADC to T2W improve retrieval Recall@K?"). Write a short experiment plan that includes: the hypothesis; the independent, dependent and controlled variables; at least two baselines; the statistical approach (including seeds); one possible confounder or shortcut; and a decision rule for concluding "ADC helps". Then write a one-sentence results template you would fill in afterwards.
 
 [↑ Back to top](#)
 

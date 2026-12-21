@@ -45,9 +45,9 @@ Every module has the same twelve sections: what we are learning · why it matter
 
 | Document | Purpose |
 |---|---|
-| [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md) | 19 exercises (Beginner B1–B6, Intermediate I1–I7, Advanced A1–A6) |
-| [exercises/](exercises/) | Starter code and the synthetic data generator [synthetic_prostate.py](exercises/synthetic_prostate.py) |
-| [KNOWLEDGE_CHECKS.md](KNOWLEDGE_CHECKS.md) | Per module: 5 multiple-choice, 3 short-answer, 1 application question |
+| [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md) | 20 exercises (Beginner B1–B6, Intermediate I1–I7, Advanced A1–A6, and the project-data exercise P1 "Your first prostate MRI exam") |
+| [exercises/](exercises/) | Starter code and the synthetic data generator [synthetic_prostate.py](exercises/synthetic_prostate.py); P1 starter [phase2_mri_data.py](exercises/phase2_mri_data.py) uses the project's `prostate_vlm.data` package |
+| [KNOWLEDGE_CHECKS.md](KNOWLEDGE_CHECKS.md) | Per module: 5 multiple-choice, 3 short-answer, 1 application question (Modules 9–10: 6, 4 and 1) |
 | [CONTRIBUTION_GUIDE.md](CONTRIBUTION_GUIDE.md) | Student roles, exact Git workflow, code and research standards |
 | [solutions/](solutions/) | **Instructor-only** exercise solutions and knowledge-check answer key (see note below) |
 
@@ -56,8 +56,9 @@ Every module has the same twelve sections: what we are learning · why it matter
 | Part | Hours |
 |---|---|
 | Core path (modules + core exercises + first contribution) | ~80 |
+| Project-data exercise (P1) | ~2.5 |
 | Extension exercises (A1–A6) | ~21 |
-| **Full program** | **~100** |
+| **Full program** | **~100** (plus P1) |
 
 At 3–5 hours per week, that is roughly 4–6 months for the core path. See [LEARNING_ROADMAP.md](LEARNING_ROADMAP.md#time-overview).
 
@@ -109,6 +110,8 @@ The onboarding material is only useful if it matches the actual code and data. *
 | Repository structure, classes and functions described in Module 12–13 | 2026-12-21 | Read the source; ran `pytest` (43 passed + 1 skipped without PyTorch; 44 passed with it) and `ruff check .` |
 | Synthetic data generator and all exercise solutions | 2026-12-21 | Executed in a separate environment (Python 3.12, CPU-only PyTorch) |
 | Dataset facts (PI-CAI, PROSTATEx, PROSTATEx-2, PROMISE12, Prostate158) | 2026-12-21 | Official dataset pages, label repositories and papers. See Module 9 |
+| Module 9–10 Phase 1/2 updates (dataset roles, PI-CAI marksheet checks, external test set, approved research plan, evaluation settings) | 2026-12-21 | Project docs in `docs/` (DATASETS, EXTERNAL_DATASET_VERIFICATION, PAIRED_DATA_ASSESSMENT, RESEARCH_QUESTIONS, EXPERIMENTAL_DESIGN, PHASE_1_SUMMARY); counts re-computed from the downloaded `picai_labels` files |
+| Exercise P1 (starter and solution) | 2026-12-21 | Both scripts run in the project venv on synthetic phantoms (solution 2–7 s on CPU); `--picai-root` path tested on a PI-CAI-layout folder only, not on real images |
 | External links | 2026-12-21 | HTTP check of every URL. Exceptions: `docs.monai.io` could not be reached from the verification network (DNS failure), so the MONAI GitHub repository is given as well. Radiopaedia, BMJ, RSNA and Zenodo block automated checks but were confirmed to exist. |
 
 ← Back to the [repository README](../../README.md)

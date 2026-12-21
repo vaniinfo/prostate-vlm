@@ -2,7 +2,7 @@
 
 | Roadmap stage | Estimated time | Prerequisites | Related exercises |
 |---|---|---|---|
-| Stage 6: Medical AI research | 4 hours | [Module 05](MODULE_05_MACHINE_LEARNING.md), [Module 08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 09](MODULE_09_MEDICAL_IMAGE_DATASETS.md) | A6 (and I7) |
+| Stage 6: Medical AI research | 4 hours | [Module 05](MODULE_05_MACHINE_LEARNING.md), [Module 08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 09](MODULE_09_MEDICAL_IMAGE_DATASETS.md) | A6 (and I7, P1) |
 
 ---
 
@@ -10,9 +10,11 @@
 
 This module covers how to turn a curious idea ("would CLIP work on prostate MRI?") into an experiment whose result someone else can trust and repeat. Topics:
 
-- Research questions and hypotheses
+- Research questions and hypotheses, and the project's **approved research plan** (Study 1 and Study 2, experiments E1–E5)
 - Experimental design: baselines, ablations, and independent, dependent and controlled variables
-- Confounding variables and **shortcut learning**
+- Confounding variables and **shortcut learning**, including label leakage through annotation-derived text
+- Why clinically equivalent texts create **false negatives** in contrastive learning, and what to do about it
+- The three **evaluation settings** (patient-level detection, oracle-assisted lesion characterisation, anatomy questions) and why their results cannot be compared
 - Statistical significance, confidence intervals and multiple random seeds
 - Reproducibility and reporting guidelines (CLAIM, TRIPOD+AI)
 - Writing results and limitations honestly
@@ -27,9 +29,9 @@ Training a model is the easy part. Knowing **what a result means** is the hard p
 
 Without methodology, we cannot tell a discovery from an artefact.
 
-Both research tracks need this:
-- **Track A** compares existing medical VLMs. That only works with fair, identical evaluation conditions.
-- **Track B** claims a prostate-specific model is better. That needs baselines, ablations and statistics.
+Both studies in the approved plan need this:
+- **Study 1 (Track A)** benchmarks existing general-purpose and medical VLMs. That only works with fair, identical evaluation conditions.
+- **Study 2 (Track B1)** asks whether annotation-derived text helps a model learn better image representations than image-only or label-only training. That needs baselines, ablations, statistics and careful leakage controls.
 
 ## 3. Prerequisite knowledge
 
@@ -51,19 +53,54 @@ Both research tracks need this:
 
 **In Prostate-VLM:** "Is CLIP good for prostate MRI?" is too vague. "On a held-out, patient-level PI-CAI test split, does a linear probe on our prostate-specific CLIP's image embeddings reach a higher patient-level csPCa AUROC than the same probe on BiomedCLIP embeddings?" is testable.
 
-### 4.2 Candidate Prostate-VLM research questions
+### 4.2 The approved research plan
 
-These are **candidate questions** for the project. They are not completed work or established results.
+After Phase 1, the project lead approved a two-study plan (decision of 2026-12-21). The full reasoning is in [RESEARCH_QUESTIONS.md](../RESEARCH_QUESTIONS.md) and the proposed design in [EXPERIMENTAL_DESIGN.md](../EXPERIMENTAL_DESIGN.md). **Nothing in this plan has been run yet**, and no novelty is claimed until the literature review supports it.
 
-| ID | Track | Candidate research question | Main metric |
-|---|---|---|---|
-| RQ-A1 | A | In zero-shot mode, do general medical VLMs (e.g. BiomedCLIP) separate csPCa from non-csPCa on PI-CAI T2W/ADC slices better than chance? | AUROC (chance = 0.5), with 95% CI |
-| RQ-A2 | A | Which existing medical VLM's frozen image embeddings give the best patient-level csPCa AUROC with a linear probe? | AUROC with CI; paired comparison |
-| RQ-A3 | A | Can a generative medical VLM (e.g. MedGemma) correctly answer simple, verifiable questions about prostate MRI slices (e.g. "which sequence is this?", "is there a focal lesion?")? | Accuracy vs a majority-class baseline |
-| RQ-B1 | B1 | Does a prostate-specific CLIP trained on PI-CAI images + **annotation-derived text** improve patient-level csPCa AUROC (linear probe) over BiomedCLIP embeddings? | ΔAUROC with paired CI |
-| RQ-B2 | B1 | Does adding ADC to T2W as image input improve image-text retrieval Recall@K? | Recall@1/5/10 |
-| RQ-B3 | B1 | Does the B1 model still perform when label words (PI-RADS, Gleason) are removed from the text, or is it exploiting a text shortcut? | Drop in performance under text ablation |
-| RQ-B4 | B2/B3 | *(Only if B2 data is approved.)* Does B1 pretraining followed by training on authentic de-identified reports (B3) outperform B2 training alone? | AUROC, Recall@K |
+**Study 1: benchmark existing vision-language models (RQ1 + RQ2, Track A).** How well do general-purpose and medical VLMs understand prostate MRI, when tested on questions with structured ground truth (sequence, anatomy, lesion presence, zone, csPCa)? Do medical models beat general ones built on the *same backbone*? Controls include chance, the majority class, a **text-only** control (the question without the image) and a **shuffled-image** control (an image from another patient). Phase 1 found the only published zero-shot evidence at or below chance, so a rigorous negative result is a real possibility, and it would be worth reporting.
+
+**Study 2: does annotation-derived text help? (RQ6, with RQ4 and RQ3, Track B1).** Does training an image encoder with annotation-derived clinical text give better image representations than training without text? The comparison uses five experiments:
+
+| Experiment | What supervises the image encoder | Question it answers |
+|---|---|---|
+| **E1** | Conventional supervised classification (image → csPCa label) | How good is the plain, label-only approach? |
+| **E2** | Image-only self-supervised learning (no labels, no text) | How much can images teach on their own? |
+| **E3** | Structured clinical labels (the same fields the text is built from, used as labels) | Does the *information* help, without language? |
+| **E4** | Image–text contrastive learning with annotation-derived clinical text | Does putting that information into *language* add anything beyond E3? |
+| **E5** | Contrastive learning with authentic MRI reports | Only if suitable institutional data ever becomes available (Track B2) |
+
+To make the comparison fair, the experiments use **comparable image encoders, the same training data, the same downstream evaluation and similar compute budgets** wherever possible. The outcomes are downstream csPCa classification, **label efficiency** (performance when only 5–25% of patients have labels) and **external generalisation** (on Prostate-MRI-US-Biopsy). A null result ("text adds nothing over labels") is a legitimate and useful finding.
+
+**How the original seven research questions map onto the plan:**
+
+| RQ | Topic | Status |
+|---|---|---|
+| RQ1, RQ2 | General vs medical VLMs on prostate MRI | **Study 1** |
+| RQ6 | Contrastive pretraining → downstream classification | **Study 2** (E1–E5) |
+| RQ4 | Which sequences (T2W, ADC, DWI) to combine | Retained as an ablation inside Study 2 |
+| RQ5 | Generalisation across datasets/institutions | Retained as a **required evaluation axis** in both studies |
+| RQ3 | Image–text retrieval | Retained, revised: retrieval on annotation-derived text is a **pipeline check**, not evidence of report understanding |
+| RQ7 | Pretraining → localisation/segmentation | **Deferred.** Spatial annotations (lesion masks) are kept so it can be studied later |
+
+Three methodological rules come with Study 2. Each is a lesson in research design:
+
+1. **Retrieving a template is not understanding a report.** Many patients get the same, or nearly the same, generated sentence. A model that finds "the sentence with PI-RADS 4 in it" is matching labels. It has not shown that it understands how radiologists write. High retrieval scores on B1 text must never be described as report understanding.
+2. **Clinically equivalent texts create false negatives.** Standard contrastive learning (InfoNCE, [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)) treats every other text in the batch as a *wrong* match. If two patients have equivalent descriptions, the loss pushes apart two images that should be close: a **false negative** ([Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md) section 6.3). The plan therefore compares plain InfoNCE with **multi-positive** or **supervised contrastive** losses, which treat all equivalent descriptions as correct matches. The project's text generator marks equivalent sentences with a shared key for exactly this purpose.
+3. **Leakage control with a target-free text variant.** If the text contains the downstream answer ("ISUP 3"), a good score may only mean the model read the answer. The design therefore includes a **B1-noTarget** text variant that leaves out csPCa, ISUP and PI-RADS, a B1-full variant (as an upper bound that shows the leakage), and a **B1-shuffled** negative control with texts paired to the wrong patients. Pretraining patients are also kept separate from the patients used for the downstream evaluation.
+
+#### Practice questions used in this module
+
+The questions below were written for practice before the plan was approved. They are not completed work. The last column shows where each one fits in the approved plan.
+
+| ID | Track | Practice research question | Main metric | In the approved plan |
+|---|---|---|---|---|
+| RQ-A1 | A | In zero-shot mode, do general medical VLMs (e.g. BiomedCLIP) separate csPCa from non-csPCa on PI-CAI T2W/ADC slices better than chance? | AUROC (chance = 0.5), with 95% CI | Study 1 (RQ1/RQ2) |
+| RQ-A2 | A | Which existing medical VLM's frozen image embeddings give the best patient-level csPCa AUROC with a linear probe? | AUROC with CI; paired comparison | Study 1 (RQ2) |
+| RQ-A3 | A | Can a generative medical VLM (e.g. MedGemma) correctly answer simple, verifiable questions about prostate MRI slices (e.g. "which sequence is this?", "is there a focal lesion?")? | Accuracy vs a majority-class baseline | Study 1 (anatomy VQA and detection tasks) |
+| RQ-B1 | B1 | Does a prostate-specific CLIP trained on PI-CAI images + **annotation-derived text** improve patient-level csPCa AUROC (linear probe) over BiomedCLIP embeddings? | ΔAUROC with paired CI | Study 2 (E4; the key comparisons are against E1–E3) |
+| RQ-B2 | B1 | Does adding ADC to T2W as image input improve image-text retrieval Recall@K? | Recall@1/5/10 | Study 2, RQ4 ablation (retrieval only as a pipeline check) |
+| RQ-B3 | B1 | Does the B1 model still perform when label words (PI-RADS, Gleason) are removed from the text, or is it exploiting a text shortcut? | Drop in performance under text ablation | Study 2 leakage control (B1-noTarget) |
+| RQ-B4 | B2/B3 | *(Only if B2 data is approved.)* Does B1 pretraining followed by training on authentic de-identified reports (B3) outperform B2 training alone? | AUROC, Recall@K | E5 / Track B2–B3 (future) |
 
 ### 4.3 Variables
 
@@ -88,9 +125,11 @@ These are **candidate questions** for the project. They are not completed work o
 2. **Clinical-only model:** logistic regression on PSA density and prostate volume (exercise I1). If an image model cannot beat PSA density, that is important to know.
 3. **General-domain CLIP embeddings** (e.g. OpenAI CLIP via [Hugging Face](https://huggingface.co/docs/transformers/model_doc/clip)).
 4. **General medical VLM embeddings** (e.g. BiomedCLIP).
-5. **A supervised CNN** trained directly on the labels: the "no language" comparison.
+5. **A supervised CNN** trained directly on the labels: the "no language" comparison (experiment **E1** in Study 2).
 
-**Ablations for a Track B1 model:** T2W only vs T2W + ADC; with vs without label words in the text; fixed vs learned temperature; random initialisation vs pretrained encoders.
+For Study 2, the most important baselines are not the weak ones. They are **E2 (image-only self-supervised)** and **E3 (structured-label supervision)**: if E4 (text) cannot beat them under the same encoder, data and compute budget, the text did not add value. Comparing E4 only with random initialisation would make almost any method look good.
+
+**Ablations for a Track B1 model:** T2W only vs T2W + ADC (RQ4); B1-full vs B1-noTarget vs B1-shuffled text; plain InfoNCE vs a multi-positive / supervised contrastive loss; fixed vs learned temperature; random initialisation vs pretrained encoders.
 
 ### 4.5 Confounders and shortcut learning
 
@@ -103,7 +142,8 @@ A **confounder** is related both to the input and to the outcome, so the model c
 | **PSA** | If PSA appears in the text, text-to-label matching can work without the image | Remove clinical numbers from text in an ablation |
 | **Label words in annotation-derived text** | In B1, "PI-RADS 5" in the text is the label. Retrieval can succeed by matching a single word. | RQ-B3: ablate label words; test on images alone (linear probe) |
 | **Slice position** | Lesion slices may sit mostly mid-gland, so a model can learn "mid-gland slice = positive" | Compare to a slice-position-only baseline; evaluate at patient level |
-| **Templated text sameness** | Many negative cases get identical sentences, so a "wrong" retrieval may be equally correct | Treat identical texts as equivalent when computing Recall@K, and say so |
+| **Templated text sameness** | Many negative cases get identical sentences, so a "wrong" retrieval may be equally correct, and contrastive training pushes equivalent pairs apart (false negatives) | Treat equivalent texts as correct matches when computing Recall@K, and say so; compare InfoNCE with a multi-positive / supervised contrastive loss |
+| **Lesion-guided input selection** | Choosing slices or crops *because* the ground-truth mask shows a lesion there hands the model the answer's location | Keep detection inputs lesion-agnostic; report lesion-centred results separately as oracle-assisted (section 4.8) |
 
 ### 4.6 Statistical significance, in plain words
 
@@ -160,9 +200,32 @@ The interval is about ±0.11 wide with 100 patients. A different model scoring 0
 ### 4.7 Internal vs external validation
 
 - **Internal validation:** test on held-out patients from the *same* dataset and source.
-- **External validation:** test on data from a *different* source (another hospital, scanner or dataset, e.g. train on PI-CAI and test on Prostate158).
+- **External validation:** test on data from a *different* source (another hospital, scanner or dataset). In Prostate-VLM: develop on PI-CAI, test on **Prostate-MRI-US-Biopsy** from UCLA ([Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md) section 5.4.2).
 
-Performance usually drops on external data. That drop is the honest measure of generalisation.
+Performance usually drops on external data: Phase 1 found typical drops of 0.05–0.10 AUROC for supervised prostate models ([PHASE_1_SUMMARY.md](../PHASE_1_SUMMARY.md)). That drop is the honest measure of generalisation. But an external test only means something if you also know **how** the datasets differ:
+
+- **Different reference standard and population.** In Prostate-MRI-US-Biopsy every patient was biopsied, and there are no "MRI-negative, never biopsied" exams as in PI-CAI. A change in AUROC can come from the population, not only from the model.
+- **Different labels.** csPCa must be derived from biopsy cores, and the UCLA suspicion score is not PI-RADS. The definitions must be harmonised explicitly.
+- **Hidden overlap.** An external set is only external if the model never saw it. PROSTATEx is *inside* PI-CAI, so it can never be an external test. Prostate-MRI-US-Biopsy was used to pretrain some foundation models (Triad, VoxForge), so for models started from those weights the test is "not clean" and must be reported that way ([EXTERNAL_DATASET_VERIFICATION.md](../EXTERNAL_DATASET_VERIFICATION.md) §8).
+- **One shot.** The external set is evaluated once, at the end. It is never used to tune anything.
+
+### 4.8 Three evaluation settings: never mix them
+
+**Intuition:** compare "find the mistake in this essay" with "here is a highlighted sentence: is it a mistake?" The second task is far easier, because someone has already told you where to look. A score on the second task says nothing about how good you are at the first.
+
+**Technical definition:** an **oracle** is information from the ground truth that a real user would not have at prediction time. An **oracle-assisted** evaluation gives the model some of that information, for example the location of the lesion.
+
+**In Prostate-VLM:** the data package ([views.py](../../src/prostate_vlm/data/views.py)) separates three settings by construction:
+
+| Setting | Question | How inputs are chosen | Oracle? |
+|---|---|---|---|
+| **Patient-level detection** | Does this exam contain csPCa? | Without lesion location: all slices, a fixed central slab, or slices covering the *anatomical* gland mask | No |
+| **Lesion characterisation** | What is this known lesion (e.g. csPCa or not)? | Centred on a **ground-truth lesion** from the expert mask | **Yes: oracle-assisted** |
+| **Anatomy questions (VQA)** | Which sequence is this? Which zone? Which plane? | Without lesion masks | No |
+
+The code refuses to break these rules: asking for lesion-based slice selection in the detection setting raises a `LeakageError`.
+
+**Why oracle results cannot be compared with detection results:** in lesion characterisation, the hardest part of the clinical task, *finding* the lesion, has already been done by the expert who drew the mask. A model can score highly there and still be useless at detection. Reporting the two numbers side by side as if they measured the same thing would overstate what the model can do. Oracle-assisted results are always labelled as such and reported separately. The same applies to choosing a "nice" lesion slice to show a VLM in Study 1: the main analysis uses lesion-agnostic slices, and lesion-centred slices form a separate, explicitly optimistic analysis ([EXPERIMENTAL_DESIGN.md](../EXPERIMENTAL_DESIGN.md) §2.2).
 
 ## 5. Technical explanation
 
@@ -219,23 +282,25 @@ Template (the numbers below are made up for illustration):
 Honest **limitations** for this project will usually include:
 - the text is annotation-derived, not authentic reports (B1);
 - data from a limited number of centres and countries;
-- labels partly AI-derived, and biopsy reference standards are imperfect;
+- labels partly AI-derived, and biopsy reference standards are imperfect; PI-CAI negatives include MRI-negative exams that were never biopsied;
+- differences between the development and external datasets (population, reference standard, T2W technique) that limit how a performance drop can be interpreted;
 - 2D slices instead of full 3D volumes;
 - no clinical validation, so nothing here is suitable for patient care.
 
 ## 6. Real project example
 
-A planned Track A versus Track B comparison, mapped onto the methodology:
+A planned Study 2 comparison (E4 against the E1–E3 baselines and existing VLM encoders), mapped onto the methodology:
 
 | Step | What we would do | Methodology concept |
 |---|---|---|
-| 1 | Freeze one patient-level, centre-aware split of PI-CAI | Controlled variable; leakage prevention |
+| 1 | Freeze one patient-level split of PI-CAI, stratified by csPCa and centre, saved as a manifest with a content hash; run `check_leakage` on it | Controlled variable; leakage prevention |
 | 2 | Extract embeddings from BiomedCLIP and our B1 model on the same slices | Identical conditions for baseline and method |
 | 3 | Train a logistic-regression linear probe on train embeddings, choose its settings on validation | No test-set tuning |
 | 4 | Aggregate slice predictions to the patient (e.g. max score) and compute AUROC once on test | Unit of analysis = patient |
 | 5 | Paired bootstrap of the AUROC difference; 3 training seeds for the B1 model | Uncertainty, seed variation |
-| 6 | Ablation: remove PI-RADS/Gleason words from the text and retrain | Shortcut check (RQ-B3) |
-| 7 | Save everything through `ExperimentRun`; write the results paragraph + limitations | Reproducibility, reporting |
+| 6 | Ablation: B1-noTarget and B1-shuffled text; InfoNCE vs multi-positive loss | Shortcut check (RQ-B3); false negatives |
+| 7 | Evaluate the frozen models once on Prostate-MRI-US-Biopsy; flag any encoder pretrained on it | External validation (RQ5) |
+| 8 | Save everything through `ExperimentRun`; write the results paragraph + limitations | Reproducibility, reporting |
 
 ## 7. Visual explanation
 
@@ -263,6 +328,10 @@ flowchart TD
 | "Tuning on the test set a little is fine." | Any decision informed by test results makes the test score optimistic. Tune on validation. |
 | "A higher number than the paper I read means I'm better." | Only if dataset, split, preprocessing and metric are identical. Usually they are not. |
 | "Good results on annotation-derived text show the model understands radiology reports." | B1 text contains the labels. Claims about authentic reports require B2 data. |
+| "High image→text retrieval on B1 text proves the alignment works clinically." | Retrieving one of a few repeated templates is close to label matching. It validates the pipeline, nothing more. |
+| "Every other text in the batch is a wrong match." | Not when two patients have clinically equivalent descriptions. Treating them as negatives creates false negatives; multi-positive or supervised contrastive losses address this. |
+| "My lesion-centred model is better than the detection model, look at the AUROC." | Lesion-centred inputs are oracle-assisted: the expert already found the lesion. The two settings answer different questions and must be reported separately. |
+| "An external dataset is automatically a fair external test." | Check for patient overlap (PROSTATEx is inside PI-CAI), pretraining leakage, and differences in labels and population. |
 
 ## 9. Hands-on exercise
 
@@ -270,8 +339,9 @@ From [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md):
 
 - **A6**: ablation study. Compare T2W only vs T2W + ADC on the synthetic data, with several seeds, and report mean ± SD.
 - **I7** (revisit): show how a leaky split inflates a metric.
+- **P1** (revisit Part 1.6): see a leaky exam-level split fail `check_leakage`. Extension 1 shows the oracle guard in `views.py`.
 
-**In-module activity (30 min):** pick one candidate question from Section 4.2 and write a one-page experiment plan using the template in Section 5.1. List at least two confounders and how you would check them. Bring it to your mentor review.
+**In-module activity (30 min):** pick one question from Section 4.2 (one of the practice questions, or one comparison from E1–E4) and write a one-page experiment plan using the template in Section 5.1. State which evaluation setting (Section 4.8) it uses. List at least two confounders and how you would check them. Bring it to your mentor review.
 
 ## 10. Knowledge check
 
@@ -280,6 +350,8 @@ Quick self-check:
 1. In RQ-B2, what are the independent, dependent and controlled variables?
 2. Why could a B1 CLIP model score highly on retrieval without learning anything about the images?
 3. Why is a 95% CI more informative than "p < 0.05"?
+4. In Study 2, why must E4 (text) be compared with E3 (structured labels), not only with E1?
+5. Why can a lesion-characterisation AUROC not be compared with a patient-level detection AUROC?
 
 Full set: [Knowledge checks → Module 10](KNOWLEDGE_CHECKS.md#module-10)
 
@@ -294,6 +366,8 @@ Full set: [Knowledge checks → Module 10](KNOWLEDGE_CHECKS.md#module-10)
 | [PI-CAI study, Lancet Oncology 2024](https://doi.org/10.1016/S1470-2045(24)00220-1) | A large, pre-specified comparison study in our exact domain |
 | [scikit-learn: cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html) | Grouped and stratified splitting tools |
 | [CLIP paper (arXiv 2103.00020)](https://arxiv.org/abs/2103.00020) | How zero-shot and linear-probe evaluations were designed for CLIP |
+| [Supervised Contrastive Learning (Khosla et al., arXiv 2004.11362)](https://arxiv.org/abs/2004.11362) and [MedCLIP (arXiv 2210.10163)](https://arxiv.org/abs/2210.10163) | Two ways of treating several samples as correct matches, instead of one, in contrastive learning |
+| Project docs: [RESEARCH_QUESTIONS.md](../RESEARCH_QUESTIONS.md), [EXPERIMENTAL_DESIGN.md](../EXPERIMENTAL_DESIGN.md), [DATASETS.md](../DATASETS.md), [EXTERNAL_DATASET_VERIFICATION.md](../EXTERNAL_DATASET_VERIFICATION.md) | The seven research questions and their assessment, the proposed design of Studies 1 and 2, the dataset survey, and the external-test-set check |
 
 ## 12. Completion criteria
 
@@ -302,6 +376,10 @@ You have completed this module when you can:
 - [ ] Turn a vague idea into a testable research question and falsifiable hypothesis.
 - [ ] Identify independent, dependent, controlled and confounding variables in a Prostate-VLM experiment.
 - [ ] Name at least three baselines and two ablations for a Track B1 model.
+- [ ] Describe Study 1 and Study 2, and say what E1–E5 each test and why E2 and E3 are the critical baselines for E4.
+- [ ] Explain why B1 retrieval is not evidence of report understanding, and how equivalent texts cause false negatives in InfoNCE.
+- [ ] Explain the three evaluation settings and why oracle-assisted results are reported separately.
+- [ ] Name two reasons a PI-CAI → Prostate-MRI-US-Biopsy performance drop is hard to interpret.
 - [ ] Explain shortcut learning with annotation-derived text, and how to test for it.
 - [ ] Explain a p-value and a 95% CI in plain words, and compute a bootstrap CI.
 - [ ] Write a one-page experiment plan (Section 5.1 template) reviewed by a mentor.
