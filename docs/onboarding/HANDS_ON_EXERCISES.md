@@ -1,0 +1,767 @@
+# Hands-On Exercises
+
+These exercises turn the ideas in the modules into working code. They go in order of difficulty: **Beginner (B1–B6) → Intermediate (I1–I7) → Advanced (A1–A6)**. By the end, you will have built a small CLIP-style image–text model and evaluated it the way a research paper would.
+
+| Level | Exercises | Approx. total time | Modules you should have read first |
+|---|---|---|---|
+| Beginner | B1–B6 | ~6 h | [Module 3](MODULE_03_MRI_FUNDAMENTALS.md), [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md) |
+| Intermediate | I1–I7 | ~12 h | [Module 5](MODULE_05_MACHINE_LEARNING.md), [Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md), [Module 7](MODULE_07_TRANSFORMERS_AND_VLMS.md), [Module 11](MODULE_11_EVALUATION_METRICS.md) |
+| Advanced | A1–A6 | ~20 h | [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md), [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
+
+Time estimates assume you have read the linked module. Taking twice as long is normal and fine. If you get stuck for more than about 30 minutes, write down what you tried and ask your mentor.
+
+---
+
+## 0. Before you start
+
+### 0.1 About the data: it is synthetic
+
+Every exercise uses **synthetic "phantom" data** made by [`exercises/synthetic_prostate.py`](exercises/synthetic_prostate.py). It is **not medical data**. It copies a few *qualitative* features of biparametric prostate MRI:
+
+- 3D volumes with thick slices: shape `(16, 64, 64)`, spacing `(3.0, 1.0, 1.0)` mm.
+- A bright peripheral zone (PZ) and a darker transition zone (TZ) on T2W.
+- Optional "lesions" that are dark on **both** T2W and ADC.
+
+It also generates metadata (age, PSA, PI-RADS-like and ISUP-like labels) and one **templated, annotation-derived report-like sentence** per patient. The sentence is generated *from the labels*. It is **not a radiology report**: real reports are written by radiologists and are far more varied. The CSV column holding these sentences is called `report` for convenience only.
+
+Why synthetic? Real datasets (see [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md)) need downloads of tens of gigabytes, have licence terms, and must never be committed to Git. The synthetic data lets you practise the *whole workflow* today. **Never draw medical conclusions from it.**
+
+### 0.2 Setup
+
+From the repository root, inside your virtual environment (see [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md) and [CONTRIBUTION_GUIDE.md](CONTRIBUTION_GUIDE.md)):
+
+```bash
+# 1. The project package plus test, imaging and plotting tools
+pip install -e ".[dev,imaging,viz]"
+
+# 2. PyTorch: use the command that https://pytorch.org/get-started/locally/ gives for
+#    your computer. A CPU-only build is enough for every exercise here.
+
+# 3. scikit-learn and pandas. These are part of the heavier "ml" extra; installing only
+#    these two keeps setup small.
+pip install scikit-learn pandas
+
+# 4. Generate the synthetic dataset (60 patients, about 2 seconds)
+python docs/onboarding/exercises/synthetic_prostate.py --out data/synthetic_onboarding --nifti --mha
+```
+
+Expected output of step 4:
+
+```text
+Wrote 60 synthetic patients (21 with a lesion) to data/synthetic_onboarding
+Reminder: this is synthetic toy data, not medical data.
+```
+
+This creates `data/synthetic_onboarding/` containing `metadata.csv`, `reports.csv`, `volumes/SYN-0000.npz` … `SYN-0059.npz`, plus `nifti/` and `mha/` copies of the T2W volumes. The `data/` folder is ignored by Git, so these files can never be committed by accident.
+
+### 0.3 How to work
+
+1. Open the starter file for your level:
+   - [`exercises/beginner.py`](exercises/beginner.py)
+   - [`exercises/intermediate.py`](exercises/intermediate.py)
+   - [`exercises/advanced.py`](exercises/advanced.py)
+2. Find the function for your exercise. Each one has a docstring with instructions and hints and currently contains `raise NotImplementedError`.
+3. Replace that line with your code.
+4. Run the whole file. Unfinished exercises print `TODO`; finished ones print results:
+   ```bash
+   python docs/onboarding/exercises/beginner.py
+   ```
+5. Compare your output with the **Expected output** below. Numbers marked "≈" may differ slightly if you made different (reasonable) choices. Exact numbers apply when you follow the instructions *and* use the same seed.
+6. Figures are saved to `outputs/onboarding/` (also ignored by Git).
+
+Work on a branch (see [CONTRIBUTION_GUIDE.md](CONTRIBUTION_GUIDE.md)). Do **not** open pull requests that put your exercise solutions into the starter files: the starter files must stay unsolved for the next student.
+
+**Solutions** are held by mentors (see `solutions/`). Please try each exercise honestly first; reading a solution before struggling with a problem removes most of what you would learn from it.
+
+---
+
+## Beginner exercises
+
+### B1 — Load a NumPy array
+
+**Objective:** Load one synthetic MRI case from disk and describe what is inside.
+
+**Background:** An MRI volume in Python is a NumPy array: a grid of numbers with a *shape* and a *data type* (`dtype`). See [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md).
+
+**Instructions:**
+1. Load `data/synthetic_onboarding/volumes/SYN-0000.npz`. Use `np.load` or the provided `load_case` helper.
+2. For every array in the file, print its name, `shape`, `dtype`, minimum and maximum.
+3. Return the arrays as a dictionary.
+
+**Starter code:** `b1_load_case()` in [`exercises/beginner.py`](exercises/beginner.py).
+
+**Expected output:**
+```text
+[B1] SYN-0000: arrays = ['adc', 'gland_mask', 'lesion_mask', 'spacing', 't2w', 'zone_mask']
+[B1]   t2w          shape=(16, 64, 64)   dtype=float32  min=   271.54 max=  1034.46
+[B1]   adc          shape=(16, 64, 64)   dtype=float32  min=   883.83 max=  2699.54
+[B1]   gland_mask   shape=(16, 64, 64)   dtype=uint8    min=     0.00 max=     1.00
+[B1]   zone_mask    shape=(16, 64, 64)   dtype=uint8    min=     0.00 max=     2.00
+[B1]   lesion_mask  shape=(16, 64, 64)   dtype=uint8    min=     0.00 max=     0.00
+[B1]   spacing      shape=(3,)           dtype=float32  min=     1.00 max=     3.00
+```
+`lesion_mask` has a maximum of 0 because SYN-0000 has no lesion.
+
+**Common mistakes:**
+- Using a path relative to the wrong folder. Run scripts from the repository root.
+- Treating `zone_mask` as a yes/no mask. It has three values: 0 = outside, 1 = PZ, 2 = TZ.
+
+**Extension challenge:** Loop over all 60 files and count how many have a non-empty `lesion_mask`. It should match the `lesion_present` column in `metadata.csv`.
+
+**Estimated time:** 45 min
+
+---
+
+### B2 — Read a CSV file of patient metadata
+
+**Objective:** Use pandas to summarise the cohort: how many patients, how many with a lesion, and how the groups differ.
+
+**Background:** Real datasets come with tables of clinical information. For example, PI-CAI's `marksheet.csv` has PSA, prostate volume and PSA density ([Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md)). Knowing your class balance comes *before* any modelling ([Module 5](MODULE_05_MACHINE_LEARNING.md)).
+
+**Instructions:**
+1. Read `metadata.csv` with `pd.read_csv`.
+2. Print:
+   - the number of patients and the number of unique IDs;
+   - the number and percentage with `lesion_present == 1`;
+   - the number with `cspca == 1`;
+   - the patients per `center`;
+   - the mean `psa_ng_ml`, `psa_density` and `pirads` for patients with and without a lesion.
+
+**Starter code:** `b2_read_metadata()` in [`exercises/beginner.py`](exercises/beginner.py).
+
+**Expected output:**
+```text
+[B2] 60 patients, 60 unique IDs
+[B2] lesion_present: 21 positive (35%)
+[B2] csPCa (ISUP>=2): 16 positive (27%)
+[B2] patients per center: {'A': 15, 'B': 22, 'C': 23}
+[B2] mean values by lesion_present:
+                psa_ng_ml  psa_density  pirads
+lesion_present
+0                    5.72         0.21    1.79
+1                   10.46         0.39    4.29
+```
+
+**Common mistakes:**
+- Confusing `lesion_present` (an imaging-like finding) with `cspca` (a pathology-like label, ISUP ≥ 2). In real data these are different things from different sources (see [Module 2](MODULE_02_PROSTATE_ANATOMY_AND_CANCER.md)). Here, 5 lesion patients are not csPCa.
+- Calling the mean of a 0/1 column a "mean label" without realising that it *is* the prevalence.
+
+**Extension challenge:** Make a box plot of `psa_density` for each `lesion_present` group. Would PSA density alone separate the groups perfectly? What does that suggest about using it as a feature?
+
+**Estimated time:** 45 min
+
+---
+
+### B3 — Display an MRI slice
+
+**Objective:** Plot one axial slice as T2W and as ADC, with the gland and lesion outlined.
+
+**Background:** Radiologists read MRI slice by slice and compare sequences at the same location ([Module 3](MODULE_03_MRI_FUNDAMENTALS.md)).
+
+**Instructions:**
+1. Find the first patient with `lesion_present == 1`.
+2. Find the slice index with the most lesion voxels: `lesion_mask.sum(axis=(1, 2))`, then `np.argmax`.
+3. Make a figure with three panels:
+   - T2W;
+   - ADC, with a colorbar;
+   - T2W with contour lines for `gland_mask` (yellow) and `lesion_mask` (red).
+   Use `cmap="gray"`.
+4. Save the figure to `outputs/onboarding/b3_slices.png`.
+
+**Starter code:** `b3_display_slices()` in [`exercises/beginner.py`](exercises/beginner.py).
+
+**Expected output:** `[B3] SYN-0003: lesion is largest on slice 10; figure -> outputs/onboarding/b3_slices.png`.
+
+In the figure:
+- an oval gland, with a bright posterior band (PZ) and a darker anterior/central region (TZ);
+- a small round lesion that is **dark on both T2W and ADC**;
+- the red contour sits exactly on the lesion.
+
+**Common mistakes:**
+- Forgetting `cmap="gray"`. Matplotlib's default colour map makes MRI hard to read.
+- Plotting `t2w[:, 10, :]` instead of `t2w[10]`. The first axis is the slice axis.
+- Expecting T2W intensity values to mean something by themselves. T2W has no physical unit (ADC does).
+
+**Extension challenge:** Add a fourth panel showing a *sagittal* view, `t2w[:, :, 32]`. Use `aspect=3.0`, because slices are 3 mm thick but pixels are 1 mm wide. What happens if you leave `aspect` out?
+
+**Estimated time:** 1 h
+
+---
+
+### B4 — Identify the dimensions of a medical image
+
+**Objective:** Connect the array shape (voxel counts) to physical size (millimetres and millilitres), and see how different file formats order the axes.
+
+**Background:** A voxel is a 3D pixel. Its spacing tells you how many millimetres it covers along each axis. In prostate MRI, voxels are often anisotropic: thick slices, fine in-plane resolution ([Module 3](MODULE_03_MRI_FUNDAMENTALS.md), [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md)).
+
+**Instructions:** For `SYN-0000`:
+1. Print the shape and the spacing.
+2. Compute the physical extent in mm (`shape × spacing` for each axis).
+3. Compute the volume of one voxel in mm³.
+4. Compute the gland volume in mL from `gland_mask` (1 mL = 1000 mm³).
+5. Load `nifti/SYN-0000_t2w.nii.gz` with NiBabel and `mha/SYN-0000_t2w.mha` with SimpleITK. Print their shapes and spacings.
+6. In a comment, explain why the axis orders differ.
+
+**Starter code:** `b4_dimensions()` in [`exercises/beginner.py`](exercises/beginner.py).
+
+**Expected output:**
+```text
+[B4] array shape (D, H, W)       = (16, 64, 64)
+[B4] spacing (z, y, x) in mm     = (3.0, 1.0, 1.0)
+[B4] physical extent (mm)        = (48.0, 64.0, 64.0)
+[B4] voxel volume                = 3.0 mm^3
+[B4] gland volume from mask      = 20.6 mL
+[B4] NIfTI shape (x, y, z)       = (64, 64, 16), zooms = (1.0, 1.0, 3.0)
+[B4] SimpleITK GetSize() (x,y,z) = (64, 64, 16), spacing = (1.0, 1.0, 3.0)
+[B4] SimpleITK array (z, y, x)   = (16, 64, 64)
+```
+The 20.6 mL from the mask should equal `prostate_volume_ml` for SYN-0000 in `metadata.csv`.
+
+**Common mistakes:**
+- Assuming every library uses the same axis order. NiBabel arrays are `(x, y, z)`. `sitk.GetArrayFromImage` returns `(z, y, x)`, while `img.GetSize()` and `img.GetSpacing()` report `(x, y, z)`. Mixing these up is one of the most common real-world bugs in medical imaging code.
+- Forgetting the factor 1000 between mm³ and mL.
+
+**Extension challenge:** Real PI-CAI T2W scans have in-plane spacing around 0.5 mm and slices around 3 mm thick (check after download; it varies by scanner). How many voxels would cover the same 64 × 64 mm field of view at 0.5 mm? Why might a project *resample* all scans to a common spacing?
+
+**Estimated time:** 1 h
+
+---
+
+### B5 — Plot a histogram of image intensities
+
+**Objective:** See how intensity values are distributed, and that ADC separates the tissue types.
+
+**Background:** Histograms show what values a model will "see", and they guide normalisation choices ([Module 4](MODULE_04_PYTHON_AND_PYTORCH.md), [Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md)).
+
+**Instructions:** For the first patient with a lesion:
+1. Panel 1: histogram of all T2W voxels and of T2W voxels inside the gland.
+2. Panel 2: ADC histograms of PZ, TZ and lesion. Use `density=True`, and exclude lesion voxels from PZ and TZ.
+3. Save the figure to `outputs/onboarding/b5_histograms.png`.
+4. Return and print the mean ADC of each region.
+
+**Starter code:** `b5_histograms()` in [`exercises/beginner.py`](exercises/beginner.py).
+
+**Expected output:** `[B5] SYN-0003 mean ADC: PZ=1600, TZ=1149, lesion=751` (units 10⁻⁶ mm²/s). The three ADC histograms barely overlap. In this toy, the ordering lesion < TZ < PZ matches the qualitative pattern described in [Module 3](MODULE_03_MRI_FUNDAMENTALS.md). Real tissue overlaps much more.
+
+**Common mistakes:**
+- Including lesion voxels in the PZ histogram. This pulls the PZ mean down.
+- Using `density=False` when regions have very different voxel counts. The lesion histogram then looks invisible.
+
+**Extension challenge:** Repeat across all lesion patients. Is the lesion ADC mean always below 1000? Would a fixed threshold such as "ADC < 1000 means lesion" work on real data? Think about what [Module 3](MODULE_03_MRI_FUNDAMENTALS.md) says about variation between scanners and between benign conditions.
+
+**Estimated time:** 1 h
+
+---
+
+### B6 — Explain the difference between T2 and ADC images (written)
+
+**Objective:** Explain, in your own words, what T2W and ADC images show and why both are used.
+
+**Background:** [Module 3](MODULE_03_MRI_FUNDAMENTALS.md), plus your figures from B3 and B5.
+
+**Instructions:** Write 250–400 words in a Markdown file in your own branch (not inside `docs/onboarding/`), for example `notes/<your-name>/b6_t2_vs_adc.md`. Cover:
+1. What physical property each image mainly reflects.
+2. Why T2W has no physical unit but ADC does, and why this matters for normalisation in B5 and later exercises.
+3. Why tumours tend to look dark on ADC.
+4. Which sequence PI-RADS v2.1 treats as dominant in the peripheral zone and in the transition zone.
+5. One limitation of the synthetic phantom compared with real MRI.
+
+Include your B3 figure.
+
+**Starter code:** none (written exercise).
+
+**Expected output:** A short, accurate explanation that a mentor can check against Module 3. It should be written for a classmate who has not read the module.
+
+**Common mistakes:**
+- Saying "dark on ADC means cancer". Low ADC means *restricted diffusion*, which has several causes, including some benign ones. Only pathology confirms cancer ([Module 2](MODULE_02_PROSTATE_ANATOMY_AND_CANCER.md)).
+- Confusing high-b-value DWI (where restricted diffusion looks *bright*) with ADC (where it looks *dark*).
+
+**Extension challenge:** Add a third paragraph on DCE (dynamic contrast-enhanced) MRI. Why might PI-CAI provide biparametric MRI (T2W + DWI/ADC) without DCE?
+
+**Estimated time:** 1 h
+
+---
+
+## Intermediate exercises
+
+All intermediate exercises live in [`exercises/intermediate.py`](exercises/intermediate.py). Some depend on others, and `main()` runs them in this order: **I7 → I1 → I2 → I3, then I4, I5 and I6.** Start with **I7**.
+
+### I7 — Create a patient-level dataset split
+
+*(Numbered last in the list, but do it first: I1 and I2 need it.)*
+
+**Objective:** Split patients into train, validation and test sets, and show how a slice-level split leaks information.
+
+**Background:** Slices of the same patient are highly similar. If some slices of a patient are in training and others in testing, the model is partly tested on things it has effectively seen. This is **data leakage**, and it inflates the scores ([Module 5](MODULE_05_MACHINE_LEARNING.md), [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md)).
+
+**Instructions:**
+1. `i7_patient_split`: split the **patient IDs** 60/20/20, stratified by `lesion_present`: shuffle each class separately with `np.random.default_rng(seed)`.
+2. Assert that no ID appears in two splits.
+3. `i7_leakage_demo`: build one row per `(patient_id, slice_index)` (16 slices per patient), shuffle, cut the rows 80/20, and count the test patients that also have slices in training.
+
+**Starter code:** `i7_patient_split()` and `i7_leakage_demo()`.
+
+**Expected output (seed 0):**
+```text
+[I7] train:  36 patients, 13 with lesion
+[I7] val  :  12 patients, 4 with lesion
+[I7] test :  12 patients, 4 with lesion
+[I7] slice-level random split: 59 of 59 test patients also have slices in train  <-- data leakage
+```
+With 16 slices per patient, nearly every patient lands on both sides of a slice-level split.
+
+**Common mistakes:**
+- Splitting the *rows* of a slice table instead of the patient IDs.
+- Not stratifying. With only 21 lesion patients, an unlucky split can leave very few positives in the test set.
+- Re-splitting with a different seed for each experiment. Fix the split once and save it; the project's `ProjectPaths.splits` folder (`data/splits/`) is meant for this.
+
+**Extension challenge:** Use `sklearn.model_selection.StratifiedGroupKFold` to make 5 cross-validation folds grouped by patient. Also try grouping by `center`. What question does a "leave-one-center-out" split answer that a random patient split does not?
+
+**Estimated time:** 1.5 h
+
+---
+
+### I1 — Build a simple binary classifier
+
+**Objective:** Predict `cspca` (ISUP ≥ 2) from clinical metadata with logistic regression.
+
+**Background:** Features, labels, train/test, and why the scaler is fit on training data only ([Module 5](MODULE_05_MACHINE_LEARNING.md)).
+
+**Instructions:**
+1. Use the features `age`, `psa_ng_ml`, `prostate_volume_ml` and `psa_density`.
+2. Fit a `StandardScaler` and a `LogisticRegression(class_weight="balanced")` on **training** patients only.
+3. Predict probabilities for **test** patients and print the test AUROC and the coefficients.
+4. Return an array with true labels in column 0 and probabilities in column 1. I6 needs this.
+
+**Starter code:** `i1_logistic_regression()`.
+
+**Expected output:**
+```text
+[I1] test patients=12, positives=3, AUROC=0.926
+[I1] standardised coefficients: {'age': 0.72, 'psa_ng_ml': 1.03, 'prostate_volume_ml': 0.51, 'psa_density': 0.76}
+```
+**Interpret this carefully.** With 12 test patients and 3 positives, the AUROC is extremely uncertain ([Module 11](MODULE_11_EVALUATION_METRICS.md)).
+
+The age coefficient is **not** evidence that age predicts csPCa here. The generator draws age independently of disease, so this is noise from a tiny sample. The prostate-volume coefficient is also partly an artefact of the toy, because the generator does not link volume to disease directly. Report what the data can support, nothing more.
+
+**Common mistakes:**
+- Fitting the scaler on all patients before splitting. Information from the test set leaks into training.
+- Leaving `pirads` in the features without thinking. In real data, PI-RADS is a radiologist's judgement made from the images; whether to use it depends on the research question.
+
+**Extension challenge:** Compute a 95% bootstrap confidence interval for the test AUROC by resampling test patients 1000 times. How wide is it?
+
+**Estimated time:** 1.5 h
+
+---
+
+### I2 — Train a small CNN on a permitted demonstration dataset
+
+**Objective:** Train a convolutional neural network to classify 2D slices as *lesion* or *no lesion*, using T2W and ADC as two input channels.
+
+**Background:** Convolutions, pooling, `BCEWithLogitsLoss`, and class imbalance ([Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md)). The "permitted demonstration dataset" is the synthetic data, which has no licence or privacy restrictions.
+
+**Instructions:**
+1. Complete `SmallCNN`:
+   - three `Conv2d(3×3, padding=1)` + `ReLU` blocks, with `MaxPool2d(2)` after the first two;
+   - a **global pooling** layer and `Flatten`, giving a 32-number embedding;
+   - `Linear(32, 1)`.
+2. In `i2_train_cnn`:
+   - seed with `seed_everything(seed)` from `prostate_vlm.utils.seed`;
+   - load slices with the provided `load_slices` helper (it already z-scores T2W and rescales ADC);
+   - set `pos_weight = (#negative / #positive)` in the loss;
+   - use Adam with lr = 1e-3, batch size 32 and 20 epochs.
+3. Print the train loss and validation AUROC every 5 epochs, then the test AUROC and F1 at threshold 0.5.
+
+**Starter code:** `SmallCNN` and `i2_train_cnn()`.
+
+**Expected output (global max pooling, seed 0):**
+```text
+[I2] slices train/val/test = 576/192/192; positive fraction train = 0.078; x shape = (2, 64, 64)
+[I2] epoch  1 train loss 1.280 val AUROC 0.601
+...
+[I2] epoch 20 train loss 0.043 val AUROC 1.000
+[I2] TEST (slice level): AUROC≈0.98 F1@0.5≈0.88
+```
+Runs in about 5–10 seconds on a laptop CPU.
+
+With global **average** pooling instead, the same network learned far more slowly (test AUROC ≈ 0.70 after 15 epochs in our run). The lesion covers only a few pixels of the 64 × 64 slice. Max pooling asks "is this feature present *anywhere*?", which suits detecting a small spot.
+
+**Common mistakes:**
+- Splitting slices instead of patients (see I7).
+- Applying `sigmoid` inside the model *and* using `BCEWithLogitsLoss`, which applies sigmoid again.
+- Forgetting `model.eval()` and `torch.no_grad()` when predicting.
+- Judging the model by accuracy. Only about 8% of slices contain a lesion, so predicting "no lesion" for every slice already scores about 92%.
+
+**Extension challenge:** Real data is not this easy. Make the task harder by regenerating the data so that lesions are less visible: edit `T2_LESION` and `ADC_LESION` in a *copy* of the generator. Then watch the AUROC drop.
+
+**Estimated time:** 3 h
+
+---
+
+### I3 — Extract image embeddings
+
+**Objective:** Use the trained CNN as a feature extractor and inspect the embedding space.
+
+**Background:** The layer before the classifier produces an **embedding**: a vector that summarises the image ([Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md), [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)).
+
+**Instructions:**
+1. Compute `model.embed(x)` for all test slices inside `torch.no_grad()`.
+2. Normalise each embedding to length 1.
+3. Compute the mean cosine similarity within the lesion slices, within the normal slices, and between the two groups.
+4. Optionally, project to 2D with PCA and plot the points coloured by label.
+
+**Starter code:** `i3_embeddings()`.
+
+**Expected output:**
+```text
+[I3] embeddings shape = (192, 32)
+[I3] mean cosine: lesion-lesion 0.968, normal-normal 0.987, lesion-normal 0.907
+```
+All similarities are high. ReLU outputs are never negative, so the vectors all point into the same "corner" of the space. Still, *between-group* similarity is the lowest, and the PCA plot shows lesion slices as a separate cluster.
+
+**Common mistakes:**
+- Computing embeddings with gradients switched on, which wastes memory.
+- Comparing raw dot products of vectors that have not been normalised.
+
+**Extension challenge:** Train a logistic regression on *training-slice* embeddings and evaluate it on test embeddings. This is a "linear probe", and you will use it again in A5.
+
+**Estimated time:** 1.5 h
+
+---
+
+### I4 — Calculate cosine similarity
+
+**Objective:** Implement cosine similarity yourself and check it against PyTorch.
+
+**Background:** cos(**a**, **b**) = (**a**·**b**) / (‖**a**‖ ‖**b**‖). Here **a**·**b** is the dot product (multiply matching entries and add them up) and ‖**a**‖ is the length of **a**. The result runs from −1 (opposite directions) through 0 (perpendicular) to +1 (same direction) ([Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)).
+
+**Instructions:** Implement `cosine_similarity(a, b)` with NumPy only. With **a** = [1, 2, 0], compute its similarity with 2**a**, with a perpendicular vector [0, 0, 3], and with −**a**. Compare each result with `torch.nn.functional.cosine_similarity`.
+
+**Starter code:** `cosine_similarity()` and `i4_cosine_demo()`.
+
+**Expected output:**
+```text
+[I4] cos(a, b (2a)   ) = +1.000  (torch: +1.000)
+[I4] cos(a, c (perp.)) = +0.000  (torch: +0.000)
+[I4] cos(a, d (-a)   ) = -1.000  (torch: -1.000)
+```
+
+**Common mistakes:**
+- Forgetting the denominator, which gives the dot product instead.
+- Thinking 2**a** is "less similar" to **a** because it is longer. Cosine ignores length.
+
+**Extension challenge:** For a matrix `A` of N unit vectors, show that `A @ A.T` gives all N × N cosine similarities at once. This is exactly how CLIP computes a whole batch.
+
+**Estimated time:** 45 min
+
+---
+
+### I5 — Compare two text embeddings
+
+**Objective:** Turn the templated report-like sentences into vectors and measure how similar they are.
+
+**Background:** Text must become numbers before a model can use it ([Module 7](MODULE_07_TRANSFORMERS_AND_VLMS.md)). TF-IDF (term frequency–inverse document frequency) is a classic, non-neural text embedding: each dimension is one word, weighted up if it is frequent in this sentence and down if it appears in every sentence.
+
+**Instructions:**
+1. Fit `sklearn.feature_extraction.text.TfidfVectorizer` on the `report` column of `reports.csv`.
+2. Compute all pairwise cosine similarities. Rows are already L2-normalised, so `X @ X.T` gives them directly.
+3. Print:
+   - the vocabulary size;
+   - the mean similarity lesion–lesion, normal–normal and lesion–normal, excluding each sentence's similarity with itself;
+   - the most similar pair.
+
+**Starter code:** `i5_text_embeddings()`.
+
+**Expected output** with `token_pattern=r"(?u)\b\w+\b"`:
+```text
+[I5] vocabulary size = 86, matrix = (60, 86)
+[I5] mean cosine: lesion-lesion 0.518, normal-normal 0.363, lesion-normal 0.217
+[I5] report pairs with cosine > 0.999 (near-duplicates): 1
+```
+The most similar pair is two *identical* sentences from different synthetic patients. Templated text is highly repetitive, and you will meet this problem again in A4.
+
+**Common mistakes:**
+- Keeping scikit-learn's default `token_pattern`. It drops one-character tokens such as the "4" in "PI-RADS 4", so PI-RADS 4 and PI-RADS 5 sentences look identical.
+- Forgetting that TF-IDF ignores word order and meaning. "No lesion" and "lesion" share the word *lesion*.
+
+**Extension challenge (needs mentor approval):** Encode the same sentences with a pretrained biomedical text encoder from Hugging Face, for example the text tower of [BiomedCLIP](https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224). This downloads model weights (hundreds of MB), so set `HF_HOME` to a large drive first (see `.env.example`). Does the neural encoder put "no focal lesion" further from "focal lesion" than TF-IDF does?
+
+**Estimated time:** 1.5 h
+
+---
+
+### I6 — Calculate AUROC and F1
+
+**Objective:** Compute AUROC and F1 by hand, check them against scikit-learn, and see why accuracy alone misleads.
+
+**Background:** Confusion matrix, precision, recall, F1, and AUROC as a ranking probability ([Module 11](MODULE_11_EVALUATION_METRICS.md)).
+
+**Instructions:**
+1. Implement `auroc_by_hand` as the fraction of (positive, negative) pairs where the positive scores higher, counting ties as ½.
+2. Implement `f1_by_hand` from TP, FP and FN.
+3. Check both on the toy case y = [1, 1, 0, 0, 0], scores = [0.9, 0.4, 0.6, 0.2, 0.1].
+4. Then check them on I1's predictions, and compare with a model that always predicts "negative".
+
+**Starter code:** `auroc_by_hand()`, `f1_by_hand()` and `i6_metrics()`.
+
+**Expected output:**
+```text
+[I6] toy AUROC by hand = 0.833 (sklearn 0.833)
+[I6] I1 model: AUROC by hand 0.926 (sklearn 0.926); precision 0.60 recall 1.00 F1 0.750 (sklearn 0.750); accuracy 0.83
+[I6] 'always negative' baseline accuracy = 0.75, F1 = 0.00
+```
+The useless "always negative" model reaches 75% accuracy, while its F1 is 0.
+
+**Common mistakes:**
+- Passing hard 0/1 predictions to `roc_auc_score`. AUROC needs *scores* or probabilities.
+- Dividing by zero in precision when the model predicts no positives. Handle it explicitly.
+
+**Extension challenge:** Compute sensitivity and specificity at thresholds 0.3, 0.5 and 0.7, and plot the ROC curve. Which threshold would you choose if missing a csPCa case were much worse than an unnecessary biopsy? (In real clinical use, that choice is a clinical decision, not a modelling one.)
+
+**Estimated time:** 1.5 h
+
+---
+
+## Advanced exercises
+
+All advanced exercises live in [`exercises/advanced.py`](exercises/advanced.py). A small CLIP-style pipeline is built in pieces:
+
+- **Pairs:** each synthetic patient gives one **(image, text)** pair. The image is a 2-channel (T2W, ADC) slice: the slice with the largest lesion, or a random gland slice if there is no lesion. The text is that patient's templated, annotation-derived report-like sentence.
+- **Dataset:** by default 300 synthetic patients are generated in memory, giving 180 training, 60 validation and 60 test pairs. Contrastive learning needs more pairs than the 60 saved on disk. `--data` uses a saved dataset instead.
+- **Provided for you:** `build_pairs`, `patient_split` and `Vocab` (a word vocabulary built from training text only).
+
+> **Why this is a toy:** our "text" is generated *from the labels*, so it cannot teach the model anything beyond those labels. Real radiology reports contain information that is not in any label, and they are also harder: messy, inconsistent, and full of hedging. Public prostate MRI datasets do not include free-text reports ([Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md)). This is one of the central research challenges of Prostate-VLM Track B.
+
+### A1 — Implement a basic dual-encoder model
+
+**Objective:** Build a CLIP-style model with an image encoder, a text encoder, two projection heads, and a shared, L2-normalised embedding space.
+
+**Background:** [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md): why two encoders, what a projection layer does, and why both outputs are normalised.
+
+**Instructions:** Complete `DualEncoder`:
+- **Image encoder:** a small CNN like I2's (global max pooling) that outputs a 32-dimensional feature.
+- **Text encoder:** `nn.EmbeddingBag(vocab_size, 64, mode="mean")` followed by `Linear(64, 64)` + `ReLU`. This is a bag-of-words encoder: it ignores word order.
+- **Projections:** `Linear` layers mapping each encoder's output to `embed_dim = 32`.
+- **Encode methods:** `encode_image` and `encode_text` return `F.normalize(..., dim=-1)`.
+- **Temperature:** keep the provided learnable `log_scale` (CLIP's parameterisation, initial temperature 0.07).
+
+**Starter code:** `DualEncoder` in [`exercises/advanced.py`](exercises/advanced.py).
+
+**Expected output:** With a batch of 4 images `(4, 2, 64, 64)` and 4 sentences, both encode methods return shape `(4, 32)`, and every row has length 1.0. The reference model has 19,401 parameters with a 96-word vocabulary.
+
+**Common mistakes:**
+- Projecting image and text into *different* sizes. They must share `embed_dim`, otherwise you cannot take dot products.
+- Forgetting normalisation. Dot products then depend on vector length, and training becomes unstable.
+
+**Extension challenge:** Replace the bag-of-words text encoder with a tiny Transformer encoder (`nn.TransformerEncoder`, two layers). Does word order matter for these templated sentences? Why or why not?
+
+**Estimated time:** 3 h
+
+---
+
+### A2 — Implement a contrastive loss
+
+**Objective:** Implement the symmetric InfoNCE loss used by CLIP, and verify it against a hand calculation.
+
+**Background:** [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md). For a batch of N pairs, the logits are similarity / temperature. Row *i* should "choose" column *i* (image→text), and column *i* should choose row *i* (text→image). Each direction is a cross-entropy, and the loss is their average.
+
+**Instructions:**
+1. Implement `clip_loss(image_emb, text_emb, temperature)`.
+2. In `a2_check_loss`, take the similarity matrix
+
+   |  | text 0 | text 1 | text 2 |
+   |---|---|---|---|
+   | image 0 | **0.9** | 0.1 | 0.2 |
+   | image 1 | 0.3 | **0.8** | 0.1 |
+   | image 2 | 0.0 | 0.2 | **0.7** |
+
+   with temperature 0.5. Compute the loss by hand with `math.exp` and `math.log`.
+3. Confirm that `clip_loss(torch.eye(3), torch.tensor(sim).T, 0.5)` gives the same number, and explain why these inputs reproduce `sim`.
+
+**Starter code:** `clip_loss()` and `a2_check_loss()`.
+
+**Expected output:**
+```text
+per-row (image->text) losses: [0.3705, 0.479, 0.479]
+per-col (text->image) losses: [0.3829, 0.4368, 0.5123]
+by hand = 0.4434, clip_loss = 0.4434
+same matrix with mismatched pairs -> loss 1.5768 (higher)
+```
+
+**Common mistakes:**
+- Implementing only the image→text direction.
+- Multiplying by the temperature instead of dividing.
+- Using `softmax` followed by `log` yourself. `F.cross_entropy` does this in a numerically stable way.
+
+**Extension challenge:** Recompute the loss with temperature 0.05 and with temperature 5. How does each change the loss on the correct matrix and on the mismatched one? What does this suggest the temperature controls?
+
+**Estimated time:** 2.5 h
+
+---
+
+### A3 — Train a CLIP-style model on synthetic paired data
+
+**Objective:** Train your dual encoder with your contrastive loss, and plot the loss curve.
+
+**Background:** Mini-batch training, seeds, and what a "good" contrastive loss value looks like ([Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md)).
+
+**Instructions:** Complete `a3_train`:
+1. Call `seed_everything(seed)`.
+2. Build a `Vocab` from **training** texts only.
+3. Use Adam with lr = 1e-3, batch size 32 and 40 epochs.
+4. For each batch: encode images and texts, then compute `loss = clip_loss(img, txt, exp(-log_scale))`.
+5. Clamp `log_scale` to [0, ln 100], so the temperature stays between 0.01 and 1.
+6. Record the mean loss per epoch.
+7. Plot the loss curve with a dashed line at ln(32) ≈ 3.47. This is the loss of random guessing among 32 candidates.
+
+**Starter code:** `a3_train()`.
+
+**Expected output (seed 0):**
+```text
+[A3] epoch  1 loss 3.489 temperature 0.070
+[A3] epoch 10 loss 2.632 temperature 0.069
+[A3] epoch 20 loss 0.924 temperature 0.065
+[A3] epoch 30 loss 0.336 temperature 0.060
+[A3] epoch 40 loss 0.099 temperature 0.057
+```
+The loss starts near ln(32) and falls steadily. Runs in about 3 seconds on CPU.
+
+**Common mistakes:**
+- Building the vocabulary from all texts, including test texts. This is a small leak.
+- A last batch of size 1. With no negatives, the loss is trivially 0; skip it.
+- Thinking a training loss of 0.1 means the model "understands" the images. A4 checks this.
+
+**Extension challenge:** Track the *validation* loss as well. Does it fall as far as the training loss? Add early stopping on validation loss.
+
+**Estimated time:** 3.5 h
+
+---
+
+### A4 — Evaluate image–text retrieval
+
+**Objective:** Measure Recall@K in both directions, and learn why exact-match retrieval is a misleading metric on templated text.
+
+**Background:** Recall@K: for each query, is the correct match among the top K results? ([Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 11](MODULE_11_EVALUATION_METRICS.md)).
+
+**Instructions:** On the 60 test pairs:
+1. Build `sim[i, j] = image_i · text_j`.
+2. Implement `recall_at_k` and report:
+   - image→text (rows) and text→image (columns) Recall@1, @5 and @10;
+   - the chance levels K/N;
+   - a **label-aware** score: how often the top-1 retrieved text belongs to a patient with the same `lesion_present`, the same `pirads`, and the same `lesion_zone`.
+
+**Starter code:** `recall_at_k()` and `a4_retrieval()`.
+
+**Expected output (seed 0):**
+```text
+[A4] test pairs = 60; chance R@1/5/10 = 0.017/0.083/0.167
+[A4] i2t_R@1=0.033, t2i_R@1=0.033, i2t_R@5=0.133, t2i_R@5=0.150, i2t_R@10=0.217, t2i_R@10=0.217,
+     i2t_top1_same_lesion_present=0.850, i2t_top1_same_pirads=0.417, i2t_top1_same_lesion_zone=0.817
+```
+
+**How to read this:**
+- Exact-match Recall@K is barely above chance, even though the training loss reached 0.1.
+- This is largely *not* a failure. Many test sentences are interchangeable: 45 of the 60 test patients have no lesion, and their sentences differ only in opener and volume number. No model could pick the "right" one from an image.
+- Meanwhile the label-aware score shows the model *does* match images to texts with the right finding 85% of the time.
+- Two other observations:
+  - Matching on `pirads` is much weaker. The synthetic PI-RADS-like score is only loosely tied to what the image shows, much like real inter-reader variability.
+  - The near-zero training loss next to near-chance test exact-match points to **memorisation**. The model can use volume numbers and sentence openers to tell *training* pairs apart.
+
+This is why medical VLM papers report both exact retrieval and label-based or clinically meaningful retrieval ([Module 11](MODULE_11_EVALUATION_METRICS.md)).
+
+**Common mistakes:**
+- Mixing up directions. Rows are image queries; the transpose gives text queries.
+- Evaluating on training pairs, where Recall@1 is near 1.0. That only shows memorisation.
+- Reporting Recall@K without the chance level and the number of candidates. Recall@5 among 60 candidates is not comparable to Recall@5 among 6,000.
+
+**Extension challenge:** Remove the volume sentence from all texts (edit the strings before building the vocabulary) and retrain. What happens to the training loss, exact Recall@K and the label-aware score? Explain what this says about shortcut learning.
+
+**Estimated time:** 3 h
+
+---
+
+### A5 — Compare pretrained and fine-tuned embeddings
+
+**Objective:** Find out whether contrastive training produced *more useful* image features than a randomly initialised encoder with the same architecture.
+
+**Background:** A **linear probe** freezes an encoder and fits only a linear classifier on its features. It is a standard way to measure representation quality ([Module 6](MODULE_06_DEEP_LEARNING_AND_CNN.md), [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)).
+
+In this toy, "pretrained" means *contrastively trained on our synthetic pairs* (A3), and the comparison is a random initialisation. In the real project, the comparison would be, for example, a general-domain or biomedical pretrained encoder versus the same encoder after prostate-specific contrastive fine-tuning.
+
+**Instructions:**
+1. Extract image-encoder features (before the projection) for training and test images, from (a) a fresh, untrained `DualEncoder` and (b) your trained model.
+2. Fit `LogisticRegression` to predict `lesion_present` on training features.
+3. Report the test AUROC for both.
+
+**Starter code:** `a5_probe()`.
+
+**Expected output (seed 0):**
+```text
+[A5] linear-probe AUROC (lesion_present): random init 0.876 vs contrastively trained 0.936
+```
+The random encoder is already fairly good. A dark blob passed through random convolutions and max pooling still leaves a detectable signal. Contrastive training improves on it, but with 60 test patients a difference of about 0.06 is within run-to-run variation (see A6). Do not claim it is a real effect from one run.
+
+**Common mistakes:**
+- Fine-tuning the encoder during the probe. Only the logistic regression should be trained.
+- Using a slice-level split. Here there is one pair per patient, so a pair split *is* a patient split. Make sure that remains true if you add more slices per patient.
+
+**Extension challenge:** Repeat with 3 seeds for both encoders and report mean ± standard deviation. Is the improvement consistent?
+
+**Estimated time:** 3 h
+
+---
+
+### A6 — Perform an ablation study
+
+**Objective:** Test one design choice systematically, *T2W only* versus *T2W + ADC* input, with several seeds, and report the result honestly.
+
+**Background:** Ablations, controlling variables, and variance between seeds ([Module 10](MODULE_10_RESEARCH_METHODOLOGY.md)); recording experiments ([Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md)).
+
+**Instructions:**
+1. For channels `("t2w",)` and `("t2w", "adc")`, and seeds 0, 1 and 2, train the A3 model on the **same patient split** and record:
+   - image→text Recall@5;
+   - the label-aware top-1 `lesion_present` score;
+   - the linear-probe AUROC.
+2. Report the mean and standard deviation for each condition.
+3. Optional but recommended: record each run with the project's experiment tracker:
+   ```python
+   from prostate_vlm.experiments import ExperimentRun
+   run = ExperimentRun.create(config, "a6-t2w-s0", "outputs/onboarding/runs")
+   run.save_results({"unit": "patient (one slice-text pair each)", "n": 60, **metrics})
+   ```
+   This writes `config.yaml`, `metadata.json` (including the git commit) and `results/results.json` under `outputs/` (ignored by Git). See [Module 12](MODULE_12_PROJECT_ARCHITECTURE.md).
+4. Write 150–300 words of conclusions.
+
+**Starter code:** `a6_ablation()`.
+
+**Expected output (our run, about 15 s on CPU):**
+
+| channels | i2t R@5 (mean ± std) | top-1 same lesion (mean ± std) | probe AUROC (mean ± std) |
+|---|---|---|---|
+| T2W | 0.194 ± 0.069 | 0.900 ± 0.060 | 0.972 ± 0.022 |
+| T2W + ADC | 0.128 ± 0.010 | 0.839 ± 0.100 | 0.920 ± 0.081 |
+
+**How to read this:** T2W-only looks slightly better, but the standard deviations overlap heavily (3 seeds, 60 test pairs). The honest conclusion is **"no detectable difference in this setup"**.
+
+That is also what we should *expect*: in the phantom, the lesion is equally obvious on T2W, so ADC adds no new information. In real MRI the situation is different. PI-RADS treats DWI/ADC as the dominant sequence in the peripheral zone ([Module 3](MODULE_03_MRI_FUNDAMENTALS.md)). An ablation result says something about *the data it was run on*.
+
+> **Small test sets can flip conclusions.** If you run A6 on the 60-patient dataset saved on disk (`--data data/synthetic_onboarding`), the test split has only 12 patients. In our run, the result then *reversed*: T2W + ADC reached i2t R@5 0.56 ± 0.13 vs 0.31 ± 0.05 for T2W only. Same code, same seeds, different and smaller data. Before believing any ablation, ask how many test cases it rests on. This is why Module 10 insists on confidence intervals.
+
+**Common mistakes:**
+- Using a different patient split for each condition. Then you are comparing splits, not channels.
+- Running a single seed and declaring a winner.
+- Changing two things at once, such as channels *and* epochs.
+
+**Extension challenge:** Make ADC genuinely informative: in a copy of the generator, set `T2_LESION` close to `T2_PZ`, so lesions are subtle on T2W but still dark on ADC. Re-run the ablation. Does T2W + ADC now clearly win? Write up the result as a short "methods + results + limitations" note following [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md).
+
+**Estimated time:** 4 h
+
+---
+
+## After the exercises
+
+- Tick off each exercise in your [FIRST_30_DAYS.md](FIRST_30_DAYS.md) plan and show your outputs to your mentor.
+- Test your understanding with the [Knowledge checks](KNOWLEDGE_CHECKS.md).
+- When you can do A3–A6 on your own, you are ready for supervised contributions to the real pipeline: see [CONTRIBUTION_GUIDE.md](CONTRIBUTION_GUIDE.md).
+
+← [Roadmap](LEARNING_ROADMAP.md) | [Onboarding home](README.md)

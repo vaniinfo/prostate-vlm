@@ -33,6 +33,18 @@ phased implementation plan.
 
 No dataset has been downloaded, no model has been trained or evaluated.
 
+## New students: start here
+
+The **[student onboarding program](docs/onboarding/README.md)** takes a new
+contributor (written for high-school students) from no background to a first
+reviewed contribution. It covers medical imaging, prostate MRI, Python/PyTorch, machine learning,
+CLIP and contrastive learning, datasets, metrics, and this codebase. It includes
+hands-on exercises on synthetic data and knowledge checks.
+
+1. [Student onboarding guide](docs/onboarding/STUDENT_ONBOARDING_GUIDE.md): what the project is and why.
+2. [Your first 30 days](docs/onboarding/FIRST_30_DAYS.md): week-by-week plan.
+3. [Learning roadmap](docs/onboarding/LEARNING_ROADMAP.md) and [contribution guide](docs/onboarding/CONTRIBUTION_GUIDE.md).
+
 ## Setup
 
 Requires Python ≥ 3.11. Uses [uv](https://docs.astral.sh/uv/) (plain `pip` also works).
@@ -73,6 +85,7 @@ experiment writes a self-contained run directory under `outputs/runs/<experiment
 configs/            YAML configs (base.yaml; data/model/training/eval configs per phase)
 data/               git-ignored data root (see data/README.md)
 docs/               architecture, environment, literature, datasets, experiments
+  onboarding/       student onboarding program (modules, exercises, knowledge checks)
 scripts/            command-line entry points
 src/prostate_vlm/   the Python package
   utils/            config, paths, seeding, logging, environment inspection
