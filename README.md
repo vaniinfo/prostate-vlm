@@ -1,0 +1,97 @@
+# Prostate-VLM
+
+A research framework for evaluating and developing vision-language models (VLMs)
+on prostate MRI (mpMRI: T2W, DWI, ADC, DCE).
+
+> **Research and educational use only.** Nothing in this repository is a medical
+> device or produces clinical diagnoses. Model outputs must not be used for
+> patient care.
+
+## Research tracks
+
+- **Track A – Benchmark existing VLMs** (general and medical) on prostate MRI:
+  classification, image–text retrieval, VQA, and localization, each evaluated
+  only for models that actually support the task.
+- **Track B – Prostate-specific CLIP-like model**: a dual-encoder (MRI encoder +
+  clinical text encoder) trained with a symmetric InfoNCE objective, for
+  retrieval, zero-shot classification, and as a pretrained backbone. It is a
+  contrastive representation model, not a generative chatbot.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design decisions and the
+phased implementation plan.
+
+## Status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Repository, environment, config/seed/experiment infrastructure, tests | Done |
+| 1 | Literature review, model and dataset survey | Not started |
+| 2 | Data pipeline (loaders, preprocessing, patient-level splits, QC) | Not started |
+| 3 | Baseline benchmarking (Track A) | Not started |
+| 4 | Prostate CLIP implementation (Track B) | Not started |
+| 5 | Experiments and analysis | Not started |
+
+No dataset has been downloaded, no model has been trained or evaluated.
+
+## Setup
+
+Requires Python ≥ 3.11. Uses [uv](https://docs.astral.sh/uv/) (plain `pip` also works).
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv -e ".[dev]"      # core + tests (small)
+cp .env.example .env                             # then edit paths
+```
+
+Heavier extras are installed only when a phase needs them:
+
+```bash
+# PyTorch first, from the index matching your CUDA driver (see pytorch.org), e.g.
+#   uv pip install --python .venv torch torchvision --index-url https://download.pytorch.org/whl/<cuXXX>
+uv pip install --python .venv -e ".[imaging]"    # SimpleITK, nibabel, pydicom, pynrrd
+uv pip install --python .venv -e ".[ml]"         # MONAI, TorchIO, transformers, open_clip, ...
+uv pip install --python .venv -e ".[tracking]"   # TensorBoard, MLflow (local)
+```
+
+## Usage
+
+```bash
+.venv/Scripts/python scripts/inspect_environment.py   # writes docs/ENVIRONMENT.md
+.venv/Scripts/python -m pytest                          # run tests
+```
+
+(On Linux/macOS use `.venv/bin/python`.)
+
+Configs are YAML with `_base_` inheritance, `a.b=value` overrides, and
+`${env:VAR,default}` interpolation (`src/prostate_vlm/utils/config.py`). Every
+experiment writes a self-contained run directory under `outputs/runs/<experiment_id>/`
+(`src/prostate_vlm/experiments/run.py`).
+
+## Repository layout
+
+```
+configs/            YAML configs (base.yaml; data/model/training/eval configs per phase)
+data/               git-ignored data root (see data/README.md)
+docs/               architecture, environment, literature, datasets, experiments
+scripts/            command-line entry points
+src/prostate_vlm/   the Python package
+  utils/            config, paths, seeding, logging, environment inspection
+  experiments/      experiment IDs, run directories, metrics/results export
+tests/              pytest suite
+outputs/            git-ignored checkpoints, logs, figures, results
+```
+
+## Data governance
+
+No patient data, restricted images, model weights, or credentials are committed
+(enforced by `.gitignore` and `tests/test_repo_hygiene.py`). Datasets must be
+obtained through their official channels under their own licenses. Patient
+images or clinical text are never sent to external APIs without verified
+data-handling permission.
+
+## License
+
+Original source code: [Apache-2.0](LICENSE). Third-party dependencies,
+pretrained models, datasets and generated checkpoints carry their **own**
+terms, which are tracked separately in [docs/LICENSING.md](docs/LICENSING.md).
+The Apache-2.0 license of this code does not relicense any of them.

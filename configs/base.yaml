@@ -1,0 +1,16 @@
+# Base configuration inherited by all experiment configs via `_base_`.
+# Paths come from environment variables (see .env.example); relative paths are
+# resolved against the repository root.
+
+seed: 42
+deterministic: false
+
+paths:
+  data_root: ${env:PROSTATE_VLM_DATA_ROOT,data}
+  output_root: ${env:PROSTATE_VLM_OUTPUT_ROOT,outputs}
+
+logging:
+  level: INFO
+
+# Hardware: "auto" picks CUDA if available, else MPS, else CPU. Never assume a GPU.
+device: auto

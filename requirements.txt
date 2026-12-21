@@ -1,0 +1,25 @@
+# Pinned lock of the core + dev dependencies (Phase 0).
+# Regenerate: uv pip compile pyproject.toml --extra dev --python-version 3.11 --universal --no-header -o requirements.txt
+# Heavy extras (imaging, ml, tracking) are declared in pyproject.toml and locked when first installed.
+colorama==0.4.6 ; sys_platform == 'win32'
+    # via pytest
+iniconfig==2.3.1
+    # via pytest
+numpy==2.4.6 ; python_full_version < '3.12'
+    # via prostate-vlm (pyproject.toml)
+numpy==2.5.5 ; python_full_version >= '3.12'
+    # via prostate-vlm (pyproject.toml)
+packaging==26.4
+    # via pytest
+pluggy==1.7.0
+    # via pytest
+psutil==7.2.2
+    # via prostate-vlm (pyproject.toml)
+pygments==2.21.0
+    # via pytest
+pytest==9.2.0
+    # via prostate-vlm (pyproject.toml)
+pyyaml==6.0.5
+    # via prostate-vlm (pyproject.toml)
+ruff==0.17.8
+    # via prostate-vlm (pyproject.toml)

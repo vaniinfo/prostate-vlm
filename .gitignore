@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# PATIENT DATA SAFETY: no imaging, annotations, reports, or derived data are
+# ever committed. Data lives outside Git (see data/README.md).
+# ---------------------------------------------------------------------------
+data/*
+!data/README.md
+
+# Medical imaging and derived array formats, anywhere in the tree
+*.dcm
+*.DCM
+*.dicom
+*.nii
+*.nii.gz
+*.nrrd
+*.seg.nrrd
+*.mha
+*.mhd
+*.raw
+*.img
+*.hdr
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.zarr/
+*.parquet
+*.pkl
+*.pickle
+DICOMDIR
+
+# Model weights and experiment outputs
+outputs/
+mlruns/
+wandb/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets*.yaml
+configs/local*.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Notebooks: checkpoints. Commit notebooks only with outputs cleared.
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
