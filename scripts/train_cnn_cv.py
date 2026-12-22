@@ -1,0 +1,106 @@
+"""Cross-validated model selection (stage ``cv``) and final refit (stage ``final``).
+
+    # stage 1: 5-fold CV on the development pool (no test, no external data)
+    python scripts/train_cnn_cv.py cv --config configs/cv_cnn3d.yaml \
+        data.channels=[ADC] seed=43 experiment.name=e1cv-cnn3d-adc-s43
+
+    # stage 2: refit on the whole development pool, stop at the CV-selected epoch
+    python scripts/train_cnn_cv.py final --cv-run outputs/runs/<cv_run_id> \
+        final.evaluate_test=true
+
+The final stage reads channels, seed and config from the CV run, so the two
+stages cannot drift apart. Checks GPU memory first; never stops other services.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+from pathlib import Path
+
+import yaml
+
+from prostate_vlm.experiments.run import ExperimentRun
+from prostate_vlm.training.cv import run_cv, run_final
+from prostate_vlm.utils.config import load_config
+from prostate_vlm.utils.environment import collect_environment
+from prostate_vlm.utils.log import setup_logging
+from prostate_vlm.utils.paths import ProjectPaths
+
+MIN_FREE_GPU_GB = 4.0
+
+
+def gpu_free_gb() -> float | None:
+    import torch
+
+    if not torch.cuda.is_available():
+        return None
+    free, _ = torch.cuda.mem_get_info()
+    return free / 1e9
+
+
+def _apply(cfg: dict, overrides: list[str]) -> dict:
+    for o in overrides:
+        key, val = o.split("=", 1)
+        node = cfg
+        *parents, leaf = key.split(".")
+        for p in parents:
+            node = node.setdefault(p, {})
+        node[leaf] = yaml.safe_load(val)
+    return cfg
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("stage", choices=["cv", "final"])
+    ap.add_argument("--config", default="configs/cv_cnn3d.yaml")
+    ap.add_argument("--cv-run", help="CV run directory (stage final)")
+    ap.add_argument("overrides", nargs="*", help="key=value overrides")
+    args = ap.parse_args()
+
+    cv_res = None
+    if args.stage == "final":
+        if not args.cv_run:
+            raise SystemExit("--cv-run is required for the final stage")
+        cv_dir = Path(args.cv_run)
+        cfg = yaml.safe_load((cv_dir / "config.yaml").read_text(encoding="utf-8"))
+        allowed = {"final.evaluate_test", "experiment.name"}
+        bad = [o for o in args.overrides if o.split("=", 1)[0] not in allowed]
+        if bad:
+            raise SystemExit(f"final stage only accepts overrides of {sorted(allowed)}: {bad}")
+        cfg = _apply(cfg, args.overrides)
+        if not any(o.startswith("experiment.name=") for o in args.overrides):
+            cfg["experiment"]["name"] = cfg["experiment"]["name"].replace("e1cv-", "e1final-")
+        cv_res = json.loads((cv_dir / "results" / "results.json").read_text(encoding="utf-8"))
+        cv_res["run_id"] = cv_dir.name
+    else:
+        cfg = load_config(args.config, args.overrides)
+    paths = ProjectPaths.from_config(cfg)
+
+    free = gpu_free_gb()
+    if free is not None and free < MIN_FREE_GPU_GB:
+        raise SystemExit(
+            f"only {free:.1f} GB GPU memory free (need {MIN_FREE_GPU_GB}); "
+            "not stopping other services - free memory manually and retry"
+        )
+    run = ExperimentRun.create(cfg, cfg["experiment"]["name"], paths.output_root / "runs")
+    setup_logging(cfg.get("logging", {}).get("level", "INFO"), run.log_file)
+    env = collect_environment()
+    env["gpu_free_gb_at_start"] = free
+    (run.run_dir / "environment.json").write_text(json.dumps(env, indent=1, default=str))
+    if args.stage == "cv":
+        res = run_cv(cfg, run)
+        out = {k: res[k] for k in ("experiment", "channels", "seed", "selected_epoch")}
+        out["mean_fold_auroc"] = res["at_selected_epoch"]["mean_fold_auroc"]
+    else:
+        res = run_final(cfg, run, cv_res)
+        out = {k: res[k] for k in ("experiment", "channels", "seed", "trained_epochs")}
+        if "test" in res:
+            out["test_auroc"] = res["test"]["auroc"]
+    logging.getLogger("train_cnn_cv").info("run %s done", run.experiment_id)
+    print(json.dumps({"run": run.experiment_id, **out}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

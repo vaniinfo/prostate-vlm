@@ -106,6 +106,24 @@ def main() -> None:
                 "research_split",
                 "earliest exam per patient",
             )
+    # Development pool for cross-validated model selection (protocol v2):
+    # research train + research val patients; the research test patients are
+    # never part of it.
+    pool = [k for k, s in dev.assignments.items() if s in ("train", "val")]
+    make(
+        "picai_dev_pool_all",
+        pool,
+        "development",
+        "research_split",
+        "all exams of research train + val patients (CV training side)",
+    )
+    make(
+        "picai_dev_pool_eval",
+        earliest(pool, dates),
+        "development",
+        "research_split",
+        "earliest exam per research train + val patient (CV held-out side)",
+    )
     for f in range(5):
         keys = [k for k, s in off.assignments.items() if s == f"fold{f}"]
         make(

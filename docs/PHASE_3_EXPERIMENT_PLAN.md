@@ -20,7 +20,7 @@ The rules that govern every experiment below are in
 | 3A | evaluation framework + tests | done |
 | 3B-1 | E1: 3D ResNet-18, input variants T2W+HBV+ADC / T2W / ADC / HBV, research split | done (single seed) |
 | **Checkpoint** | report to the project lead: results, runtime, issues, next steps | **now** |
-| 3B-2 | E1 robustness: 3 seeds; official-fold protocol (5 folds); missing-sequence robustness on `external_secondary` *after* the lock | after review |
+| 3B-2 | E1 robustness under protocol v2 (5-fold CV, 3 seeds, all 4 inputs); official-fold protocol; missing-sequence robustness on `external_secondary` only *after* the lock | in progress (authorized 2026-12-22) |
 | 3C | frozen pretrained encoders + linear probe | after review |
 | 3D | CLIP models: zero-shot, prompt sensitivity, probes, retrieval, concept alignment | after review |
 | 3E | Gemma vs MedGemma VQA pilot (50 patients) | after review + licence acceptance |
@@ -41,6 +41,47 @@ The rules that govern every experiment below are in
 `picai_research_test`, compared with a DeLong test. These are 3 tests,
 reported with their count. No correction is applied, because they are
 descriptive.
+
+### 3B-2: protocol v2 (pre-declared 2026-12-22, before any v2 run)
+
+**Selection runs.** Inputs T2W + HBV + ADC, ADC, T2W and HBV, each with seeds
+42, 43 and 44, run through 5-fold CV on the development pool. That is 12 CV
+runs, all on the same folds. T2W and HBV are repeated too, because a fair
+sequence comparison needs the same protocol and number of seeds for every
+input.
+
+**Primary CV comparison** (descriptive, 3 comparisons):
+- the full bpMRI set against each single sequence;
+- measured as the difference in mean per-fold AUROC, averaged over seeds;
+- shown with the seed SD and with the per-fold paired differences.
+
+**Final refits and test.**
+- Each of the 12 configurations is refitted on the development pool.
+- Each refit is evaluated once on `picai_research_test`, which has already
+  been observed (see the evaluation protocol §4.5).
+- Test results are reported for all 12. They are not used to choose between
+  them.
+
+**Exploratory analysis of why fusion does not help (no extra training).**
+- **Late fusion:** the mean of the three single-sequence OOF logits, compared
+  with early fusion on the same folds.
+- **A sample-size check:** the learning curve across epochs.
+
+**Hypotheses that need new training** are written down and proposed, not run
+at this checkpoint:
+- sequence-specific stems;
+- registration of DWI to T2W;
+- normalization variants.
+
+**No hyperparameter search.**
+
+**Official folds (E1-f).**
+- The recipe is the same, with the epoch fixed to the value selected in the
+  research-protocol CV.
+- Each official fold is trained on the other four. Results are reported
+  separately and never pooled with research-protocol results.
+- Official-fold validation patients include research-test patients, so this
+  protocol says nothing about the research test.
 
 ## 3C: frozen pretrained encoders (linear probe)
 
