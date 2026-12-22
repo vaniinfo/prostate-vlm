@@ -46,7 +46,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Biopsy:** Removal of small tissue samples (usually with needles for the prostate) to be examined under a microscope. → [M02](MODULE_02_PROSTATE_ANATOMY_AND_CANCER.md)
 
-**Bootstrap:** Estimating uncertainty by repeatedly resampling the test set with replacement and recomputing the metric. → [M10](MODULE_10_RESEARCH_METHODOLOGY.md), [M11](MODULE_11_EVALUATION_METRICS.md)
+**Bootstrap:** Estimating uncertainty by repeatedly resampling the test set with replacement and recomputing the metric. → [M10](MODULE_10_RESEARCH_METHODOLOGY.md), [M11](MODULE_11_EVALUATION_METRICS.md), [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
 
 **BPH (benign prostatic hyperplasia):** Non-cancerous enlargement of the prostate, arising mainly in the transition zone. → [M02](MODULE_02_PROSTATE_ANATOMY_AND_CANCER.md)
 
@@ -68,7 +68,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Commit (Git):** A saved snapshot of changes to the repository, with a message describing them. → [M13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md)
 
-**Confidence interval (CI):** A range that expresses the uncertainty of an estimate, e.g., "AUROC 0.81 (95% CI 0.76–0.86)". → [M10](MODULE_10_RESEARCH_METHODOLOGY.md), [M11](MODULE_11_EVALUATION_METRICS.md)
+**Confidence interval (CI):** A range that expresses the uncertainty of an estimate, e.g., "AUROC 0.81 (95% CI 0.76–0.86)". → [M10](MODULE_10_RESEARCH_METHODOLOGY.md), [M11](MODULE_11_EVALUATION_METRICS.md), [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
 
 **Confounding variable:** A factor that influences both the input and the outcome and can create a misleading association (e.g., scanner center). → [M10](MODULE_10_RESEARCH_METHODOLOGY.md)
 
@@ -80,6 +80,8 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Cosine similarity:** A similarity score between two vectors based on the angle between them, from −1 to 1. → [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
 
+**Cross-validation (k-fold):** Splitting the development data into k parts (folds), training k times with one fold held out each time, and averaging the held-out results. In this project: 5 fixed, patient-level folds of the 1,031 development patients, used to choose epochs, thresholds and settings (protocol v2). → [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
 **csPCa (clinically significant prostate cancer):** Cancer likely to need treatment. In PI-CAI (and this project unless stated otherwise) defined as ISUP Grade Group ≥ 2. Other definitions exist. → [M02](MODULE_02_PROSTATE_ANATOMY_AND_CANCER.md)
 
 **CT (computed tomography):** Cross-sectional imaging built from many X-ray projections. Uses ionizing radiation. → [M01](MODULE_01_MEDICAL_IMAGING.md)
@@ -88,7 +90,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 ## D
 
-**Data leakage:** When information from the test set influences training, making results look better than they really are. A common cause: slices from the same patient in both training and test sets. → [M05](MODULE_05_MACHINE_LEARNING.md), [M09](MODULE_09_MEDICAL_IMAGE_DATASETS.md)
+**Data leakage:** When information from the test set influences training, making results look better than they really are. A common cause: slices from the same patient in both training and test sets. → [M05](MODULE_05_MACHINE_LEARNING.md), [M09](MODULE_09_MEDICAL_IMAGE_DATASETS.md), [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
 
 **DCE (dynamic contrast-enhanced) MRI:** Repeated fast T1W images acquired while a gadolinium contrast agent flows into tissue. → [M03](MODULE_03_MRI_FUNDAMENTALS.md)
 
@@ -240,6 +242,8 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Precision (positive predictive value, PPV):** Of the cases predicted positive, the fraction that are truly positive. → [M11](MODULE_11_EVALUATION_METRICS.md), [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
+**Pretraining overlap:** When a pretrained model has already seen (or been evaluated on) the data we use as a test set. Results on such data are not independent evidence of generalisation. → [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
 **Prevalence:** The fraction of patients in a group who have the condition (about 28% csPCa in PI-CAI, about 51% in the external cohort). PPV, NPV and AUPRC depend on it; sensitivity, specificity and AUROC do not. → [M14](MODULE_14_BASELINES_AND_EVALUATION.md)
 
 **Pretraining:** Training a model on a large, general dataset before adapting it to a specific task. → [M06](MODULE_06_DEEP_LEARNING_AND_CNN.md), [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
@@ -262,17 +266,21 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Recall@K:** In retrieval, the fraction of queries whose correct match appears among the top K results. → [M11](MODULE_11_EVALUATION_METRICS.md)
 
+**Reference standard:** How the "true" label was decided, e.g. biopsy, surgery, or an MRI read without biopsy. In PI-CAI, 43.5% of negatives were never biopsied, which inflates PI-RADS-like predictors. → [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
 **Regression:** Predicting a continuous number (e.g., prostate volume). → [M05](MODULE_05_MACHINE_LEARNING.md)
 
 **ReLU (rectified linear unit):** The activation max(0, x). → [M06](MODULE_06_DEEP_LEARNING_AND_CNN.md)
 
-**Reproducibility:** The ability to obtain the same results again from the same code, data, and configuration. → [M13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md)
+**Reproducibility:** The ability to obtain the same results again from the same code, data, and configuration. → [M13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md), [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
 
 **Retrieval:** Finding the best-matching items (e.g., texts for an image) by ranking similarity scores. → [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
 
 ## S
 
-**Seed (random seed):** A number that initializes random number generators so "random" results can be repeated. → [M13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md)
+**Seed (random seed):** A number that initializes random number generators so "random" results can be repeated. → [M13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md), [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
+**Selection bias (winner's curse):** Choosing the best of many noisy scores (epochs, prompts, settings) and reporting that same score. It is too high on average; report a score from data not used for the choice. → [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
 
 **Self-supervised learning:** Learning from structure in the data itself (e.g., image–text pairing) instead of manual labels. → [M05](MODULE_05_MACHINE_LEARNING.md), [M08](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md)
 
@@ -306,6 +314,8 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 **Test set:** Data held back until the very end to estimate performance on new data. Never used for choosing models or thresholds. → [M05](MODULE_05_MACHINE_LEARNING.md)
 
+**Threshold transfer:** Checking how a decision threshold chosen on some patients behaves on other patients. In protocol v2 it is chosen on 4 folds and applied to the 5th. → [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
 **Token / tokenization:** Splitting text into units (words or sub-words), each mapped to an integer ID. → [M07](MODULE_07_TRANSFORMERS_AND_VLMS.md)
 
 **Training set:** The data the model learns from. → [M05](MODULE_05_MACHINE_LEARNING.md)
@@ -328,7 +338,7 @@ Jump to: [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#
 
 ## V
 
-**Validation set:** Data used during development to choose models, hyperparameters, and thresholds. Separate from the test set. → [M05](MODULE_05_MACHINE_LEARNING.md)
+**Validation set:** Data used during development to choose models, hyperparameters, and thresholds. Separate from the test set. → [M05](MODULE_05_MACHINE_LEARNING.md), [M15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
 
 **ViT (Vision Transformer):** A transformer that processes an image as a sequence of patches. → [M07](MODULE_07_TRANSFORMERS_AND_VLMS.md)
 

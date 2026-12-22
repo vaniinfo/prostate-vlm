@@ -9,8 +9,8 @@
 - **Application:** rubrics list what a strong answer covers. Several approaches can be valid if they are well reasoned and avoid the listed pitfalls.
 
 
-| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) | [14](#module-14) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) | [14](#module-14) | [15](#module-15) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Module 01
 
@@ -590,7 +590,7 @@ Full credit: correct primary metrics, patient-level unit for (a), N/chance for (
 
 ### Multiple choice
 
-**12.MC1 — B.** On 2026-12-21 only the Phase 0 foundation (config, paths, seed, logging, environment, experiment runs) exists. A fails with an import error because those packages do not exist. C creates misleading placeholders, which the project rule forbids. D is wrong because ARCHITECTURE.md describes plans, not guarantees.
+**12.MC1 — B.** At commit `9db496e` (Phase 3, checkpoint 2) the repository has the foundation plus `data/`, `evaluation/`, `models/` (`cnn3d.py`, `clip_adapters.py`) and `training/` (the E1 CNN baseline and cross-validation). There is still **no model registry and no contrastive (InfoNCE) training loop**: those are Phase 4, which needs the project lead's review before it starts. A fails with an import error (`prostate_vlm.models.registry` does not exist, and `prostate_vlm.training` only trains the supervised CNN). C creates misleading placeholders, which the project rule forbids. D is wrong because ARCHITECTURE.md describes plans, not guarantees.
 
 **12.MC2 — C.** `${env:NAME,default}` falls back to the default `data`. `ProjectPaths.from_config` then resolves the relative path against the project root. A would only happen if there were *no* default. B is wrong because interpolation runs inside `load_config`. D is wrong because relative paths are resolved against the project root, not the working directory.
 
@@ -602,7 +602,7 @@ Full credit: correct primary metrics, patient-level unit for (a), N/chance for (
 
 ### Short answer
 
-**12.SA1 — Key points:** The top-level `data/` is the *data root*: the place on disk where datasets are stored (raw, interim, processed, annotations, splits). It is configurable via `PROSTATE_VLM_DATA_ROOT`. A future `src/prostate_vlm/data/` would be *code* (loaders, preprocessing, splitting), planned for Phase 2. `data/` is git-ignored because its contents are patient data or derived from it, may be restricted by licenses, and are large. Only `README.md` is tracked, to document the rules. Full credit requires distinguishing data from code **and** giving the privacy/licensing reason.
+**12.SA1 — Key points:** The top-level `data/` is the *data root*: the place on disk where datasets are stored (raw, interim, processed, annotations, splits). It is configurable via `PROSTATE_VLM_DATA_ROOT`. `src/prostate_vlm/data/` is *code* (loaders, preprocessing, QA, patient-level splitting, annotation-derived text), added in Phase 2. It reads from the data root but contains no data. `data/` is git-ignored because its contents are patient data or derived from it, may be restricted by licenses, and are large. Only `README.md` is tracked, to document the rules. Full credit requires distinguishing data from code **and** giving the privacy/licensing reason.
 
 **12.SA2 — Key points:** `commit: null` means no commit hash could be recorded, e.g. the repository had no commits yet (true before the Phase 0 commit) or Git was unavailable. `dirty: true` means the working tree had uncommitted changes, so the code that ran is not exactly any recorded commit. For reported results, the code version must be recoverable. Therefore commit first, then run from a clean tree, so `metadata.json` points to the exact code. `dirty: true` happens whenever files are modified or untracked (e.g. new docs not yet committed). Mentor should look for: both meanings, a plausible cause for each, and the reproducibility consequence.
 
@@ -619,9 +619,10 @@ Any one well-explained harm earns credit.
 **12.AP1 — Rubric (10 points):**
 
 - (a) **2 pts.**
-  - Code belongs in the onboarding exercise/solution area or a clearly scoped proposal, *not* in a new `src/prostate_vlm/evaluation/` package created on the student's own initiative. The evaluation package is [Planned].
-  - A strong answer proposes discussing with the mentor whether to add it to the package together with tests, which is how a new module should land (with real functionality and tests).
-  - Accept "a new module in `src/` *with tests, after mentor agreement*".
+  - **Check first:** Recall@K already exists as `retrieval_recall_at_k` in `src/prostate_vlm/evaluation/probes.py` (Phase 3). It handles several correct texts per image and reports the chance level. The right answer is to **reuse it**, not to write a second version.
+  - If something is genuinely missing (e.g. text→image recall), propose an addition to `evaluation/` *with tests, after mentor agreement*. That is how new code lands in `src/`. Do not create a parallel package or copy the function into a script.
+  - Exercise-only code belongs in the onboarding exercise/solution area.
+  - (Before Phase 3 the evaluation package did not exist; answers written for that state, "put it in the onboarding area and propose a package", get 1 of 2 points.)
 - (b) **2 pts.** Load the config with `load_config("configs/base.yaml", ...)`, build `ProjectPaths.from_config(cfg)`, and use `paths.runs` (or `paths.output_root`). No absolute paths; machine-specific values come from environment variables or `configs/local*.yaml`.
 - (c) **2 pts.** Commit the code first (clean tree), call `seed_everything(cfg["seed"])`, and create `ExperimentRun.create(cfg, name=..., runs_root=paths.runs)`. Optionally use `setup_logging(log_file=run.log_file)` and `log_metrics`. Mention the experiment ID in the PR.
 - (d) **2 pts.** `save_results` with the metric values (e.g. `recall@1`, `recall@5`), the direction (image→text / text→image), `unit` (patient or sample), `n`, the split and the data description (synthetic onboarding data, seed). Credit is lost if `unit`/`n` are missing.
@@ -766,6 +767,102 @@ What to ask for:
 - **Not clean (1 pt).** Any of: the model may have seen PI-CAI or Prostate-MRI-US-Biopsy during pretraining (pretraining overlap); preprocessing differs from what the model was trained on; the external reference standard and population differ.
 
 Deduct for: tuning anything on the test or external cohort; lesion-guided slice selection in detection; comparing PPV/AUPRC across cohorts as model quality.
+
+[↑ Back to top](#)
+
+---
+
+## Module 15
+
+**Validation, uncertainty and honest results** — [MODULE_15_VALIDATION_AND_HONEST_RESULTS.md](../MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
+### Multiple choice
+
+**15.MC1: B.** Selection bias, the "winner's curse" (Module 15, section 4.4). Each epoch's validation AUROC on 42 positives is noisy, and the maximum of 40 noisy values is biased upward. In exercise P3.2, a model whose true AUROC is 0.70 at every epoch still gets a selected validation score of about 0.74, and a gap above 0.08 in about a quarter of simulated studies.
+- A is possible in principle, but nothing points to it, and it is not needed to explain the gap.
+- C is impossible: the test set was not used for training or selection.
+- D: the same code computes both numbers.
+
+**15.MC2: C.** The mean per-fold AUROC, smoothed with a 3-epoch moving average, over 5 fixed patient-level folds of the development pool (EVALUATION_PROTOCOL.md §4.3).
+- A and B are never used for selection.
+- D is protocol v1, which was replaced.
+
+**15.MC3: B.** 1/42 = 0.024, so sensitivity falls from 38/42 = 0.905 to 37/42 = 0.881. This is why a threshold fitted on 42 positives is noisy, and why E1's test sensitivities were 0.84–0.92 instead of 0.90.
+
+**15.MC4: B.** They are different sources of uncertainty (EVALUATION_PROTOCOL.md §4.6).
+- A is wrong: the bootstrap resamples patients for one fixed model, so it says nothing about retraining.
+- C: "small" can only be known by running several seeds, and the protocol requires at least 3.
+- D mixes two different quantities.
+
+**15.MC5: B.** 468 of 1,075 negatives (43.5%) were never biopsied, and all of them had PI-RADS ≤ 2. For them, the MRI read *is* the label, so PI-RADS partly predicts itself.
+- On biopsy-verified patients (n = 304, 126 positive), the label is independent of the read, and the AUROC is 0.776.
+- D is false: AUROC does not systematically fall with sample size; only its CI widens.
+
+**15.MC6: B.** Sequence naming is about overall image appearance (T2W and ADC look very different). csPCa needs small details inside the gland. Note also that BiomedCLIP called HBV "ADC" 90% of the time.
+- A is not supported: all 5 prompt pairs and their ensemble were near chance.
+- C: the HBV zero-shot AUROC was also near chance (0.489 and 0.507).
+- D: no fine-tuning result exists; frozen-feature probes reached only 0.637–0.709, no better than gland volume.
+
+### Short answer
+
+**15.SA1: key points.** Any three of these, each with the problem it fixes:
+- **Patient-level folds.** All exams of a patient are in one fold, so a model is never tested on a patient it trained on (leakage).
+- **Stratified folds with 58–59 positives each, and all 292 positives held out once.** Selection uses far more positives than v1's 42, so it is less noisy.
+- **Fixed folds shared by all models and seeds** (hash `038b0d23825d504b`). Comparisons are paired: differences come from the models, not from different splits.
+- **Epoch = argmax of the 3-epoch moving average of the mean fold AUROC.** Averaging and smoothing reduce the "best of 40 noisy numbers" optimism.
+- **Threshold transfer** (choose on 4 folds, apply to the 5th). This *measures* how a threshold behaves on new patients, instead of assuming it keeps 0.90 sensitivity.
+- **Pre-declared and committed before test.** The rules cannot be changed after seeing the answer. The test cohort only reports and never chooses.
+
+Strong answers mention that the test cohort was already observed in checkpoint 1, so it is no longer called "untouched".
+
+**15.SA2: key points** (PRETRAINED_ENCODER_VERIFICATION.md §4):
+- **ProFound.**
+  - PI-CAI: **confirmed** in its self-supervised pretraining.
+  - UCLA: **unknown, high risk** (a TCIA collection is not named).
+  - Description: a PI-CAI result is not evidence of generalisation, and a UCLA result must state the unresolved overlap.
+- **Triad.**
+  - Pretrained on **both** PI-CAI and UCLA (confirmed).
+  - Description: neither cohort is independent for Triad.
+- **ProViCNet.**
+  - **Not trained** on either; trained on Stanford data only.
+  - Its **authors evaluated it on both**.
+  - Description: "not trained on, but previously evaluated on by the model's authors". That is weaker than a never-seen cohort, because design choices may have been influenced by those results.
+- Key idea: "independent" or "external" must be earned by checking, not assumed.
+
+**15.SA3: key points.**
+- **What it shows.** One number with no training does about as well as every image model. The probes do not differ significantly from volume (all DeLong p ≥ 0.08), and their scores correlate with small gland size (Spearman 0.33–0.71). So an AUROC near 0.70 is not evidence that a model "sees cancer". Much of the signal could be coarse anatomy.
+- **What it does not show.** That the models use *only* size. The CNN still reaches about 0.59–0.75 within volume tertiles, so it uses some other information. It also does not show *why* small glands carry higher risk in PI-CAI.
+- **The three pre-declared analyses:**
+  1. DeLong test against volume alone, on the same patients;
+  2. AUROC within volume tertiles, with cut points from development data;
+  3. incremental value of [volume + model score] over [volume], from development CV.
+- Bonus: the direction (smaller = higher risk) was fixed on development data; volume is a legitimate label-independent feature, not leakage.
+
+**15.SA4: key points.**
+- **Compared (any four):** dataset and cohort hashes; package versions, driver and GPU; best-epoch weights (bitwise); all 40 epochs' loss and validation AUROC; best epoch and threshold; prediction files (byte-identical); evaluation metrics including bootstrap CIs (test AUROC 0.7010 in both).
+- **Why it was needed.** The original run was made from code with uncommitted changes (`dirty`). So the recorded commit alone could not prove which code produced it. The rerun used clean commit `7b29e62` (`git.dirty = false`).
+- **Not identical:** the training time (475 s vs 453 s). Wall-clock time depends on other GPU load, so it is reported but is not part of the result.
+
+### Application
+
+**15.AP1: rubric (10 points).**
+
+- **Choice of `C` (2 pts).** Choosing `C` by test AUROC uses the test set for selection, so 0.73 is optimistically biased, like E1-a's 0.789 validation score. Under v2, `C` is chosen by the mean per-fold AUROC over the same 5 development CV folds. The probe is then refitted on the development pool, the choice is recorded in the registry, and test is scored once. The test cohort has also already been observed, so it cannot be called untouched.
+- **Missing comparisons (3 pts, 1 per item, maximum 3):**
+  - E1 (the CNN baseline) with DeLong or a paired bootstrap on the same 444 patients;
+  - gland volume alone (DeLong, within-tertile AUROC, incremental value);
+  - the highest PI-RADS as a context reference, not a competitor;
+  - the CLIP probes.
+
+  "The CIs overlap" is not a comparison.
+- **Pretraining (1 pt).** Check whether the encoder's pretraining data included PI-CAI or the UCLA cohort. If it did, a PI-CAI result does not show generalisation.
+- **Biopsy-verified subset (1 pt).** 43.5% of negatives were labelled from a low PI-RADS read without biopsy. Report the AUROC on the biopsy-verified patients (n = 304) to check that the model is not just learning the MRI-read labelling rule.
+- **Generalisation (1 pt).**
+  - At least 3 training seeds (mean ± SD), separate from the bootstrap CI.
+  - Then a single evaluation of the external cohort, after an external lock.
+- **Rewritten claim (2 pts).** The rewrite should give the measurement with its conditions and the missing checks, and contain no "understands" and no "generalises". For example: "On 444 PI-CAI test patients (one seed), the probe reached AUROC 0.73 (0.68–0.78). Comparisons with the CNN baseline and gland volume, multiple seeds and external validation are pending."
+
+Deduct for: tuning anything else on test; claiming equality or superiority from overlapping CIs; describing an overlapping cohort as external.
 
 [↑ Back to top](#)
 

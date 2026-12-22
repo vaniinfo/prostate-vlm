@@ -6,6 +6,8 @@ A separate **project-data exercise, P1**, teaches the data skills of the project
 
 A second project exercise, **P2**, teaches the evaluation skills of Phase 3 (metrics by hand vs the library, prevalence, confidence intervals, linear probes, zero-shot prompts, retrieval with repeated texts, VQA scoring and the external-evaluation lock) using the real `prostate_vlm.evaluation` package on synthetic data. Do it after I6 and [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md). See [P2 — Baselines and fair evaluation](#p2--baselines-and-fair-evaluation).
 
+A third project exercise, **P3**, teaches the validation skills of Phase 3 checkpoint 2: patient-level cross-validation, validation optimism, threshold transfer, confidence intervals and paired tests, simple baselines, seed variability, reproducibility, and the reference standard. It uses the real `prostate_vlm.training.cv` and `prostate_vlm.evaluation.metrics` functions on synthetic data. Do it after P2 and [Module 15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md). See [P3 — Validation, cross-validation and simple baselines](#p3--validation-cross-validation-and-simple-baselines).
+
 | Level | Exercises | Approx. total time | Modules you should have read first |
 |---|---|---|---|
 | Beginner | B1–B6 | ~6 h | [Module 3](MODULE_03_MRI_FUNDAMENTALS.md), [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md) |
@@ -13,6 +15,7 @@ A second project exercise, **P2**, teaches the evaluation skills of Phase 3 (met
 | Advanced | A1–A6 | ~20 h | [Module 8](MODULE_08_CLIP_AND_CONTRASTIVE_LEARNING.md), [Module 10](MODULE_10_RESEARCH_METHODOLOGY.md), [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
 | Project data | P1 | ~2.5 h | [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md), plus B4 and I7 |
 | Project evaluation | P2 | ~3 h | [Module 11](MODULE_11_EVALUATION_METRICS.md), [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md), plus I6 |
+| Project validation | P3 | ~3 h | [Module 15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md), plus P2 (needs PyTorch) |
 
 Time estimates assume you have read the linked module. Taking twice as long is normal and fine. If you get stuck for more than about 30 minutes, write down what you tried and ask your mentor.
 
@@ -964,6 +967,142 @@ Figure in `outputs/onboarding/phase3/`: `p2_ppv_npv_vs_prevalence.png`.
 2. Run `M.classification_report(y, s, threshold, reference_prevalence=0.51, n_boot=200)` on a toy cohort and find every field described in Module 14, section 5.4.
 3. Write a multi-positive version of the Module 8 soft-target example (section 6.3) for a batch of 8 with the 4 text keys. How many targets does each row have?
 4. Add two more phrasings of the detection question to part 7 and score a made-up answer to each. How would you report prompt sensitivity for VQA?
+
+**Estimated time:** 3 h
+
+---
+
+### P3 — Validation, cross-validation and simple baselines
+
+**Objective:** Use the project's protocol-v2 tools the way the real experiments do, and see *why* the protocol changed. You will:
+
+- make patient-level folds;
+- watch a "best epoch" validation score come out too high;
+- measure how far a sensitivity threshold drifts;
+- put CIs on AUROCs and compare two models properly;
+- test a "model" against a one-number gland-volume baseline;
+- separate training-seed wobble from patient-sampling uncertainty;
+- reproduce a training run bit for bit;
+- see how the reference standard changes an AUROC.
+
+**Background:** [Module 15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md) (all of section 4), with [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md) and [EVALUATION_PROTOCOL.md §4](../EVALUATION_PROTOCOL.md#4-selection-rules-development-data-only-v2). The exercise uses:
+
+| Module | What you use from it |
+|---|---|
+| `prostate_vlm.training.cv` | `make_folds`, `folds_hash`, `select_epoch`, `threshold_transfer` |
+| `prostate_vlm.evaluation.metrics` | `auroc`, `bootstrap`, `delong_test`, `threshold_for_sensitivity`, `threshold_metrics` |
+| `prostate_vlm.evaluation.cohorts` | `Cohort` (to hold the toy patients) |
+| `prostate_vlm.evaluation.probes` | `LinearProbe` (part 5, incremental value) |
+| `prostate_vlm.utils.seed` | `seed_everything` (part 7) |
+
+> **About the data.** Everything is **synthetic**: made-up patients, scores, gland volumes, PI-RADS reads and training runs, with fixed seeds. There are no images and no patients. The only real numbers are aggregate cohort sizes used to give the toy data the right shape:
+>
+> - 1,031 development patients, 292 of them csPCa;
+> - the validation split, 148 / 42;
+> - the test cohort, 444 / 126.
+>
+> Toy results say nothing about any real model. Where they *resemble* a real number (for example a test AUROC near 0.70), that is by design, so you can compare the toy with the story in Module 15.
+
+**Setup:** needs PyTorch, because `prostate_vlm.training.cv` imports it (the `ml` extra). It also needs `scikit-learn` and `scipy`. It does not need MONAI or a GPU.
+
+**Instructions:** Work through the parts in [`exercises/phase3_validation.py`](exercises/phase3_validation.py). Each part is a function (`part1_folds`, …, `part8_reference_standard`) that raises `NotImplementedError`, and its docstring says exactly what to compute. **Before running each part, write down what you expect it to print.**
+
+1. **Part 3.1 — Folds.** Split 1,031 toy patients (292 csPCa) into 5 folds with `make_folds`. Count patients and positives per fold, and use `folds_hash` to show that the folds depend only on the seed.
+2. **Part 3.2 — Validation optimism.** In toy data, the true AUROC is 0.70 at *every* epoch. Simulate 50 studies:
+   - **v1:** pick the best of 40 epochs on 148 validation patients (42 positive), then score that epoch on test;
+   - **v2:** pick the epoch with `select_epoch` on 5 folds.
+
+   Compare the selection score with the test score for each.
+3. **Part 3.3 — Threshold transfer.**
+   - **v1:** choose the sensitivity-0.90 threshold on 42 positives and record the test sensitivity, 300 times.
+   - **v2:** run `threshold_transfer` on 5 folds.
+4. **Part 3.4 — CI and paired comparison.** Compute bootstrap CIs for two toy models on 444 patients and run a DeLong test between them. Then compute the CI width on half the patients.
+5. **Part 3.5 — Simple baseline.**
+   - Fix the direction of gland volume on development data.
+   - Compare volume alone with a toy CNN on test (CIs and DeLong).
+   - Compute the CNN's AUROC within volume tertiles.
+   - Compare [volume] with [volume + CNN] using `LinearProbe`.
+6. **Part 3.6 — Seeds vs sampling.** Make five toy "training seeds" on the same patients. Compare their SD with the bootstrap CI half-width of one seed.
+7. **Part 3.7 — Reproducibility.** Train a tiny `torch.nn.Linear` with `seed_everything(seed, deterministic=True)`: twice with seed 42, once with seed 43. Compare the weights with `torch.equal`, and the predictions with a SHA-256 hash.
+8. **Part 3.8 — Reference standard.** Make a toy PI-CAI-like cohort in which low-PI-RADS exams are often not biopsied and are labelled negative. Compute the PI-RADS AUROC on all exams, on biopsied exams only, and against the true status (known only because the data are made up).
+
+Run it from the repository root (each part prints `TODO` until you implement it):
+
+```bash
+python docs/onboarding/exercises/phase3_validation.py
+```
+
+**Starter code:** [`exercises/phase3_validation.py`](exercises/phase3_validation.py). The helper functions that make the toy data are already written: `labels`, `separation_for_auc`, `toy_cohort`, `training_curve`, `toy_gland_volumes` and `toy_pirads_cohort`. Read them first: they explain what each toy dataset pretends to be. Do not change them, so your numbers match the expected output.
+
+**Expected output (synthetic data; about 25 s on CPU, most of it in part 3.2; some lines shortened):**
+
+```text
+[data] all data below are synthetic; no patient data, no real model outputs
+[P3.1] 1031 patients, 292 csPCa -> 5 patient-level folds
+[P3.1]   fold 0: 207 patients, 59 csPCa
+[P3.1]   fold 1: 206 patients, 59 csPCa
+[P3.1]   fold 2: 206 patients, 58 csPCa
+[P3.1]   fold 3: 206 patients, 58 csPCa
+[P3.1]   fold 4: 206 patients, 58 csPCa
+[P3.1] every patient in exactly one fold: True
+[P3.1] same seed -> same folds: True; different seed -> same folds: False
+[P3.2] true AUROC at EVERY epoch = 0.70; 40 epochs; 50 simulated studies
+[P3.2] v1 (best of 40 on 42 positives): validation 0.743  test 0.701  optimism +0.042
+[P3.2] v2 (5-fold CV, 292 positives, smoothed): selection 0.712  test 0.701  optimism +0.011
+[P3.2] v1 validation-test gap > 0.08 in 24% of simulated studies
+[P3.3] v1: threshold for sensitivity 0.90 on 42 positives -> test sens. 5th/50th/95th pct 0.79 / 0.89 / 0.96
+[P3.3]     one validation positive = 0.024 of sensitivity
+[P3.3] v2 transfer (choose on 4 folds, apply to the 5th): per-fold sensitivity 0.88 0.93 0.86 0.90 0.95
+[P3.3]     pooled transferred sensitivity 0.904, specificity 0.302, threshold SD 0.064
+[P3.4] model A: AUROC 0.689 (95% CI 0.633-0.746), width 0.113
+[P3.4] model B: AUROC 0.705 (95% CI 0.649-0.756), width 0.108
+[P3.4] B - A = +0.016, DeLong p = 0.46 (same 444 patients)
+[P3.4] model A on half the patients: CI width 0.169
+[P3.5] development: AUROC of raw volume 0.322 -> use smaller gland = higher risk
+[P3.5] test: gland volume alone AUROC 0.681 (0.626-0.735)
+[P3.5] test: toy CNN            AUROC 0.676 (0.623-0.729);  DeLong p = 0.87
+[P3.5]   small  glands: n=153, csPCa 0.43, toy CNN AUROC 0.626, volume AUROC 0.593
+[P3.5]   middle glands: n=130, csPCa 0.28, toy CNN AUROC 0.582, volume AUROC 0.539
+[P3.5]   large  glands: n=161, csPCa 0.14, toy CNN AUROC 0.689, volume AUROC 0.528
+[P3.5] logistic regression: volume only 0.681 -> volume + CNN 0.709
+[P3.6] same patients, 5 training seeds: AUROC 0.704 0.685 0.708 0.675 0.697
+[P3.6] training-seed variability: mean 0.694, SD 0.014, range 0.033
+[P3.6] patient-sampling uncertainty (seed 0, bootstrap): 95% CI 0.650-0.756, half-width 0.053
+[P3.7] seed 42 twice: weights bitwise identical True; prediction hashes ac7216b17bd2 ac7216b17bd2
+[P3.7] seed 43      : weights identical to seed 42 False; prediction hash d452a36915f8
+[P3.8] 1500 exams, 410 labelled csPCa; 521 of 1090 negatives never biopsied (47.8%)
+[P3.8] csPCa hidden among the unbiopsied (known only in toy data): 20
+[P3.8] PI-RADS AUROC vs label, all exams      : 0.870
+[P3.8] PI-RADS AUROC vs label, biopsied only  : 0.758
+[P3.8] PI-RADS AUROC vs TRUE status (toy only): 0.842
+```
+
+Small differences in the last digit are possible on other platforms or library versions. The `[P3.7]` hashes can differ between PyTorch versions, but the two seed-42 hashes must always be equal to each other.
+
+**How to read this:**
+- **Folds are balanced and fixed.** Every fold has 58–59 positives, more than the 42 of the old validation split. The same seed always gives the same folds, so every model can be compared on identical splits. This is why the real fold file has a recorded hash.
+- **Selection makes scores optimistic.** No epoch is truly better than another, yet v1's "best" validation AUROC averages 0.74, against 0.70 on test. In about a quarter of simulated studies the gap is larger than 0.08, like E1-a's real 0.789 vs 0.701. v2's smoothed 5-fold selection is much less optimistic (+0.01), because it averages 292 positives instead of maximising over 42.
+- **Thresholds drift.** A threshold set for 90% sensitivity on 42 positives gives anywhere from about 0.79 to 0.96 on test (5th to 95th percentile). One validation patient is worth 2.4 points of sensitivity. The v2 transfer check reports this drift honestly: per-fold 0.86–0.95, pooled 0.904, with specificity only 0.30.
+- **CIs are wide, and paired tests matter.** On 444 patients a CI is about 0.11 wide. Model B is 0.016 better than A, but DeLong p = 0.46: this test set cannot tell them apart. Halving the patients widens the CI by about √2 (0.113 → 0.169).
+- **A one-number baseline can match a "model".** Gland volume alone scores 0.681; the toy CNN scores 0.676, with DeLong p = 0.87. That is the same situation as the real E1 and CLIP results against gland volume (Module 15, section 4.11). Inside each volume tertile the CNN still ranks above chance (0.58–0.69), so it uses more than size. Combining them (0.709) shows that the CNN adds *some* information beyond volume. Notice that the direction (smaller = higher risk) and the tertile cut points were fixed on development data, not test.
+- **Seeds and sampling are different.** Five seeds differ by an SD of 0.014. The bootstrap half-width of one seed is 0.053. Both are real. Reporting one seed with its CI hides the first; reporting seeds without a CI hides the second.
+- **Reproducible means bitwise.** Same seed and deterministic algorithms give identical weights and identical prediction hashes. A different seed gives a different model. The project checked the same thing on the real E1-a run (commit `7b29e62`).
+- **The label can flatter the reader.** In the toy cohort, PI-RADS scores 0.870 against the label, 0.758 on biopsied exams only, and 0.842 against the true status. The first number is inflated because low PI-RADS was used to *make* many of the negative labels. The real PI-CAI numbers show the same pattern: 0.870 overall and 0.776 biopsy-verified. Only toy data lets you see the "true status". With real data, the biopsy-verified subset is the closest we can get.
+
+**Common mistakes:**
+- Splitting by exam instead of by patient. `make_folds` takes one evaluation exam per patient and raises an error if a patient appears twice; all other exams of a patient follow that patient's fold.
+- Picking the epoch or the threshold by looking at test scores.
+- Fixing the gland-volume direction, or the tertile cut points, on the test set.
+- Calling "DeLong p = 0.46" evidence that two models are *equal*.
+- Reporting one training seed as if its CI covered training variability.
+- Forgetting `deterministic=True` and then wondering why reruns differ in the last digits.
+- Treating the toy "true status" in part 8 as something we could know for real patients.
+
+**Extension challenge:**
+1. In part 2, change `n_repeats` to 200, and the validation set to 444 patients with 126 positives. How much of v1's optimism is due to the small validation set?
+2. In part 3, change the target to specificity 0.90 (`rule="specificity"`). Is the transferred specificity closer to its target than the sensitivity was? Why might it be? (Hint: count negatives vs positives.)
+3. Someone suggests reporting the toy CNN in part 5 only on patients whose CNN score is above the median, "where the model is confident". Why is that subset **not** valid, while the biopsy-verified subset of Module 15 is? (Hint: how is each subset chosen?)
+4. Read `select_epoch` in [`src/prostate_vlm/training/cv.py`](../../src/prostate_vlm/training/cv.py). What happens at the first and last epoch, where a 3-epoch window does not fit?
 
 **Estimated time:** 3 h
 

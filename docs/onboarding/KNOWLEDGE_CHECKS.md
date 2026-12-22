@@ -13,8 +13,8 @@ These questions help you and your mentor find gaps in your understanding. Most o
 Question IDs look like `08.MC3` (Module 08, multiple choice 3), `08.SA1` (short answer 1), and `08.AP1` (application).
 
 
-| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) | [14](#module-14) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [01](#module-01) | [02](#module-02) | [03](#module-03) | [04](#module-04) | [05](#module-05) | [06](#module-06) | [07](#module-07) | [08](#module-08) | [09](#module-09) | [10](#module-10) | [11](#module-11) | [12](#module-12) | [13](#module-13) | [14](#module-14) | [15](#module-15) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Module 01
 
@@ -690,8 +690,8 @@ Identify at least two problems with this code, explain how each could produce po
 
 **12.MC1** A student wants to start training a CLIP-style model using the project's model registry and training loop. According to the repository state described in Module 12, what should they do?
 
-- A. Import `prostate_vlm.models.registry` and call the training loop in `prostate_vlm.training`.
-- B. Recognise that the registry and training loop are planned (Phases 3–4) but not yet implemented, and use the onboarding exercises or discuss a contribution with their mentor.
+- A. Import `prostate_vlm.models.registry` and call a CLIP training loop in `prostate_vlm.training`.
+- B. Recognise that a model registry and a contrastive (CLIP-style) training loop are still planned (Phase 4) but not yet implemented, and use the onboarding exercises or discuss a contribution with their mentor.
 - C. Create empty `models/` and `training/` folders so the imports work.
 - D. Copy the planned folder names from `docs/ARCHITECTURE.md` into their own script, since the plan guarantees they exist.
 
@@ -725,7 +725,7 @@ Identify at least two problems with this code, explain how each could produce po
 
 ### Short answer
 
-**12.SA1** Explain the difference between the top-level `data/` folder and a future `src/prostate_vlm/data/` package. Why does the project keep `data/` git-ignored except for its README?
+**12.SA1** Explain the difference between the top-level `data/` folder and the `src/prostate_vlm/data/` package. Why does the project keep `data/` git-ignored except for its README?
 
 **12.SA2** `metadata.json` for a run shows `"git": {"commit": null, "dirty": true}`. Explain what each value means, one situation in which each can happen, and why it matters for results you intend to report.
 
@@ -733,7 +733,7 @@ Identify at least two problems with this code, explain how each could produce po
 
 ### Application
 
-**12.AP1** You are asked to add a small utility that computes Recall@K for retrieval (exercise A4) so the team can reuse it later. Using what exists in the repository today, describe: (a) where you would and would not put the code at this stage, and why; (b) how your script would obtain its output folder without hardcoding a path; (c) how you would record a demonstration run so a mentor can reproduce it; (d) what you would include in the saved results JSON; and (e) which checks you would run before opening the PR.
+**12.AP1** You are asked to add a small utility that computes Recall@K for retrieval (exercise A4) so the team can reuse it later. Using what exists in the repository today, describe: (a) what you would check before writing any code, and where new code would and would not go, and why; (b) how your script would obtain its output folder without hardcoding a path; (c) how you would record a demonstration run so a mentor can reproduce it; (d) what you would include in the saved results JSON; and (e) which checks you would run before opening the PR.
 
 [↑ Back to top](#)
 
@@ -873,6 +873,79 @@ Also state one thing that must stay identical between the two variants, and why.
 - which metrics you report on each cohort, and how you handle the different prevalences (28% vs 51%);
 - how you compare the new model with E1 on the same patients;
 - one reason the external result might not be "clean" for this model.
+
+[↑ Back to top](#)
+
+---
+
+## Module 15
+
+**Validation, uncertainty and honest results** — [MODULE_15_VALIDATION_AND_HONEST_RESULTS.md](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md)
+
+### Multiple choice
+
+**15.MC1** Under protocol v1, E1-a kept the epoch (out of 40) with the best validation AUROC on 148 patients (42 with csPCa). Its validation AUROC was 0.789; its test AUROC was 0.701. What is the most likely main reason for the gap?
+
+- A. The test patients were harder than the validation patients.
+- B. Choosing the maximum of 40 noisy validation scores picks an epoch that was lucky on those 42 positives, so the chosen score is biased upward.
+- C. The model overfitted the test set.
+- D. There must be a bug in the AUROC code.
+
+**15.MC2** In protocol v2, which data are used to choose the training epoch?
+
+- A. The 444-patient research test cohort.
+- B. The external cohort, because it is the most independent.
+- C. Out-of-fold predictions from 5 fixed, patient-level folds of the 1,031 development patients.
+- D. The 148-patient validation split, as before.
+
+**15.MC3** A threshold is chosen so that 38 of the 42 validation positives are above it (sensitivity 0.905). If one more positive patient fell below it, by how much would sensitivity change?
+
+- A. 0.24
+- B. 0.024
+- C. 0.0024
+- D. 0.10
+
+**15.MC4** Five training seeds of the same model, tested on the same 444 patients, give AUROCs with a standard deviation of 0.014. The bootstrap 95% CI of one of those runs is 0.650–0.756. Which statement is correct?
+
+- A. The bootstrap CI already includes the seed-to-seed variation.
+- B. The seed SD measures training variability, and the bootstrap CI measures patient-sampling uncertainty; both should be reported.
+- C. The seed SD is small, so one seed is always enough.
+- D. Average the SD and the CI half-width to get one uncertainty number.
+
+**15.MC5** The highest radiologist PI-RADS score has AUROC 0.870 for csPCa on all PI-CAI test patients, but 0.776 on biopsy-verified patients only. What is the best explanation?
+
+- A. Radiologists happened to be less accurate on the biopsied patients.
+- B. Many negative labels were assigned *because* PI-RADS was low (no biopsy was done), so on all patients PI-RADS partly predicts its own label.
+- C. Biopsy results are less reliable than MRI reads.
+- D. A smaller group always has a lower AUROC.
+
+**15.MC6** BiomedCLIP picks the right sequence name for 99.8% of T2W and 99.7% of ADC inputs, but its zero-shot csPCa test AUROC is 0.42–0.52. Which conclusion is supported?
+
+- A. It understands prostate MRI, and only the cancer prompts are badly worded.
+- B. Recognising which sequence an image is (a visual style) is not evidence of detecting csPCa; here its zero-shot csPCa ability is at chance.
+- C. It would work well if only HBV images were used.
+- D. The 99.8% proves it will reach a high AUROC after fine-tuning.
+
+### Short answer
+
+**15.SA1** Describe three rules of protocol v2 (cross-validation). For each, say which problem of protocol v1, or of comparisons between models, it fixes.
+
+**15.SA2** ProFound, Triad and ProViCNet are prostate MRI encoders. For each one, state what is known about its contact with PI-CAI and with the UCLA external cohort. Then say how a good result for each should be described.
+
+**15.SA3** Gland volume alone reaches a test AUROC of 0.688 (0.638–0.743). The CLIP linear probes reach 0.637–0.709, and the E1 CNNs reach 0.685–0.725. What does this comparison tell you, and what does it *not* tell you? Name the three gland-volume analyses that are now pre-declared for every v2 model.
+
+**15.SA4** The E1-a rerun from commit `7b29e62` was "bitwise identical". List four things that were compared, explain why the original run needed this check (hint: `git.dirty`), and say which measured quantity was *not* identical, and why that is acceptable.
+
+### Application
+
+**15.AP1** A classmate trained a new image encoder with a linear probe. On the 444-patient research test cohort it reaches AUROC 0.73 (0.68–0.78), from one training seed. The probe's `C` was chosen by looking at test AUROC for each value. They want to write: "Our encoder understands prostate cancer and generalises to new patients." Write a short review (as a mentor would) that:
+
+- names what is wrong with how `C` was chosen, and how protocol v2 would choose it;
+- lists the comparisons that are missing (at least three) and how to do each one on the same patients;
+- says what to check about the encoder's pretraining data;
+- explains what the biopsy-verified subset is for;
+- says what else is needed before "generalises" can be claimed;
+- rewrites the sentence so that it states only what the measurement shows.
 
 [↑ Back to top](#)
 

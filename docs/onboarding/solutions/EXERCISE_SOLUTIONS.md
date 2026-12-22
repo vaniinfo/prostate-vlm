@@ -321,6 +321,57 @@ python docs/onboarding/solutions/phase3_evaluation_solutions.py
 
 ---
 
+## Project validation — [`phase3_validation_solutions.py`](phase3_validation_solutions.py)
+
+### P3 — Validation, cross-validation and simple baselines
+
+**Setup used:**
+- Project venv: Python 3.12, NumPy, SciPy, scikit-learn, torch 2.15 (needed because `prostate_vlm.training.cv` imports it). No MONAI and no GPU needed.
+- CPU only; all data synthetic and generated in memory.
+- Observed on 2026-12-21 at commit `9db496e`.
+- Wall time about 26 s, of which part 2 takes most. Two runs gave identical output.
+- The starter runs in under a second and prints `TODO` for all eight parts.
+
+```bash
+python docs/onboarding/solutions/phase3_validation_solutions.py
+```
+
+**Approach and observed output, by part:**
+
+| Part | Approach | Observed (synthetic) |
+|---|---|---|
+| 3.1 Folds | `toy_cohort` → `make_folds(cohort, 5, FOLD_SEED)`; count per fold; `folds_hash` with the same seed and with `FOLD_SEED + 1` | 207/206/206/206/206 patients, 59/59/58/58/58 csPCa; same seed → same hash; other seed → different |
+| 3.2 Optimism | 50 repeats: v1 = argmax of 40 validation AUROCs (148/42), test at that epoch; v2 = `[5, 40]` per-fold AUROC table → `select_epoch(…, window=3)` | v1: selected 0.743 vs test 0.701 (+0.042); v2: 0.712 vs 0.701 (+0.011); v1 gap > 0.08 in 24% |
+| 3.3 Thresholds | v1: `threshold_for_sensitivity(yv, sv, 0.90)` then `threshold_metrics` on test, 300 repeats; v2: `threshold_transfer(y, s, fold, "sensitivity", 0.90)` | v1 test sensitivity 5th/50th/95th pct 0.79 / 0.89 / 0.96; 1/42 = 0.024; v2 per-fold 0.88 0.93 0.86 0.90 0.95, pooled 0.904, specificity 0.302, threshold SD 0.064 |
+| 3.4 CIs | `bootstrap(auroc, …, n_boot=2000, seed=0)` for A and B; `delong_test(y, b, a)`; random half | A 0.689 (0.633–0.746); B 0.705 (0.649–0.756); +0.016, p = 0.46; half-cohort width 0.169 vs 0.113 |
+| 3.5 Baseline | direction of volume from development AUROC; bootstrap + DeLong on test; tertile cuts from development volumes; `LinearProbe` on [log V] vs [log V, CNN] (dev rows < 800 = train) | volume 0.681 (0.626–0.735) vs toy CNN 0.676 (0.623–0.729), p = 0.87; within tertiles 0.626 / 0.582 / 0.689; incremental 0.681 → 0.709 |
+| 3.6 Seeds | five noise draws `default_rng(100 + s)` on fixed patients; SD with `ddof=1`; bootstrap of seed 0 | 0.704 0.685 0.708 0.675 0.697; SD 0.014, range 0.033; bootstrap half-width 0.053 |
+| 3.7 Repro | `seed_everything(seed, deterministic=True)`, `nn.Linear(8, 1)`, SGD 100 steps; `torch.equal` on parameters; SHA-256 of predictions | seed 42 twice: identical (`ac7216b17bd2`); seed 43: different (`d452a36915f8`). Hashes may differ on other torch versions; equality must hold |
+| 3.8 Reference | `toy_pirads_cohort()`; AUROC of PI-RADS vs label (all / biopsied) and vs truth | 521 of 1,090 negatives unbiopsied (47.8%); 20 hidden csPCa; 0.870 / 0.758 / 0.842 |
+
+**Points the student must be able to explain:**
+- **Why v1's selected score is too high**, even though no epoch is truly better (maximum of noisy values), and why v2 is less biased (292 positives, averaging over folds, smoothing). They should link 24% to E1-a's real 0.088 gap.
+- **Why one validation positive is worth 2.4 points of sensitivity**, and what the threshold-transfer numbers mean. The pooled transferred sensitivity is the honest estimate, not the 0.90 target.
+- **That "p = 0.46" means "cannot tell apart", not "equal"**, and why halving the patients widens the CI by about √2.
+- **The three gland-volume analyses, and why the direction and tertile cut points come from development data.** Also: the toy CNN equals volume overall, ranks above chance within tertiles, and adds information in combination.
+- **The difference between the seed SD and the bootstrap CI**, and why the project needs both (EVALUATION_PROTOCOL.md §4.6).
+- **Why PI-RADS looks better against the label than against the truth.** Low PI-RADS made many of the negative labels. The biopsied-only analysis is the real-data substitute for the truth, which we never know.
+
+**Rubric:**
+- *Meets:* all parts run with the given helpers and match the expected output to the last digit (or differ only in the P3.7 hashes). The student explains parts 2, 3 and 5 in their own words, with the project's real numbers alongside (0.789 vs 0.701; 0.84–0.92; 0.688).
+- *Partially meets:* code works, but the student treats the toy numbers as findings about a real model, or confuses seed variability with the bootstrap CI.
+- *Not yet:* folds are made per exam instead of per patient; the epoch, threshold, volume direction or tertile cuts are chosen on test data; the helpers were edited to make the numbers "nicer".
+
+**Ask:** "Our v2 CNN will be compared with gland volume on the same 444 patients. If the DeLong p-value is 0.3, what can and can't we write?" (We can write that there is no evidence of a difference in AUROC on this cohort. We cannot write that the CNN "adds nothing" or that it "is better"; report within-tertile AUROC and incremental value as well.)
+
+**Extension answers:**
+1. With a 444/126 validation set, v1's optimism shrinks to about half (in a 60-repeat check: +0.049 → +0.026) but does not vanish: the maximum of 40 values is still biased.
+2. The specificity threshold is estimated from about 3.5 times more patients (negatives vs positives), so it moves less between folds (in our check: threshold SD 0.034 vs 0.057; pooled specificity 0.896 vs pooled sensitivity 0.897 against the 0.90 targets). Per-fold values still vary, because each held-out fold is small.
+3. Choosing the subset by the model's own output builds in a selection effect: the subset depends on the predictions being evaluated. The biopsy-verified subset is defined by how the label was obtained, independently of any model.
+4. At the edges the moving average uses only the epochs that exist (read the code; the window is truncated, not padded with zeros).
+
+---
+
 ## Common feedback snippets
 
 - "Report the unit of analysis: patients or slices?"

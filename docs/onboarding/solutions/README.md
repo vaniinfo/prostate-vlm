@@ -20,12 +20,13 @@ Option A is recommended. This decision belongs to the project lead and has delib
 
 | File | What it is |
 |---|---|
-| [`EXERCISE_SOLUTIONS.md`](EXERCISE_SOLUTIONS.md) | For every exercise B1–A6, P1 and P2: approach, where the code is, the output we actually observed, and a grading rubric. Also includes B6's model written answer. |
+| [`EXERCISE_SOLUTIONS.md`](EXERCISE_SOLUTIONS.md) | For every exercise B1–A6, P1, P2 and P3: approach, where the code is, the output we actually observed, and a grading rubric. Also includes B6's model written answer. |
 | [`beginner_solutions.py`](beginner_solutions.py) | Runnable reference for B1–B5 (about 2 s on CPU) |
 | [`intermediate_solutions.py`](intermediate_solutions.py) | Runnable reference for I1–I7 (about 10 s on CPU) |
 | [`advanced_solutions.py`](advanced_solutions.py) | Runnable reference for A1–A6, including the 6-run ablation (about 25 s on CPU) |
 | [`phase2_mri_data_solutions.py`](phase2_mri_data_solutions.py) | Runnable reference for the project-data exercise P1 (about 2–7 s on CPU; builds its own synthetic PI-CAI-like phantoms, optional `--picai-root`) |
 | [`phase3_evaluation_solutions.py`](phase3_evaluation_solutions.py) | Runnable reference for the project-evaluation exercise P2 (about 5 s on CPU, 11 s with the CNN part; all data synthetic and generated in memory; part 9 needs PyTorch + MONAI, or use `--skip-cnn`) |
+| [`phase3_validation_solutions.py`](phase3_validation_solutions.py) | Runnable reference for the project-validation exercise P3 (about 26 s on CPU; all data synthetic and generated in memory; needs PyTorch because `prostate_vlm.training.cv` imports it) |
 | Knowledge-check answer key | Maintained separately in this folder by the curriculum maintainers |
 
 Run them from the repository root:
@@ -37,6 +38,7 @@ python docs/onboarding/solutions/intermediate_solutions.py --data data/synthetic
 python docs/onboarding/solutions/advanced_solutions.py            # generates 300 patients in memory
 python docs/onboarding/solutions/phase2_mri_data_solutions.py     # P1; needs the imaging extra
 python docs/onboarding/solutions/phase3_evaluation_solutions.py   # P2; add --skip-cnn without PyTorch/MONAI
+python docs/onboarding/solutions/phase3_validation_solutions.py   # P3; needs PyTorch
 ```
 
 All outputs go to `outputs/onboarding/` (ignored by Git). The scripts are seeded. On CPU with torch 2.16, we got identical numbers on repeated runs. Other torch versions or GPUs may differ in the last decimals.

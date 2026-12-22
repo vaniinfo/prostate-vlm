@@ -397,4 +397,4 @@ Being stuck is normal. Asking well gets you unstuck faster:
 
 ---
 
-← Previous: [Module 14 — Baselines and Fair Evaluation](MODULE_14_BASELINES_AND_EVALUATION.md) | [Onboarding README](README.md) | Next: [First 30 Days](FIRST_30_DAYS.md) →
+← Previous: [Module 15 — Validation, Uncertainty and Honest Results](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md) | [Onboarding README](README.md) | Next: [First 30 Days](FIRST_30_DAYS.md) →

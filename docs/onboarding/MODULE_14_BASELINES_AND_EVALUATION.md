@@ -422,6 +422,6 @@ You have completed this module when you can:
 
 ---
 
-← Previous: [Module 13 — Reproducible Experiments](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) | [Roadmap](LEARNING_ROADMAP.md) | Next: [Contribution Guide](CONTRIBUTION_GUIDE.md) →
+← Previous: [Module 13 — Reproducible Experiments](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) | [Roadmap](LEARNING_ROADMAP.md) | Next: [Module 15 — Validation, Uncertainty and Honest Results](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md) →
 
 <!-- Maintainers: numbers in sections 4.6-4.8 and 6 are aggregate project facts (outputs/reports/eval_cohorts_v1.json and annotation_text_analysis.json, 2026-12-21). Re-check them when the cohorts or the text generator change. Do not add E1 results until they are final. -->

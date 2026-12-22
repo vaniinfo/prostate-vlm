@@ -4,7 +4,10 @@
 |---|---|---|---|
 | Stage 7 — Project-specific training | 3 hours | [Module 4](MODULE_04_PYTHON_AND_PYTORCH.md) (Python, imports, classes); helpful: Git sections of [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) | In-module scavenger hunt (§9); any exercise in [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md) recorded with an `ExperimentRun` |
 
-> **Last verified against repository state: 2026-12-21 (`main` at commit `19781b7`, "Phase 0: project foundation").**
+> **Last verified against repository state: 2026-12-21 (branch `phase-3-checkpoint` at commit
+> `9db496e`, Phase 3 checkpoint 2).** The first version of this page described the Phase 0
+> foundation only (`main` at `19781b7`). The tree, the status table and the planned-components
+> list now include the Phase 2 data pipeline and the Phase 3 evaluation, model and training code.
 > This module describes **only what exists in the repository at that date**. Anything designed
 > but not yet written is labelled **[Planned]**. If this page and the code disagree, the code
 > wins — please fix this page in a pull request (see
@@ -20,8 +23,10 @@ connect, and which pieces are still to be built. By the end you should be able t
 - Navigate the repository and say what lives in each folder.
 - Load a configuration file, resolve project paths, seed random number generators and create an
   experiment run directory, using the project's own code.
-- Separate the **implemented** foundation (Phase 0) from the **planned** research components
-  (data pipeline, models, training, evaluation).
+- Separate what is **implemented** from what is still **planned**:
+  - implemented: the Phase 0 foundation, the Phase 2 data pipeline, and the Phase 3 evaluation
+    package, CNN baseline, CLIP adapters and cross-validation;
+  - planned: the model registry, contrastive (CLIP-style) training and the rest of Phase 4.
 - Find the right file to read before you change something.
 
 ## 2. Why does it matter to Prostate-VLM?
@@ -49,8 +54,10 @@ hardcoding `C:/Users/me/data`, or printing results to the screen only.
 | What YAML and JSON look like (key–value text files) | Briefly below; in depth in [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
 | How to activate the project environment and run `pytest` | [CONTRIBUTION_GUIDE.md](CONTRIBUTION_GUIDE.md) |
 
-You do **not** need deep learning for this module: the implemented code is infrastructure, not
-models.
+You do **not** need deep learning for most of this module. The foundation (section 5.2) is
+infrastructure. The data, evaluation, model and training packages are shown here only as a map.
+Modules [9](MODULE_09_MEDICAL_IMAGE_DATASETS.md), [14](MODULE_14_BASELINES_AND_EVALUATION.md) and
+[15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md) explain them in depth.
 
 ## 4. Conceptual explanation
 
@@ -61,16 +68,16 @@ From the root [README.md](../../README.md) and [docs/ARCHITECTURE.md](../../docs
 | Phase | Scope | Status (2026-12-21) |
 |---|---|---|
 | 0 | Repository, environment, config/seed/experiment infrastructure, tests | **Done** |
-| 1 | Literature review, model and dataset survey | Not started (its documents will appear in `docs/`) |
-| 2 | Data pipeline (loaders, preprocessing, patient-level splits, quality control) | Not started |
-| 3 | Baseline benchmarking (Track A) | Not started |
-| 4 | Prostate CLIP implementation (Track B) | Not started |
+| 1 | Literature review, model and dataset survey | **Done** ([PHASE_1_SUMMARY.md](../PHASE_1_SUMMARY.md)) |
+| 2 | Data pipeline (loaders, preprocessing, patient-level splits, quality control) | **Done** ([PHASE_2_SUMMARY.md](../PHASE_2_SUMMARY.md)) |
+| 3 | Evaluation framework and baseline benchmarking | **In progress** (checkpoint 2; [PHASE_3_SUMMARY.md](../PHASE_3_SUMMARY.md)) |
+| 4 | Prostate CLIP / contrastive training (Track B) | Not started (needs the project lead's review first) |
 | 5 | Experiments and analysis | Not started |
 
-Today the repository is **a well-tested foundation with no models and no data yet**. This is
-deliberate: the foundation comes first so that every later experiment is reproducible from day
-one. The README states it plainly: no dataset has been downloaded, no model has been trained or
-evaluated.
+The foundation came first, so that every later experiment was reproducible from day one. The
+data pipeline and the evaluation code were then built on top of it. Datasets themselves are
+**never** in the repository: each person downloads them into the git-ignored data root, and only
+code, configs, documentation and aggregate results are committed.
 
 > **Simplification alert:** "Done" means the Phase 0 acceptance criteria in
 > [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) §7 are met (imports and tests pass,
@@ -97,8 +104,10 @@ significance are different labels with different origins).
 
 ### 5.1 What exists: the directory tree
 
-Here are the repository contents on 2026-12-21. Caches, the virtual environment (`.venv/`), build
-metadata (`*.egg-info/`) and the contents of this onboarding folder are excluded.
+Here are the repository contents on 2026-12-21 (commit `9db496e`). Caches, the virtual
+environment (`.venv/`), build metadata (`*.egg-info/`) and the contents of this onboarding folder
+are excluded. To keep the tree readable, `docs/` and `scripts/` are summarised: open the folders
+to see every file.
 
 ```text
 prostate-vlm/
@@ -110,22 +119,41 @@ prostate-vlm/
 ├── pyproject.toml               package definition, dependencies, extras, ruff/pytest settings
 ├── requirements.txt             pinned (locked) versions of core + dev dependencies
 ├── configs/
-│   └── base.yaml                base configuration inherited by all experiment configs
+│   ├── base.yaml                base configuration inherited by all experiment configs
+│   ├── baseline_cnn3d.yaml      E1: supervised 3D CNN (Phase 3)
+│   ├── cv_cnn3d.yaml            E1 under protocol v2: 5-fold cross-validation
+│   ├── clip_benchmark.yaml      frozen settings of the CLIP zero-shot / linear-probe benchmark
+│   └── locks/                   write-once external-evaluation locks
 ├── data/
 │   └── README.md                data-root rules; everything else in data/ is git-ignored
 ├── docs/
 │   ├── ARCHITECTURE.md          design decisions and the phased implementation plan
-│   ├── ENVIRONMENT.md           generated hardware/software report
-│   ├── LICENSING.md             licenses of code, dependencies, weights, datasets
+│   ├── PHASE_1_SUMMARY.md ...   one summary per phase (1, 2, 3)
+│   ├── DATASETS*.md, PREPROCESSING.md, DATA_CONTRACT.md       data documentation (Phase 2)
+│   ├── EVALUATION_PROTOCOL.md, EXPERIMENT_REGISTRY.md, ...    evaluation and results (Phase 3)
+│   ├── evidence/                machine-readable evidence tables (Phase 1)
 │   └── onboarding/              this curriculum
-├── outputs/                     git-ignored run outputs
-├── scripts/
-│   └── inspect_environment.py   writes docs/ENVIRONMENT.md
+├── outputs/                     git-ignored run outputs, reports and figures
+├── scripts/                     command-line entry points, e.g.
+│   ├── inspect_environment.py   writes docs/ENVIRONMENT.md
+│   ├── preprocess.py, make_splits.py, ...          data pipeline (Phase 2)
+│   ├── make_eval_cohorts.py, make_cv_folds.py      evaluation cohorts and CV folds (Phase 3)
+│   ├── train_cnn_baseline.py, train_cnn_cv.py      E1 training (Phase 3)
+│   └── run_clip_benchmark.py, reference_analyses.py, ...   benchmarks and reference analyses
 ├── src/prostate_vlm/            the Python package
-│   ├── __init__.py              package docstring + __version__ = "0.0.1"
+│   ├── __init__.py              package docstring + __version__
+│   ├── data/                    Phase 2: reading, inventory, sequences, data contract,
+│   │                            preprocessing, QA, patient-level splits, views, annotation text
+│   ├── evaluation/              Phase 3: metrics.py (AUROC, CIs, DeLong...), cohorts.py
+│   │                            (cohorts, external lock), probes.py (linear probe, zero-shot,
+│   │                            retrieval), vqa.py (VQA scoring), lesion.py (lesion-level metrics)
 │   ├── experiments/
 │   │   ├── __init__.py          exports ExperimentRun, make_experiment_id
 │   │   └── run.py               experiment IDs, run directories, metrics and results
+│   ├── models/                  Phase 3: cnn3d.py (E1 3D ResNet-18),
+│   │                            clip_adapters.py (frozen OpenCLIP / BiomedCLIP)
+│   ├── training/                Phase 3: baseline.py (E1 training loop), cv.py (folds,
+│   │                            epoch selection, threshold transfer), data.py (cache, augmentation)
 │   └── utils/
 │       ├── config.py            YAML loading: _base_ inheritance, overrides, ${env:...}
 │       ├── environment.py       hardware/software inspection
@@ -134,15 +162,22 @@ prostate-vlm/
 │       └── seed.py              seeding Python, NumPy and PyTorch
 └── tests/
     ├── conftest.py              shared pytest fixture (repo_root)
-    ├── test_config.py           config loader tests
-    ├── test_experiments.py      experiment run tests
+    ├── test_config.py, test_experiments.py, test_utils.py      foundation (Phase 0)
     ├── test_repo_hygiene.py     checks that patient data/weights/secrets are git-ignored
-    └── test_utils.py            paths, seeding, logging, environment tests
+    ├── test_evidence.py         evidence tables (Phase 1)
+    ├── test_data.py             data pipeline (Phase 2)
+    └── test_evaluation.py, test_training.py, test_cv.py        evaluation and training (Phase 3)
 ```
 
-Notice what is **not** there yet: no `data`, `models`, `training` or `evaluation` sub-packages
-inside `src/prostate_vlm/`, and no notebooks. The top-level `data/` folder is the *data root*
-(where datasets will be stored, git-ignored), not code.
+Notice what is **not** there yet:
+
+- no model **registry** (one interface for every model);
+- no contrastive (InfoNCE) **training** code;
+- no `visualization/` sub-package (plotting helpers live in `data/visualization.py`);
+- no notebooks.
+
+Also notice that the top-level `data/` folder is the *data root* (where datasets are stored,
+git-ignored). It is **not** the same as the `src/prostate_vlm/data/` package, which is code.
 
 > **Why `src/prostate_vlm/` and not `src/utils/`?** [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md)
 > §2 explains it. Generic top-level names like `data` or `utils` collide with other libraries,
@@ -183,8 +218,10 @@ device: auto
 `${env:PROSTATE_VLM_DATA_ROOT,data}` means: use the environment variable
 `PROSTATE_VLM_DATA_ROOT` if it is set, otherwise use `data`. Module 13 covers configs in depth.
 
-> **Simplification alert:** the `device: auto` comment describes intended behaviour. No code in
-> the package reads `device` yet; it will be used once training code exists.
+> **Simplification alert:** the `device: auto` comment describes intended behaviour, but no code
+> in the package reads the `device` setting. The Phase 3 training code chooses the device itself:
+> `torch.device("cuda" if torch.cuda.is_available() else "cpu")` in `training/baseline.py`. So it
+> uses the GPU whenever PyTorch can see one, and changing `device:` in a config has no effect.
 
 #### Paths — [`src/prostate_vlm/utils/paths.py`](../../src/prostate_vlm/utils/paths.py)
 
@@ -248,16 +285,17 @@ outputs/runs/<experiment_id>/
 │                    creation time, Python and package versions
 ├── metrics.jsonl    one JSON object per logged record (created on the first log_metrics call)
 ├── results/         final evaluation outputs (JSON)
-├── checkpoints/     model checkpoints (empty until training code exists)
+├── checkpoints/     model checkpoints (e.g. best.pt, written by the E1 CNN training)
 └── run.log          log file (created only if you call setup_logging(log_file=run.log_file))
 ```
 
 #### Tests and continuous integration — [`tests/`](../../tests/) and [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
-The pytest suite checks the config loader, paths, seeding, logging, environment inspection,
-experiment runs and repository hygiene. On 2026-12-21 it contains 44 tests. With only core + dev
-dependencies installed, 43 pass and 1 is skipped (the PyTorch seeding test). With PyTorch
-installed, all 44 pass. *Continuous integration (CI)* means GitHub
+The pytest suite checks the foundation (config loader, paths, seeding, logging, environment
+inspection, experiment runs, repository hygiene) and, since Phases 1–3, the evidence tables, the
+data pipeline, the evaluation package, the training code and cross-validation. At commit
+`9db496e` it collects 150 tests, and with all extras installed all 150 pass. Tests that need
+optional packages (PyTorch, MONAI, imaging libraries) are skipped when those are not installed. *Continuous integration (CI)* means GitHub
 automatically re-checks the code on its own servers. The workflow installs `.[dev]` and runs
 `ruff check`, `ruff format --check` and `pytest -q` on Python 3.11 and 3.12. It runs for every
 push to `main` and **every pull request**, so a broken PR shows a red ✗ before anyone reviews it.
@@ -271,6 +309,7 @@ push to `main` and **every pull request**, so a broken PR shows a red ✗ before
 | [docs/LICENSING.md](../../docs/LICENSING.md) | Apache-2.0 covers only the original code. Dependencies, model weights and datasets keep their own terms, and "the most restrictive applicable term wins" |
 | [data/README.md](../../data/README.md) | Data-root layout and rules |
 | [docs/ENVIRONMENT.md](../../docs/ENVIRONMENT.md) | Generated hardware/software snapshot |
+| Phase documents in [docs/](../../docs/) | Phase summaries, data documentation, the evaluation protocol, the experiment registry and results. Modules 9, 14 and 15 link to the ones you need |
 
 ### 5.3 How the pieces connect: the data flow
 
@@ -292,39 +331,49 @@ permanent record of an experiment.*
 > must set the variables in your shell or with a tool that loads `.env`. If they are not set, the
 > defaults (`data`, `outputs`) are used.
 
-### 5.4 What does not exist yet: [Planned] — not yet implemented
+### 5.4 What landed in Phases 2–3, and what is still [Planned]
 
-Where is the data loader, the model, the training loop? The honest answer is that they are **not
-written yet**. The table explains what each component will be responsible for. Locations come
-from the plan in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) §2, §4 and §7; they are
-plans and may change. **This section will be updated when each component lands.**
+When this module was first written (Phase 0), every research component below was planned. Most
+of the data and evaluation parts now exist. Where something landed in a different place, or in a
+smaller form than planned, the table says so.
 
-| Component | Responsibility (conceptual) | Planned location (per ARCHITECTURE.md) | Phase / `pyproject.toml` extra |
+**Implemented in Phases 2–3:**
+
+| Component | Where it is now | Learn it in |
+|---|---|---|
+| Data loaders (MHA, NIfTI, NRRD, DICOM) and sequence identification | `src/prostate_vlm/data/` (`io.py`, `picai.py`, `pmub.py`, `sequences.py`) | [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md), exercise P1 |
+| Preprocessing (resampling, alignment, normalisation, crops) | `data/preprocessing.py`, `scripts/preprocess.py` | [docs/PREPROCESSING.md](../../docs/PREPROCESSING.md) |
+| Patient-level splitting and leakage checks | `data/splitting.py`, `data/validation.py` | Exercise I7, P1 |
+| Annotation-derived text (Track B1) | `data/text.py` | [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md) §4.8 |
+| Evaluation: patient-level metrics, bootstrap CIs, DeLong, cohorts, external lock, linear probes, zero-shot, retrieval, VQA scoring, lesion-level metrics | `src/prostate_vlm/evaluation/` | [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md), exercise P2 |
+| Supervised 3D CNN baseline (E1) | `models/cnn3d.py`, `training/baseline.py` | [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md) §4.2 |
+| Frozen CLIP models for benchmarking (no training) | `models/clip_adapters.py` | [Module 15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md) §4.12 |
+| Cross-validation, epoch selection, threshold transfer (protocol v2) | `training/cv.py` | [Module 15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md), exercise P3 |
+| Experiment-specific configs | `configs/baseline_cnn3d.yaml`, `cv_cnn3d.yaml`, `clip_benchmark.yaml` | [Module 13](MODULE_13_REPRODUCIBLE_EXPERIMENTS.md) |
+| Checkpoints | The E1 training writes `best.pt` into the run's `checkpoints/` folder | — |
+
+**Still [Planned], not yet implemented:**
+
+| Component | Responsibility (conceptual) | Planned location (per ARCHITECTURE.md) | Phase |
 |---|---|---|---|
-| Data loaders | Read MRI volumes (DICOM, MHA, NIfTI, NRRD) and labels, keeping physical spacing/orientation | `src/prostate_vlm/data/` | Phase 2 / `imaging` |
-| Preprocessing | Resample to a common grid, align DWI/ADC to T2W, normalise intensities, represent missing sequences explicitly | `src/prostate_vlm/data/` | Phase 2 / `imaging`, `ml` (MONAI, TorchIO) |
-| Patient-level splitting & validation | Write versioned split files; assert zero patient overlap; detect duplicate images | `src/prostate_vlm/data/` | Phase 2 |
-| Model registry | One interface for every model, with capability flags (embed image, embed text, classify, generate, localize) so models are evaluated only on tasks they support | `src/prostate_vlm/models/` | Phase 3 / `ml` |
-| Encoders | MRI image encoder and clinical text encoder + projection heads | `src/prostate_vlm/models/` | Phase 4 / `ml` |
-| Training | Trainer loop, symmetric InfoNCE loss, optimizer, checkpoint saving/loading | `src/prostate_vlm/training/` | Phase 4 / `ml`, `tracking` |
-| Evaluation | Classification, retrieval, VQA, localization and segmentation metrics at a declared unit of analysis, with patient-level bootstrap confidence intervals | `src/prostate_vlm/evaluation/` | Phase 3 / `ml` (scikit-learn, SciPy) |
-| Visualization | Slice views, overlays, metric plots | `src/prostate_vlm/visualization/` | `viz` |
-| Experiment-specific configs | Data/model/training/eval YAML files inheriting `configs/base.yaml` | `configs/` | Each phase |
-| Checkpoints | Writing and restoring model weights | Only the `ExperimentRun.checkpoint_dir` path exists today | Phase 4 |
+| Model registry | One interface for every model, with capability flags (embed image, embed text, classify, generate, localize) so models are evaluated only on tasks they support | `src/prostate_vlm/models/` | Phase 3–4 (today each model has its own small adapter instead) |
+| Prostate-specific encoders | ProViCNet / ProFound adapters for benchmarking | `src/prostate_vlm/models/` | Phase 3 (not yet run; see [PRETRAINED_ENCODER_VERIFICATION.md](../PRETRAINED_ENCODER_VERIFICATION.md)) |
+| Contrastive training | Image and text encoders with projection heads, symmetric InfoNCE (or an alternative), trainer, checkpoint round-trip | `src/prostate_vlm/models/`, `src/prostate_vlm/training/` | Phase 4, which needs the project lead's review before it starts |
+| Visualization package | Slice views, overlays, metric plots in one place | `src/prostate_vlm/visualization/` | Some helpers exist in `data/visualization.py` |
 
 > **Why no empty placeholder folders?** It is a project rule (ARCHITECTURE.md, "Modules created
 > only when implemented"): a module appears only when it has real functionality and tests. An empty
 > registry file would suggest that something works when it does not.
 
-### 5.5 Known limitations (as of 2026-12-21)
+### 5.5 Known limitations (as of 2026-12-21, commit `9db496e`)
 
 - While you have uncommitted changes (for example while editing these docs), every run is flagged
   as created from a "dirty" working tree. Before the first commit existed, `git_state()` recorded
   `"commit": null`.
-- [data/README.md](../../data/README.md) and [docs/LICENSING.md](../../docs/LICENSING.md) refer to
-  Phase 1 documents such as `docs/DATASETS.md` and `docs/MODEL_COMPARISON.md`. If these are not
-  there yet when you read this, use [Module 9](MODULE_09_MEDICAL_IMAGE_DATASETS.md) for datasets
-  in the meantime.
+- The `device` setting in `configs/base.yaml` is not read by any code (see the alert in
+  section 5.2). Training uses the GPU whenever PyTorch sees one.
+- The root [README.md](../../README.md) status table can lag behind the phase summaries. When
+  they disagree, trust the newest `docs/PHASE_*_SUMMARY.md`.
 - [docs/ENVIRONMENT.md](../../docs/ENVIRONMENT.md) is a snapshot taken when the script last ran,
   so it can lag behind the installed packages. Re-run `scripts/inspect_environment.py` after you
   change your environment.
@@ -427,7 +476,7 @@ python scripts/inspect_environment.py --markdown outputs/my_environment.md
 
 ```mermaid
 flowchart TB
-    subgraph IMPL["Implemented (Phase 0)"]
+    subgraph IMPL["Implemented: Phase 0 foundation"]
         direction TB
         CONF["utils/config.py<br/>load_config"]
         PATHS["utils/paths.py<br/>ProjectPaths"]
@@ -440,34 +489,42 @@ flowchart TB
         CONF --> RUNM
         ENVM -->|"package_versions"| RUNM
     end
-    subgraph PLAN["[Planned] — not yet implemented"]
+    subgraph RES["Implemented: Phases 2–3"]
         direction TB
-        DATA["data: loaders, preprocessing,<br/>patient-level splits (Phase 2)"]
-        MODELS["models: registry, image + text<br/>encoders (Phases 3–4)"]
-        TRAIN["training: trainer, InfoNCE loss,<br/>checkpointing (Phase 4)"]
-        EVAL["evaluation: metrics, retrieval,<br/>bootstrap CIs (Phase 3)"]
+        DATA["data: loaders, preprocessing,<br/>QA, patient-level splits, text"]
+        MODELS["models: cnn3d (E1),<br/>clip_adapters (frozen CLIP)"]
+        TRAIN["training: E1 baseline,<br/>cross-validation (cv.py)"]
+        EVAL["evaluation: metrics, CIs, cohorts,<br/>lock, probes, VQA, lesion"]
         DATA --> TRAIN
         MODELS --> TRAIN
         MODELS --> EVAL
         DATA --> EVAL
+        TRAIN --> EVAL
     end
-    PATHS -.->|"data_root / output_root"| DATA
-    SEEDM -.->|"seeds training"| TRAIN
-    RUNM -.->|"run dir, metrics, checkpoints"| TRAIN
-    RUNM -.->|"results JSON"| EVAL
-    LOG -.-> TRAIN
+    subgraph PLAN["[Planned]: not yet implemented"]
+        direction TB
+        REG["model registry"]
+        CLIPT["contrastive training:<br/>encoders, InfoNCE (Phase 4)"]
+    end
+    PATHS -->|"data_root / output_root"| DATA
+    SEEDM -->|"seeds training"| TRAIN
+    RUNM -->|"run dir, metrics, checkpoints"| TRAIN
+    RUNM -->|"results JSON"| EVAL
+    MODELS -.-> REG
+    TRAIN -.-> CLIPT
     classDef planned stroke-dasharray: 5 5,fill:#f4f4f4,color:#555;
-    class DATA,MODELS,TRAIN,EVAL planned;
+    class REG,CLIPT planned;
 ```
 
-*Caption: Prostate-VLM repository architecture. Solid boxes exist today. Dashed grey boxes are
-planned components that will plug into the existing foundation through the dotted connections.*
+*Caption: Prostate-VLM repository architecture at Phase 3 checkpoint 2. Solid boxes exist
+today. Dashed grey boxes are planned components; the dotted arrows show what they will build on.*
 
 ## 8. Common misconceptions
 
 | Misconception | Reality |
 |---|---|
-| "The repository already has a CLIP model I can train." | Not yet; Phase 4 builds it. The onboarding [exercises](HANDS_ON_EXERCISES.md) contain small teaching versions, which are not project code. |
+| "The repository already has a CLIP model I can train." | It can *load* frozen CLIP models for evaluation (`models/clip_adapters.py`), but there is no CLIP training code: that is Phase 4, which needs a review before it starts. The onboarding [exercises](HANDS_ON_EXERCISES.md) contain small teaching versions, which are not project code. |
+| "Setting `device: cpu` in my config makes training run on the CPU." | No code reads `device`. The training code picks the GPU whenever `torch.cuda.is_available()` is true. |
 | "`data/` contains the datasets." | `data/` is the git-ignored data root; Git tracks only its `README.md`. Each person downloads datasets themselves, under each dataset's license. |
 | "If a run directory exists, I can just overwrite it." | `ExperimentRun.create` refuses (`FileExistsError`). Every run is kept; create a new one. |
 | "`dirty: true` in `metadata.json` doesn't matter." | A dirty run cannot be exactly reproduced from the recorded commit. Commit before real experiments. |
@@ -498,7 +555,7 @@ and record its output with `run.save_results(...)`, including `"unit"` and `"n"`
 Quick self-check:
 
 1. Name the six items an experiment run directory can contain and what each records.
-2. Which research components are **not** implemented yet?
+2. Which research components are **not** implemented yet, and which landed in Phases 2–3?
 3. Why is patient-data hygiene enforced by an automated test rather than only a written rule?
 
 Full set: [Knowledge checks → Module 12](KNOWLEDGE_CHECKS.md#module-12)

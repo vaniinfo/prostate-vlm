@@ -25,14 +25,16 @@ phased implementation plan.
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Repository, environment, config/seed/experiment infrastructure, tests | Done |
-| 1 | Literature review, model and dataset survey | Done — awaiting review ([summary](docs/PHASE_1_SUMMARY.md)) |
-| 2 | Data pipeline (loaders, preprocessing, patient-level splits, QC) | Done — awaiting review ([summary](docs/PHASE_2_SUMMARY.md)) |
-| 3 | Baseline benchmarking (Track A) | Not started |
-| 4 | Prostate CLIP implementation (Track B) | Not started |
+| 1 | Literature review, model and dataset survey | Done, reviewed ([summary](docs/PHASE_1_SUMMARY.md)) |
+| 2 | Data pipeline (loaders, preprocessing, patient-level splits, QC) | Done, reviewed ([summary](docs/PHASE_2_SUMMARY.md)) |
+| 3 | Baseline benchmarking (Track A) | In progress: evaluation framework, CNN baseline, CLIP benchmark ([summary](docs/PHASE_3_SUMMARY.md), [plan](docs/PHASE_3_EXPERIMENT_PLAN.md)) |
+| 4 | Prostate CLIP implementation (Track B) | Not started; under feasibility review ([review](docs/TRACK_B_FEASIBILITY_REVIEW.md)) |
 | 5 | Experiments and analysis | Not started |
 
 Datasets downloaded (git-ignored, outside the repository's history): PI-CAI public and the
-MR part of Prostate-MRI-US-Biopsy. No model has been downloaded, trained or evaluated.
+MR part of Prostate-MRI-US-Biopsy. Models trained or evaluated so far (PI-CAI development
+data only; no external evaluation yet) are listed in
+[docs/EXPERIMENT_REGISTRY.md](docs/EXPERIMENT_REGISTRY.md).
 
 ## New students: start here
 

@@ -9,7 +9,7 @@ This plan covers your first four weeks at about **3–5 hours per week** (12–2
 
 ## Read this first: what 30 days can and can't do
 
-The full core curriculum is about 85 hours ([Learning roadmap](LEARNING_ROADMAP.md)). Four weeks at 3–5 hours per week cannot cover all of it, and this plan doesn't pretend to. Instead, it is a **first pass**: for each module it tells you which sections to read now (⭐ **must read**) and which to leave for your second, deeper pass. After day 30 you continue through the roadmap stage by stage.
+The full core curriculum is about 90 hours ([Learning roadmap](LEARNING_ROADMAP.md)). Four weeks at 3–5 hours per week cannot cover all of it, and this plan doesn't pretend to. Instead, it is a **first pass**: for each module it tells you which sections to read now (⭐ **must read**) and which to leave for your second, deeper pass. After day 30 you continue through the roadmap stage by stage.
 
 **People progress at different rates.** Each week has a *minimum* (✅) and a *stretch* (➕) goal. Meeting only the minimum is a perfectly good month. If you fall behind, do not skip ahead. Tell your mentor, and the plan will be adjusted. Typical adjustments:
 
@@ -18,7 +18,7 @@ The full core curriculum is about 85 hours ([Learning roadmap](LEARNING_ROADMAP.
 | are new to Python | spend Week 2 entirely on Module 4 sections 1–5 and exercise B1–B3. Move B4–B5 to Week 3. |
 | already program in Python | do Week 2's stretch goals and start Module 5 early. |
 | find biology/MRI hard | keep Module 2–3 open as reference in Weeks 2–4. Ask questions in each check-in. |
-| are ahead overall | take an exercise from the extension list in the roadmap (e.g., I7, A2), or, after B4 and I7, the project-data exercise [P1](HANDS_ON_EXERCISES.md#p1--your-first-prostate-mri-exam). After I6, try [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md) section 4.7 (prevalence) and parts 2.1–2.3 of [P2](HANDS_ON_EXERCISES.md#p2--baselines-and-fair-evaluation). |
+| are ahead overall | take an exercise from the extension list in the roadmap (e.g., I7, A2), or, after B4 and I7, the project-data exercise [P1](HANDS_ON_EXERCISES.md#p1--your-first-prostate-mri-exam). After I6, try [Module 14](MODULE_14_BASELINES_AND_EVALUATION.md) section 4.7 (prevalence) and parts 2.1–2.3 of [P2](HANDS_ON_EXERCISES.md#p2--baselines-and-fair-evaluation). After that, [Module 15](MODULE_15_VALIDATION_AND_HONEST_RESULTS.md) section 4.4 (why validation scores are too good) pairs well with part 3.2 of [P3](HANDS_ON_EXERCISES.md#p3--validation-cross-validation-and-simple-baselines). |
 
 ## Weekly rhythm
 
