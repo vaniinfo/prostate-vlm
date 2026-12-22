@@ -88,6 +88,20 @@ evaluation; descriptive, never used for selection).
   highest radiologist PI-RADS score. It is not an image-only model and needs a
   radiologist's read. It is a context reference, not a competitor.
 
+**Gland-volume comparator** (pre-declared 2026-12-22, after a post-hoc
+finding on v1 and CLIP results; before any v2 test evaluation).
+- **Why.** The AI gland volume alone (Bosma22b mask; smaller gland = higher
+  risk, with the direction fixed on development data) reached test AUROC
+  0.688. That was no different from the v1 CNNs or the CLIP probes.
+- **What is reported for every v2 final model and every encoder probe:**
+  1. a DeLong comparison against gland volume alone on the same patients;
+  2. AUROC within gland-volume tertiles, with tertile cut points taken from
+     the development pool;
+  3. incremental value: development-CV OOF AUROC of logistic regression on
+     [gland volume] vs [gland volume + model score].
+- Gland volume is an image-derived, label-independent feature that is
+  available at inference. It counts as a legitimate baseline, not leakage.
+
 **Official folds (E1-f).**
 - The recipe is the same. The epoch is fixed to the **median of the CV-selected
   epochs over the 3 seeds** of the same configuration in the research
