@@ -76,8 +76,12 @@ at this checkpoint:
 **No hyperparameter search.**
 
 **Official folds (E1-f).**
-- The recipe is the same, with the epoch fixed to the value selected in the
-  research-protocol CV.
+- The recipe is the same. The epoch is fixed to the **median of the CV-selected
+  epochs over the 3 seeds** of the same configuration in the research
+  protocol. Nothing is tuned on official folds.
+- Only threshold-free metrics are reported: AUROC and AUPRC per fold, the mean
+  and SD over folds, and a descriptive pooled AUROC.
+- Code: `scripts/train_cnn_cv.py official --epoch <e>`.
 - Each official fold is trained on the other four. Results are reported
   separately and never pooled with research-protocol results.
 - Official-fold validation patients include research-test patients, so this

@@ -4,6 +4,9 @@
     python scripts/train_cnn_cv.py cv --config configs/cv_cnn3d.yaml \
         data.channels=[ADC] seed=43 experiment.name=e1cv-cnn3d-adc-s43
 
+    # official PI-CAI folds (separate protocol), epoch fixed from the research CV
+    python scripts/train_cnn_cv.py official --epoch 24 experiment.name=e1off-cnn3d-t2w-hbv-adc
+
     # stage 2: refit on the whole development pool, stop at the CV-selected epoch
     python scripts/train_cnn_cv.py final --cv-run outputs/runs/<cv_run_id> \
         final.evaluate_test=true
@@ -22,7 +25,7 @@ from pathlib import Path
 import yaml
 
 from prostate_vlm.experiments.run import ExperimentRun
-from prostate_vlm.training.cv import run_cv, run_final
+from prostate_vlm.training.cv import run_cv, run_final, run_official
 from prostate_vlm.utils.config import load_config
 from prostate_vlm.utils.environment import collect_environment
 from prostate_vlm.utils.log import setup_logging
@@ -53,7 +56,8 @@ def _apply(cfg: dict, overrides: list[str]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("stage", choices=["cv", "final"])
+    ap.add_argument("stage", choices=["cv", "final", "official"])
+    ap.add_argument("--epoch", type=int, help="fixed epoch (stage official)")
     ap.add_argument("--config", default="configs/cv_cnn3d.yaml")
     ap.add_argument("--cv-run", help="CV run directory (stage final)")
     ap.add_argument("overrides", nargs="*", help="key=value overrides")
@@ -89,7 +93,13 @@ def main() -> None:
     env = collect_environment()
     env["gpu_free_gb_at_start"] = free
     (run.run_dir / "environment.json").write_text(json.dumps(env, indent=1, default=str))
-    if args.stage == "cv":
+    if args.stage == "official":
+        if args.epoch is None:
+            raise SystemExit("--epoch (fixed from the research-protocol CV) is required")
+        res = run_official(cfg, run, args.epoch)
+        out = {k: res[k] for k in ("experiment", "channels", "seed", "fixed_epoch")}
+        out["mean_fold_auroc"] = res["mean_fold_auroc"]
+    elif args.stage == "cv":
         res = run_cv(cfg, run)
         out = {k: res[k] for k in ("experiment", "channels", "seed", "selected_epoch")}
         out["mean_fold_auroc"] = res["at_selected_epoch"]["mean_fold_auroc"]

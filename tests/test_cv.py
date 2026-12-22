@@ -142,3 +142,35 @@ def test_cv_refuses_external_and_mismatched_final(tiny):
             ExperimentRun.create(cfg, "bad2", root / "runs"),
             {"channels": ["ADC"], "seed": 3, "train_pool": {"sha256": ""}},
         )
+
+
+def test_run_official_uses_official_cohorts_only(tiny):
+    root, cfg, cohorts = tiny
+    pe = cohorts[1]
+    off = []
+    for k in range(5):
+        va = [i for i in range(len(pe.exam_keys)) if i % 5 == k]
+        tr = [i for i in range(len(pe.exam_keys)) if i % 5 != k]
+        for name, idx in (
+            (f"picai_official_fold{k}", va),
+            (f"picai_official_fold{k}_trainside", tr),
+        ):
+            off.append(
+                Cohort(
+                    name,
+                    tuple(pe.exam_keys[i] for i in idx),
+                    tuple(pe.labels[i] for i in idx),
+                    "development",
+                    "official_folds",
+                )
+            )
+    save_cohorts(off, root / "off.json", {})
+    c = json.loads(json.dumps(cfg))
+    c["data"]["cohorts"] = str(root / "off.json")
+    r = cv.run_official(c, ExperimentRun.create(c, "off", root / "runs"), epoch=1)
+    assert len(r["per_fold"]) == 5 and r["n_total"] == 40 and r["fixed_epoch"] == 1
+    bad = [Cohort(o.name, o.exam_keys, o.labels, "development", "research_split") for o in off]
+    save_cohorts(bad, root / "bad.json", {})
+    c["data"]["cohorts"] = str(root / "bad.json")
+    with pytest.raises(RuntimeError, match="official-fold"):
+        cv.run_official(c, ExperimentRun.create(c, "off2", root / "runs"), epoch=1)

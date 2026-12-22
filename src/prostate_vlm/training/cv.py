@@ -474,3 +474,89 @@ def run_final(cfg: dict[str, Any], run: ExperimentRun, cv_results: dict[str, Any
     results["total_runtime_s"] = round(time.time() - t0, 1)
     run.save_results(results, "results")
     return results
+
+
+# ------------------------------------------------------------------ official PI-CAI folds
+def run_official(cfg: dict[str, Any], run: ExperimentRun, epoch: int) -> dict[str, Any]:
+    """Official PI-CAI 5-fold protocol, reported separately from the research split.
+
+    For each official fold k: train on ``picai_official_fold{k}_trainside`` with
+    the E1 recipe, stop after ``epoch`` (fixed in advance from the research-
+    protocol CV; nothing is tuned on official folds), score
+    ``picai_official_fold{k}`` (earliest exam per patient). Threshold-free
+    metrics only (AUROC, AUPRC), per fold and pooled. Official validation folds
+    contain research-test patients, so these results say nothing about the
+    research test cohort and are never pooled with research-protocol results.
+    """
+    t0 = time.time()
+    d = cfg["data"]
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    cohorts = load_cohorts(d["cohorts"])
+    cache = VolumeCache(d["cache"])
+    channels = list(d["channels"])
+    seed = int(cfg["seed"])
+    per_fold, ys, ss = [], [], []
+    for k in range(5):
+        c_tr = cohorts[f"picai_official_fold{k}_trainside"]
+        c_va = cohorts[f"picai_official_fold{k}"]
+        for c in (c_tr, c_va):
+            if c.role != "development" or c.protocol != "official_folds":
+                raise RuntimeError(f"{c.name}: not an official-fold development cohort")
+        if set(c_tr.patient_keys) & set(c_va.patient_keys):
+            raise RuntimeError(f"fold {k}: patient overlap between train side and fold")
+        x_tr, y_tr = cache.select(c_tr, channels)
+        x_va, y_va = cache.select(c_va, channels)
+        r = fit(
+            cfg,
+            x_tr,
+            y_tr,
+            len(channels),
+            device,
+            stop_after_epoch=epoch,
+            run=run,
+            log_prefix=f"official{k}",
+        )
+        lg = predict(r.model, x_va, device, amp=cfg["train"].get("amp") == "bf16")
+        per_fold.append(
+            {
+                "fold": k,
+                "cohort_sha256": c_va.content_hash()[:16],
+                "n": len(y_va),
+                "pos": int(y_va.sum()),
+                "auroc": M.bootstrap(
+                    M.auroc, y_va, lg, n_boot=int(cfg["eval"]["n_boot"]), seed=seed
+                ).to_dict(),
+                "auprc": round(M.auprc(y_va, lg), 4),
+                "train_s": round(r.train_s, 1),
+            }
+        )
+        ys.append(y_va)
+        ss.append(lg)
+        with (run.results_dir / f"predictions_official_fold{k}.csv").open(
+            "w", encoding="utf-8"
+        ) as fh:
+            fh.write("exam_key,label,logit\n")
+            for key, yy, a in zip(c_va.exam_keys, c_va.labels, lg, strict=True):
+                fh.write(f"{key},{yy},{a:.6f}\n")
+        del x_tr, r
+    aucs = [p["auroc"]["estimate"] for p in per_fold]
+    y_all, s_all = np.concatenate(ys), np.concatenate(ss)
+    results = {
+        "unit": "patient",
+        "stage": "official_folds",
+        "protocol": "official PI-CAI 5-fold (picai_baseline 2f31d8e); separate from research split",
+        "experiment": cfg["experiment"]["name"],
+        "channels": channels,
+        "seed": seed,
+        "fixed_epoch": epoch,
+        "per_fold": per_fold,
+        "mean_fold_auroc": float(np.mean(aucs)),
+        "sd_fold_auroc": float(np.std(aucs, ddof=1)),
+        "pooled_auroc_note": "pooled over 5 different models; descriptive only",
+        "pooled_auroc": float(M.auroc(y_all, s_all)),
+        "n_total": int(len(y_all)),
+        "pos_total": int(y_all.sum()),
+        "total_runtime_s": round(time.time() - t0, 1),
+    }
+    run.save_results(results, "results")
+    return results
