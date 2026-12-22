@@ -75,6 +75,19 @@ at this checkpoint:
 
 **No hyperparameter search.**
 
+**Reference-standard analyses** (pre-declared 2026-12-22, before any v2 test
+evaluation; descriptive, never used for selection).
+- **Biopsy-verified subset.** In PI-CAI, 468 of 1,075 negatives (43.5%) were
+  never biopsied. They are negative because the MRI read was PI-RADS ≤ 2, so
+  part of the reference standard is the radiologist's MRI read (see
+  [TRACK_B_FEASIBILITY_REVIEW.md](TRACK_B_FEASIBILITY_REVIEW.md)). Every
+  CV-OOF and test result is therefore also reported on the subset with
+  `label_provenance = histopathology`. The subset is defined by how the label
+  was obtained, not by any model output.
+- **Radiologist comparator.** On the same cohorts, report the AUROC of the
+  highest radiologist PI-RADS score. It is not an image-only model and needs a
+  radiologist's read. It is a context reference, not a competitor.
+
 **Official folds (E1-f).**
 - The recipe is the same. The epoch is fixed to the **median of the CV-selected
   epochs over the 3 seeds** of the same configuration in the research

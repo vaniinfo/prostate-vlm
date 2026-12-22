@@ -34,7 +34,7 @@ identical cohort, checked by hash and exam keys
 | Threshold | validation sensitivity ≥ 0.90, then fixed |
 | CIs | patient bootstrap, 2,000 resamples |
 
-## E1 results on `picai_research_test`
+## E1 results on `picai_research_test` (protocol v1: selection on the 148-patient validation split)
 
 | ID | Run | Inputs | Config hash | Best epoch | Val AUROC* | Test AUROC (95% CI) | Test AUPRC (95% CI) | Sens | Spec | Bal. acc | PPV / NPV | PPV / NPV at prevalence 0.51 | Brier | ECE | Train time | GPU peak |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -74,6 +74,33 @@ descriptive. **None of the differences is statistically significant.**
   instead of the 0.90 target) and low specificity.
 - Results are not comparable to the PI-CAI leaderboard
   ([EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) §2).
+
+## Reproducibility check: E1-a from clean committed code (2026-12-22)
+
+**What was done.** E1-a (T2W + HBV + ADC) was re-run from clean commit
+`7b29e62` (`git.dirty = false`), with the same config apart from the
+experiment name and the same seed (42). The original run was not modified.
+
+- Original run: `20261221-224934_e1-cnn3d-t2w-hbv-adc_cb70a03ebff1` (commit `59ee1fc` + uncommitted code).
+- Reproduction: `20261222-050249_e1-cnn3d-t2w-hbv-adc-repro_d8a1cc5e0614`.
+
+| Item checked | Result |
+|---|---|
+| Configuration | identical except `experiment.name` (so the config hash differs: `cb70a03ebff1` vs `d8a1cc5e0614`) |
+| Random seed | 42 in both |
+| Dataset and cohort hashes | train `259cec37…`, val `cdbbc709…`, test `4be8ea72…`: identical |
+| Package versions, driver, GPU | identical (torch 2.15.0+cu132, MONAI 1.6.2, driver 610.88, RTX 3090) |
+| Model initialization and weights | best-epoch weights **bitwise identical** (all tensors equal) |
+| Training metrics | all 40 epochs' train loss and validation AUROC identical |
+| Best epoch / threshold | 24 / −1.765625 in both |
+| Predictions (val, test) | prediction CSV files **byte-identical** |
+| Evaluation metrics (val, test, incl. bootstrap CIs) | identical: test AUROC 0.7010 (0.646–0.756) |
+| Training time | 475 s → 453 s (GPU less loaded) |
+| Peak GPU memory | 1.16 GB in both |
+| Parameters | 33,167,681 in both |
+
+**Conclusion.** The run reproduces exactly. The only difference is
+wall-clock time.
 
 ## External evaluations
 
