@@ -246,6 +246,19 @@ def main() -> None:
             if v["status"] == "labelled" and not v.get("ambiguous")
         },
         "usability": {k: {s: list(x) for s, x in u.items()} for k, u in use.items()},
+        # pre-specified biopsy-window sensitivity cohorts (same rules, other windows)
+        "sensitivity_windows": {
+            w: {
+                "primary": cohorts[w]["primary"],
+                "labels": {
+                    k: {"cspca": v["case_isup"] >= 2, "case_isup": v["case_isup"]}
+                    for k, v in labels[w].items()
+                    if v["status"] == "labelled" and not v.get("ambiguous")
+                },
+            }
+            for w in WINDOWS
+            if w != PRIMARY_WINDOW
+        },
     }
     (DATA / "splits" / f"external_cohorts_{args.version}.json").write_text(
         json.dumps(out, indent=0), encoding="utf-8"

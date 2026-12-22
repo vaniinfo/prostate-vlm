@@ -160,3 +160,52 @@ def require_external_lock(
     if diff:
         raise ProtocolError(f"external evaluation differs from the lock: {diff}")
     return lock
+
+
+# ------------------------------------------------- cohort-definition lock
+def lock_cohort_definitions(
+    path: str | Path, cohorts: list[Cohort], primary: str, notes: str = ""
+) -> Path:
+    """Write-once lock of external cohort *definitions* (hashes and counts only,
+    no exam keys), created before any model is evaluated on them. The file is
+    safe to commit."""
+    path = Path(path)
+    if path.exists():
+        raise ProtocolError(f"{path} exists; cohort-definition locks are write-once")
+    if any(c.role != "external_test" for c in cohorts):
+        raise ProtocolError("only external cohorts are locked here")
+    if primary not in {c.name for c in cohorts}:
+        raise ProtocolError(f"primary cohort {primary!r} not among the locked cohorts")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "primary": primary,
+                "locked_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+                "notes": notes,
+                "cohorts": {
+                    c.name: {
+                        "sha256": c.content_hash(),
+                        "n": len(c.exam_keys),
+                        "pos": int(sum(c.labels)),
+                        "description": c.description,
+                    }
+                    for c in cohorts
+                },
+            },
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def verify_cohort_definition(path: str | Path, cohort: Cohort) -> dict[str, Any]:
+    """Raise ProtocolError unless ``cohort`` matches its locked definition."""
+    lock = json.loads(Path(path).read_text(encoding="utf-8"))
+    entry = lock["cohorts"].get(cohort.name)
+    if entry is None:
+        raise ProtocolError(f"{cohort.name} is not in the cohort-definition lock {path}")
+    if entry["sha256"] != cohort.content_hash():
+        raise ProtocolError(f"{cohort.name} differs from its locked definition")
+    return entry

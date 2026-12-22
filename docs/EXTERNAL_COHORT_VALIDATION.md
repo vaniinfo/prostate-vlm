@@ -168,3 +168,59 @@ Each patient's exclusion reason is recorded in the local cohort file.
   accuracy do.
 - These metrics are therefore also reported at a fixed reference prevalence.
   The rules are in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) §4.
+
+## 6. Crop-coverage limitations and pre-specified sensitivity analyses (2026-12-22)
+
+**How coverage was measured.** Coverage is the fraction of a mask's voxels
+that fall inside the model crop. It is measured exactly, by mapping voxel
+centres, with no resampling.
+
+**Exams below 0.9, in cohorts that are actually evaluated:**
+
+| Dataset | Mask | Coverage | Size | csPCa | Cohorts |
+|---|---|---|---|---|---|
+| PI-CAI | AI gland masks (Yuan23 / HeviAI23) | 0.821 / 0.911 | very large gland (~149 mL) | negative | research train; development pool (CV training and held-out side). **Not** in the research test cohort. |
+| Prostate-MRI-US-Biopsy | biopsy-target annotation | 0.882 (gland coverage 1.0) | 73 mL target | negative | external primary, secondary, 90 d, 365 d |
+| Prostate-MRI-US-Biopsy | biopsy-target annotation | 0.896 (gland coverage 0.925) | 0.8 mL target | positive | external primary, secondary, 90 d, 365 d |
+
+The failed PI-CAI exam (coverage 0.0) is already excluded from every cohort.
+
+**Can these cases affect evaluation?**
+- **PI-CAI exam.** It contributes 1 of 1,031 patients to the CV held-out pool
+  and 1 of 883 training patients, and it does not affect the test cohort. Its
+  effect on any AUROC is bounded by one negative patient. With 739 negatives,
+  that is at most about 0.0014.
+- **External exams.** In both, at least 88% of the target is inside the crop,
+  so the image evidence is largely present. One negative (of 368) and one
+  positive (of 382) bound the effect on AUROC at about 1/368 + 1/382 ≈ 0.005.
+
+**Pre-specified sensitivity analyses.** These are reported next to the primary
+results. They are never used to choose models.
+1. **PI-CAI.** Exclude exams with **AI** gland coverage < 0.9 by either mask.
+   This uses only the image and the AI masks, with no annotation or label, so
+   it could also be applied at inference.
+2. **External.** Exclude exams with gland coverage < 0.95 *or* target coverage
+   < 0.9. The target masks are annotations, not outcome labels, but they are
+   not available at inference. So this analysis is descriptive only and does
+   not define the primary cohort.
+
+The primary cohorts stay as locked
+(`configs/locks/external_cohorts_v1.lock.json`).
+
+## 7. Cohort-definition lock
+
+The external cohort definitions were locked on 2026-12-22, before any model
+was evaluated on external data. The lock file stores hashes and counts only:
+
+| Cohort | Patients | csPCa+ | Hash (16) |
+|---|---|---|---|
+| `external_primary` (180 d) | 750 | 382 | `bd4867ba63e89fd1` |
+| `external_secondary` | 793 | 413 | `0a47297d5611a083` |
+| `external_primary_90d` | 711 | 362 | `054e826ebc16a84b` |
+| `external_primary_365d` | 771 | 390 | `7968f6564b264514` |
+
+- Any external evaluation must pass `verify_cohort_definition` against this
+  lock.
+- External results may not change these definitions.
+- The 90- and 365-day cohorts are used only as pre-specified sensitivity
+  analyses.

@@ -167,6 +167,21 @@ def test_cohort_hash_tamper_detected(tmp_path):
         C.load_cohorts(p)
 
 
+def test_cohort_definition_lock(tmp_path):
+    ext = C.Cohort("ext", ("a:1:1", "a:2:2"), (1, 0), "external_test", "external")
+    path = C.lock_cohort_definitions(tmp_path / "lock.json", [ext], "ext")
+    assert C.verify_cohort_definition(path, ext)["n"] == 2
+    assert "a:1:1" not in path.read_text()  # hashes and counts only
+    changed = C.Cohort("ext", ("a:1:1", "a:2:2"), (1, 1), "external_test", "external")
+    with pytest.raises(C.ProtocolError):
+        C.verify_cohort_definition(path, changed)
+    with pytest.raises(C.ProtocolError):  # write-once
+        C.lock_cohort_definitions(path, [ext], "ext")
+    dev = C.Cohort("dev", ("b:1:1",), (1,), "development", "research_split")
+    with pytest.raises(C.ProtocolError):
+        C.lock_cohort_definitions(tmp_path / "l2.json", [dev], "dev")
+
+
 def test_external_evaluation_requires_matching_lock(tmp_path):
     co = _cohort()
     with pytest.raises(C.ProtocolError):
@@ -253,3 +268,10 @@ def test_vqa_unsupported_findings_and_summary():
     assert summ["responses_with_unsupported_findings"] == 1
     with pytest.raises(ValueError):
         V.score_response("t2w", Q, "flair")
+
+
+def test_clip_slice_selection_uses_gland_area_only():
+    from prostate_vlm.models.clip_adapters import select_slices
+
+    assert select_slices([0, 5, 50, 100, 9, 0], 0.1) == [2, 3]
+    assert select_slices([0, 0, 0], 0.1) == [0, 1, 2]  # no mask: all slices, flagged upstream

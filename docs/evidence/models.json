@@ -1864,7 +1864,7 @@
       "text_encoder_or_llm": "organ-independent imaging descriptions used in pretraining (no text encoder released)",
       "modalities_documented": "131,170 3D MRI volumes (19,721 patients, 36 datasets): breast, brain, prostate",
       "mri_exposure": "MRI-native",
-      "prostate_exposure": "documented (prostate one of three organs; counts not on README)",
+      "prostate_exposure": "documented (prostate one of three organs; counts not on README). Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): TriadMR-131K pretraining Table 1 includes PI-CAI Challenge (5,995 series / 1,476 subjects / 5,995 studies), Prostate-MRI-US-Biopsy (1,994 / 837 / 1,184) and PROSTATEx (17,313 / 346 / 351): overlap with our development data and our UCLA external cohort is CONFIRMED (image-level SSL).",
       "native_tasks": [
         "initialization for segmentation/classification/registration"
       ],
@@ -1876,12 +1876,15 @@
       "suggested_track_a_tasks": [],
       "usable_as_track_b_encoder": "image (3D MRI incl. prostate - strong candidate)",
       "known_limitations": [
-        "no text alignment"
+        "no text alignment",
+        "Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): pretraining includes PI-CAI public and Prostate-MRI-US-Biopsy (UCLA); not usable for 'external' validation on either."
       ],
       "verification_status": "verified_partial",
       "sources": [
         "https://github.com/wangshansong1/Triad",
-        "https://arxiv.org/abs/2502.14064"
+        "https://arxiv.org/abs/2502.14064",
+        "https://arxiv.org/html/2502.14064",
+        "docs/PRETRAINED_ENCODER_VERIFICATION.md"
       ],
       "source_area": "model_audit"
     },
@@ -1973,21 +1976,21 @@
       "family": "prostate_specific",
       "developer": "Stanford PIMed (Lee et al.)",
       "release_date": "2025-02",
-      "paper_title": "Prostate-Specific Foundation Models for Enhanced Detection of Clinically Significant Cancer",
-      "paper_doi_or_url": "https://arxiv.org/abs/2502.00366 (npj Digital Medicine 2026 in press per search: 10.1038/s41746-026-02831-y)",
-      "peer_review_status": "preprint; journal version reported in press (unverified)",
+      "paper_title": "Prostate-Specific Foundation Models for Enhanced Detection of Clinically Significant Cancer [preprint title]. Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): published as 'Enhancing foundation model transfer for prostate cancer detection with patch-level contrastive learning', npj Digital Medicine 9, 693 (2026).",
+      "paper_doi_or_url": "https://arxiv.org/abs/2502.00366 (npj Digital Medicine 2026 in press per search: 10.1038/s41746-026-02831-y). Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): published version verified: https://doi.org/10.1038/s41746-026-02831-y (PMC13562539).",
+      "peer_review_status": "preprint; journal version reported in press (unverified). Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): peer-reviewed; npj Digit Med 9:693 (2026), received 2025-07-04, accepted 2026-05-21 (verified primary).",
       "repo_url": "https://github.com/pimed/ProViCNet",
       "weights_url": "https://huggingface.co/pimed/ProViCNet",
       "availability": "public",
       "code_license": "MIT",
-      "weights_license": "MIT",
+      "weights_license": "MIT (Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): MIT appears only as HF card metadata tag 'license: mit'; no separate weights licence text; HF repo not gated)",
       "architecture": "DINOv2 ViT-S w/ registers + patch-level contrastive learning + segmentation head",
       "params": "~22M backbone (estimate)",
-      "image_input": "2D, 448 px, 9 consecutive slices as channels; separate T2W, ADC, DWI, fusion models (+ TRUS)",
+      "image_input": "2D, 448 px, 9 consecutive slices as channels; separate T2W, ADC, DWI, fusion models (+ TRUS). Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): MRI models use 3 consecutive axial slices as 3 channels (not 9; the default of 9 is the TRUS setting), resized to 448; inputs on 0.5x0.5x3.0 mm T2 grid, 256x256 axial centre crop, z-score inside gland mask; slice-position tokens (index, number of slices).",
       "text_encoder_or_llm": "none",
       "modalities_documented": "mpMRI and TRUS",
       "mri_exposure": "prostate mpMRI",
-      "prostate_exposure": "yes - prostate-specific (4,401 patients, 6 cohorts per search)",
+      "prostate_exposure": "yes - prostate-specific (4,401 patients, 6 cohorts per search). Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): 4,401 is the total across six cohorts INCLUDING external test cohorts (PI-CAI 1,473, UCLA 760, UCSD 292). Network trained on Stanford development set only: 1,404 patients split 80:20 (about 1,123 training patients, inferred).",
       "native_tasks": [
         "csPCa / indolent / normal gland segmentation",
         "patch features"
@@ -2002,15 +2005,71 @@
       ],
       "usable_as_track_b_encoder": "image (prostate-native; strong candidate)",
       "known_limitations": [
-        "training data not described on repo; check overlap with PI-CAI"
+        "training data not described on repo; check overlap with PI-CAI",
+        "Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): PI-CAI public (C3, 1,497 scans/1,473 patients) and UCLA Prostate-MRI-US-Biopsy (C4, 1,154 scans/760 patients) EXCLUDED from network training (author-stated) but previously evaluated by the authors; the unreleased PSA+AI logistic model was fitted on C1, C3 and C4.",
+        "Corrected 2026-12-21 (see docs/PRETRAINED_ENCODER_VERIFICATION.md): no released patient-level classifier; inference script merges indolent+csPCa unless --only_csPCa; building the model calls torch.hub.load('facebookresearch/dinov2') (remote code)."
       ],
       "verification_status": "verified_primary",
       "sources": [
         "https://github.com/pimed/ProViCNet",
-        "https://huggingface.co/pimed/ProViCNet"
+        "https://huggingface.co/pimed/ProViCNet",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC13562539/",
+        "https://arxiv.org/abs/2502.00366",
+        "docs/PRETRAINED_ENCODER_VERIFICATION.md"
       ],
       "source_area": "model_audit",
       "lead_spot_check": "Lead check: HF pimed/ProViCNet exists, license:mit tag."
+    },
+    {
+      "id": "profound",
+      "name": "ProFound (ProFound-alpha)",
+      "family": "prostate_specific",
+      "developer": "UCL (Yipei Wang, ..., Yipeng Hu)",
+      "release_date": "2026-03 (preprint)",
+      "paper_title": "ProFound: A moderate-sized vision foundation model for multi-task prostate imaging",
+      "paper_doi_or_url": "https://arxiv.org/abs/2603.03961",
+      "peer_review_status": "preprint (arXiv v1, 2026-03-04; no journal reference)",
+      "repo_url": "https://github.com/pipiwang/ProFound",
+      "weights_url": "UCL SharePoint/OneDrive 'anyone with the link' folder (README 'Download pre-trained weights'); anonymous guest access, no login observed; filenames/sizes not visible; not downloaded",
+      "availability": "public (personal OneDrive link; unversioned)",
+      "code_license": "Apache-2.0",
+      "weights_license": "not stated (README, paper and link checked)",
+      "architecture": "3D masked autoencoders: ProFound-ViT (ViT-B MAE) and ProFound-Conv (ConvNeXtV2, FCMAE-style); released code builds 3D ConvNeXtV2-Tiny (dims 96-768), 768-d global-average-pooled embedding; which variant 'alpha' is: not stated",
+      "params": "29.5M updated params (Conv, classification) / 123.0M (ViT) per paper Table 2; ~28M ConvNeXtV2-T (estimate)",
+      "image_input": "3D, 3 channels [T2W, high-b DWI, ADC] in one shared encoder; 1 mm isotropic, modalities aligned (paper); demo crop 64x224x224 (D,H,W); per-channel nonzero z-score (code)",
+      "text_encoder_or_llm": "none",
+      "modalities_documented": "prostate bpMRI (T2W, high-b DWI, ADC)",
+      "mri_exposure": "MRI-native",
+      "prostate_exposure": "yes - SSL pretraining on 5,000 patients / 8,893 triplets: PI-CAI challenge 1,500, TCIA 863 (collections not named; cited DOI is PROSTATE-MRI, 26 subjects), ReIMAGINE Risk 491 (private), multi-institute 2,146 (private)",
+      "native_tasks": [
+        "SSL encoder (embeddings)",
+        "demo fine-tuned heads: PI-RADS 2-5 classification (not csPCa), lesion segmentation, anatomy segmentation"
+      ],
+      "tasks_needing_adaptation": [
+        "csPCa (ISUP>=2) classification needs a probe or fine-tuning"
+      ],
+      "inference_vram_estimate": "<4 GB frozen inference at batch 1-4 with AMP (estimate); fine-tuning batch 2 ~10-20 GB (estimate)",
+      "fits_rtx3090_24gb": "yes (estimate)",
+      "suggested_track_a_tasks": [],
+      "usable_as_track_b_encoder": "image (3D prostate-native); frozen-encoder probe recommended",
+      "known_limitations": [
+        "PI-CAI public CONFIRMED in pretraining (1,500 patients)",
+        "overlap with TCIA Prostate-MRI-US-Biopsy (UCLA) UNKNOWN: 863 TCIA patients from unnamed collections",
+        "PROSTATEx not named in paper (included indirectly via PI-CAI public)",
+        "no weights licence stated; weights on a personal OneDrive link",
+        "no released csPCa head; demo classifier predicts PI-RADS"
+      ],
+      "verification_status": "verified_primary",
+      "sources": [
+        "https://arxiv.org/abs/2603.03961",
+        "https://arxiv.org/html/2603.03961",
+        "https://github.com/pipiwang/ProFound",
+        "https://github.com/pipiwang/ProFound/tree/demo",
+        "https://www.cancerimagingarchive.net/collection/prostate-mri/",
+        "docs/PRETRAINED_ENCODER_VERIFICATION.md"
+      ],
+      "source_area": "model_audit",
+      "correction_note": "Added 2026-12-21: record was missing from Phase 1 evidence; see docs/PRETRAINED_ENCODER_VERIFICATION.md."
     },
     {
       "id": "embeddingprostate",

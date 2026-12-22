@@ -60,7 +60,12 @@ Decipher-MR `[decipher_mr_2026]` (weights withheld).
 - Image–report contrastive learning on prostate MRI: only EmbeddingProstate's
   specialist and Prost-LM's pretraining stage (both institutional, unreleased).
 - Image-only contrastive: **ProViCNet** `[provicnet_2026]` (npj Digit Med 2026)
-  ✔︎ — patch-level contrastive learning with pseudo-labels on 4,401 patients;
+  ✔︎ — patch-level contrastive learning with pseudo-labels on 4,401 patients
+  (*Corrected 2026-12-21: 4,401 is the total over six cohorts including external
+  tests; the network was trained on 1,404 Stanford patients, 80:20 train/val.
+  Published title: "Enhancing foundation model transfer for prostate cancer
+  detection with patch-level contrastive learning", npj Digit Med 9:693; see
+  [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*);
   AUROC 0.875–0.966 across cohorts and reader-study AUROC 0.907 vs radiologists
   0.805 (abstract). Weights public, MIT ✔︎.
 - Report text as **weak supervision** (not contrastive): Bosma et al.
@@ -74,9 +79,9 @@ Decipher-MR `[decipher_mr_2026]` (weights withheld).
 
 | Model | Type | Data | Release |
 |---|---|---|---|
-| ProFound `[profound_2026]` (preprint) | 3D SSL | ~5,000 patients | Apache-2.0, weights |
-| ProViCNet `[provicnet_2026]` | 2D patch contrastive + supervised | 4,401 patients | MIT, HF ✔︎ |
-| Triad (Med Image Anal 2026; models audit) | 3D MRI SSL, 3 organs incl. prostate | pretrained on most public prostate sets | MIT |
+| ProFound `[profound_2026]` (preprint) | 3D SSL | ~5,000 patients (*2026-12-21: incl. PI-CAI public 1,500 — CONFIRMED overlap; TCIA 863 unnamed — UCLA overlap UNKNOWN*) | Apache-2.0, weights (*Corrected 2026-12-21: Apache-2.0 is code only; weights licence not stated; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*) |
+| ProViCNet `[provicnet_2026]` | 2D patch contrastive + supervised | 4,401 patients (*Corrected 2026-12-21: total incl. external tests; trained on 1,404 Stanford patients (80:20); 3 consecutive slices as input; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*) | MIT, HF ✔︎ |
+| Triad (Med Image Anal 2026; models audit) | 3D MRI SSL, 3 organs incl. prostate | pretrained on most public prostate sets (*Added 2026-12-21: incl. PI-CAI 1,476 and Prostate-MRI-US-Biopsy 837 subjects — overlap CONFIRMED; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*) | MIT |
 | EmbeddingProstate | 3D distilled multi-task | 10,681 exams | not released |
 
 Methodological notes: transfer gains correlate with pretraining–task

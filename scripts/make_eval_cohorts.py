@@ -155,6 +155,20 @@ def main() -> None:
             )
         )
 
+    for w, wc in ext.get("sensitivity_windows", {}).items():
+        keys = wc["primary"]
+        cohorts.append(
+            Cohort(
+                f"external_primary_{w}",
+                tuple(keys),
+                tuple(int(wc["labels"][k]["cspca"]) for k in keys),
+                "external_test",
+                "external",
+                f"Prostate-MRI-US-Biopsy primary rules, {w} biopsy window "
+                "(pre-specified sensitivity analysis)",
+            )
+        )
+
     meta = {
         "version": VERSION,
         "exclusion_rule": f"gland disagreement > {MAX_GLAND_DISAGREEMENT_MM} mm",

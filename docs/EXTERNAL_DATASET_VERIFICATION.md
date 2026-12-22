@@ -272,10 +272,10 @@ derived annotations are conversions of the same data, not new patients
 
 | Model / study | Use of Prostate-MRI-US-Biopsy | Source |
 |---|---|---|
-| Triad (3D MRI foundation model) | **Pretraining** corpus. Listed as 1,994 / 837 / 1,184; column meanings not confirmed. 837 matches the DWI subset. | [S11] |
+| Triad (3D MRI foundation model) | **Pretraining** corpus. Listed as 1,994 / 837 / 1,184; column meanings not confirmed. 837 matches the DWI subset. *Added 2026-12-21: Table 1 columns are "Series Number", "Subjects", "Studies"; PI-CAI Challenge (5,995 / 1,476 / 5,995) is also in Triad pretraining (see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)).* | [S11] |
 | VoxForge (3D foundation model, arXiv 2611.25309) | **Pretraining** corpus: 3,057 volumes / 842 subjects, i.e. all MR | [S12] |
-| ProViCNet (Stanford, prostate FM) | **External validation** (C4: 1,154 scans / 760 patients), not training | [S13] |
-| ProFound (UCL) | PI-CAI, PROSTATEx and private trial data. No evidence of UCLA data, but its full data list was not read (UNVERIFIED). | [S14] |
+| ProViCNet (Stanford, prostate FM) | **External validation** (C4: 1,154 scans / 760 patients), not training. *Added 2026-12-21: the authors' unreleased PSA+AI logistic model was fitted and evaluated on C1, C3 (PI-CAI) and C4 (UCLA); the released network was not trained on UCLA but has been evaluated on it by its authors (see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)).* | [S13] |
+| ProFound (UCL) | ~~PI-CAI, PROSTATEx and private trial data. No evidence of UCLA data, but its full data list was not read (UNVERIFIED).~~ *Corrected 2026-12-21: the paper (arXiv 2603.03961 §2.1) lists PI-CAI challenge (1,500 patients), "TCIA" (863 patients, collections not named; the cited DOI is PROSTATE-MRI, 26 subjects), ReIMAGINE Risk (491) and a private multi-institute set (2,146). PROSTATEx is not named. Overlap with Prostate-MRI-US-Biopsy is **UNKNOWN** (see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)).* | [S14] |
 | MedSigLIP / MedGemma | Model card names no prostate MRI and no TCIA collection. It does include an unspecified "de-identified CT and MRI" radiology dataset (UNVERIFIED content). | [S15] |
 | BiomedCLIP (PMC figures) | Not checked in detail. Image-level leakage is unlikely (UNVERIFIED). | — |
 | Other papers (Frontiers Oncol 2026; Sci Rep 2026) | Used as external validation or training alongside PI-CAI | [S16] |
@@ -373,6 +373,6 @@ edited down to the MR series UIDs. IDC is simpler. Record the IDC version
 - [S11] Triad: Vision Foundation Model for 3D MRI, arXiv 2502.14064: https://arxiv.org/abs/2502.14064 (published version: https://pubmed.ncbi.nlm.nih.gov/41702178/)
 - [S12] VoxForge, arXiv 2611.25309, Table S4: https://arxiv.org/html/2611.25309v1
 - [S13] ProViCNet, arXiv 2502.00366 (published npj Digit Med 2026, doi:10.1038/s41746-026-02831-y): https://arxiv.org/abs/2502.00366
-- [S14] ProFound repository: https://github.com/pipiwang/ProFound (pretraining data described in secondary sources, e.g. https://arxiv.org/abs/2508.11864)
+- [S14] ProFound repository: https://github.com/pipiwang/ProFound (pretraining data described in secondary sources, e.g. https://arxiv.org/abs/2508.11864). *Added 2026-12-21: primary source for pretraining data is the ProFound preprint, https://arxiv.org/abs/2603.03961 (see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)).*
 - [S15] MedSigLIP model card: https://huggingface.co/google/medsiglip-448
 - [S16] Clinical-imaging fusion model, Front Oncol 2026: https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2026.1844810/full ; continual-learning framework, Sci Rep 2026: https://www.nature.com/articles/s41598-026-84401-6

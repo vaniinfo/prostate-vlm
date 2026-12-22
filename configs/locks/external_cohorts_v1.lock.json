@@ -1,0 +1,31 @@
+{
+ "primary": "external_primary",
+ "locked_utc": "2026-12-22T05:12:50+00:00",
+ "notes": "Primary: complete usable bpMRI, unambiguous label, earliest eligible exam per patient, biopsy within 180 days after MRI (csPCa = grade group >= 2; negative = no csPCa, not no cancer). Secondary: T2W + unambiguous label (robustness). 90d/365d: pre-specified sensitivity analyses. Locked before any model was evaluated on external data; external results may not change these definitions.",
+ "cohorts": {
+  "external_primary": {
+   "sha256": "bd4867ba63e89fd170dc22393de759a55bfd7644f51d80c0c79e2f2d72c8b213",
+   "n": 750,
+   "pos": 382,
+   "description": "Prostate-MRI-US-Biopsy primary, 180d biopsy window"
+  },
+  "external_secondary": {
+   "sha256": "0a47297d5611a08372a08ba004c1f3ae7120071a29ad6f7cbdd83b22b906ee1d",
+   "n": 793,
+   "pos": 413,
+   "description": "Prostate-MRI-US-Biopsy secondary, 180d biopsy window"
+  },
+  "external_primary_90d": {
+   "sha256": "054e826ebc16a84b5942792217483b9187d1cf97ca0911e87fc176be0810430b",
+   "n": 711,
+   "pos": 362,
+   "description": "Prostate-MRI-US-Biopsy primary rules, 90d biopsy window (pre-specified sensitivity analysis)"
+  },
+  "external_primary_365d": {
+   "sha256": "7968f6564b264514267bf487e485dcf1d1490318021958499364ad49bed5b3d4",
+   "n": 771,
+   "pos": 390,
+   "description": "Prostate-MRI-US-Biopsy primary rules, 365d biopsy window (pre-specified sensitivity analysis)"
+  }
+ }
+}

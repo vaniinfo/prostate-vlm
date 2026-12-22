@@ -28,7 +28,9 @@ Conventions:
    (prostate mpMRI, supervised + patch contrastive), Triad (3D MRI SSL;
    prostate is one of three organs), BiomedParse v2 (text-prompted
    segmentation with prostate TZ and lesion targets). ProFound (prostate 3D
-   SSL, Apache-2.0) is also released (literature record).
+   SSL, Apache-2.0) is also released (literature record). *Corrected 2026-12-21:
+   Apache-2.0 covers ProFound's code only; no weights licence is stated (see
+   [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)).*
 4. **Closest analogue to Track B** — EmbeddingProstate ✔︎ (image–report
    alignment on 10,681 institutional exams) — is **not released**.
 5. **Licensing:** all MedGemma versions and MedSigLIP are gated under Google's
@@ -76,9 +78,9 @@ Not released (cannot benchmark): OmniMRI, Mr3D-VL, Decipher-MR, A4-MR, Prost-LM.
 
 | Model | Input | Prostate exposure | License | Released | Use |
 |---|---|---|---|---|---|
-| **ProViCNet** ✔︎ | 2D 448, 9 slices as channels; separate T2W/ADC/DWI/fusion | **Yes** (prostate mpMRI, 4,401 patients, peer-reviewed npj Digit Med 2026) | MIT | HF `pimed/ProViCNet` | Supervised reference; frozen B image tower |
-| **ProFound** | 3D | **Yes** (~5,000 patients SSL; preprint) | Apache-2.0 | ProFound-alpha (SharePoint link) | 3D B image tower; Track A baseline |
-| **Triad** | 3D MRI | **Yes** (one of three organs) — pretrained on most public prostate sets (leakage!) | MIT | Google Drive | 3D tower; **not** for external validation on its pretraining sets |
+| **ProViCNet** ✔︎ | 2D 448, ~~9 slices as channels~~ **3 consecutive slices as channels** (*Corrected 2026-12-21: 9 is the TRUS setting; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*); separate T2W/ADC/DWI/fusion | **Yes** (prostate mpMRI, ~~4,401 patients~~, peer-reviewed npj Digit Med 2026) (*Corrected 2026-12-21: 4,401 is the total over six cohorts incl. external tests PI-CAI, UCLA, UCSD; network trained on 1,404 Stanford patients split 80:20, about 1,123 for training. Published title: "Enhancing foundation model transfer for prostate cancer detection with patch-level contrastive learning", npj Digit Med 9:693. PI-CAI and UCLA excluded from training but previously evaluated by the authors; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*) | MIT | HF `pimed/ProViCNet` | Supervised reference; frozen B image tower |
+| **ProFound** | 3D | **Yes** (~5,000 patients SSL; preprint) (*Corrected 2026-12-21: pretraining includes PI-CAI public, 1,500 patients — CONFIRMED overlap; TCIA 863 patients from unnamed collections — overlap with Prostate-MRI-US-Biopsy (UCLA) UNKNOWN; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*) | Apache-2.0 (*Corrected 2026-12-21: code only; no weights licence stated*) | ProFound-alpha (SharePoint link) | 3D B image tower; Track A baseline |
+| **Triad** | 3D MRI | **Yes** (one of three organs) — pretrained on most public prostate sets (leakage!) (*Added 2026-12-21: pretraining Table 1 includes PI-CAI 1,476 subjects and Prostate-MRI-US-Biopsy 837 subjects — overlap with our development data and UCLA external cohort CONFIRMED; see [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md)*) | MIT | Google Drive | 3D tower; **not** for external validation on its pretraining sets |
 | MRI-CORE | 2D 1024 | Not documented | Apache-2.0 | Google Drive | 2D MRI-native tower |
 | BrainIAC | 3D brain | None | Non-commercial (unverified) | Yes | Low relevance |
 
