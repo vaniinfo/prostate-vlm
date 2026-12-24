@@ -1,0 +1,4 @@
+seed,late_mean_fold_auroc,early_mean_fold_auroc,late_pooled_auroc,late_lo,late_hi,early_pooled_auroc,delong_diff,delong_z,delong_p
+s42,0.7442,0.7063,0.7341,0.6993,0.7669,0.7,0.0341,2.0236,0.043
+s43,0.7392,0.692,0.7358,0.7005,0.7688,0.6818,0.054,3.5372,0.0004
+s44,0.7385,0.7101,0.724,0.6888,0.7589,0.7028,0.0213,1.4087,0.1589

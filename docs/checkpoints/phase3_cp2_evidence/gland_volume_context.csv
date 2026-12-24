@@ -1,0 +1,13 @@
+item,value
+pool_n_pos,1031/292
+biopsy_verified_n_pos,709/292
+tertile_cuts_ml,"[41.0, 63.8]"
+tertile_n_pos,"[[344, 141], [342, 96], [345, 55]]"
+median_volume_ml_positives,42.0
+median_volume_ml_biopsied_negatives,49.4
+median_volume_ml_mri_negative_unbiopsied,62.1
+volume_raw_small_gland_auroc,"[0.6468, 0.6098, 0.6833]"
+volume_raw_small_gland_auroc_biopsy_verified,"[0.5959, 0.5536, 0.6389]"
+volume_within_tertiles_raw,"[0.5143, 0.4956, 0.6095]"
+max_pirads_auroc_context,"[0.8579, 0.8364, 0.8786]"
+max_pirads_auroc_biopsy_verified_context,"[0.7556, 0.7216, 0.7878]"
