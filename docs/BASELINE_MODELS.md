@@ -130,6 +130,20 @@ No difference from the combined model is significant (DeLong p ≥ 0.38). Full
 metrics, calibration, paired tests and run IDs are in
 [EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md).
 
+### 7.1 Protocol v2 (development CV, 3 seeds; 2026-12-24)
+
+| Inputs | CV mean fold AUROC (mean ± SD over seeds) | Pooled OOF AUROC |
+|---|---|---|
+| T2W + HBV + ADC | 0.703 ± 0.009 | 0.695 ± 0.011 |
+| T2W | 0.658 ± 0.012 | 0.643 ± 0.013 |
+| ADC | 0.674 ± 0.007 | 0.664 ± 0.003 |
+| HBV | **0.727 ± 0.009** (selected) | 0.715 ± 0.014 |
+
+The protocol-v2 ordering differs from the v1 test ordering above. HBV was
+selected by the pre-declared tolerance rule on development data only. There
+are no v2 test results yet. See
+[EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md).
+
 ## 8. Limitations of E1
 
 - **Single seed and single split.** CIs come from the patient bootstrap of the

@@ -1,8 +1,17 @@
-# Phase 3 summary (checkpoint 1)
+# Phase 3 summary (checkpoints 1 and 2)
 
-Status (2026-12-21): the Phase 2 follow-ups, 3A (evaluation framework) and
-3B-1 (first CNN baseline) are complete. 3C–3E and the external evaluation have
-not started; they wait for the checkpoint review. Phase 4 is not started.
+**Status (2026-12-24, checkpoint 2):**
+- **Complete:** 3B-2, the protocol-v2 multi-seed CNN cross-validation. That
+  covers 12 runs, the development-only aggregation, the gland-volume analysis
+  and the locked configurations; see §6.
+- **3C:** the CLIP benchmark is done. ProViCNet is prepared but not run
+  (training-data overlap unresolved). ProFound is deferred.
+- **Blocked:** MedSigLIP and the 3E pilot, which need Hugging Face access.
+- **Not started:** test evaluation of the v2 configurations, official folds,
+  external evaluation and Phase 4. Each waits for approval.
+
+Sections 1–5 below are the checkpoint-1 record (2026-12-21) and are kept as
+written.
 
 ## 1. Phase 2 follow-ups
 
@@ -236,3 +245,44 @@ split, one seed.
 - the remaining model benchmarks;
 - the external evaluation;
 - Phase 4 contrastive training.
+
+## 6. Checkpoint 2 (2026-12-24): protocol-v2 cross-validation
+
+Development data only. Full tables are in
+[EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md) ("E1-CV protocol v2").
+
+| Input | CV mean fold AUROC (mean ± SD, 3 seeds) | Pooled OOF AUROC | Biopsy-verified OOF AUROC | Incremental value over gland volume |
+|---|---|---|---|---|
+| T2W+HBV+ADC | 0.703 ± 0.009 | 0.695 ± 0.011 | 0.646 | +0.059 |
+| ADC | 0.674 ± 0.007 | 0.664 ± 0.003 | 0.631 | +0.032 |
+| T2W | 0.658 ± 0.012 | 0.643 ± 0.013 | 0.612 | +0.020 |
+| **HBV (selected)** | **0.727 ± 0.009** | 0.715 ± 0.014 | 0.666 | +0.076 |
+| Gland volume alone | — | 0.647 (0.610–0.683) | 0.596 | — |
+
+- **Selection.** HBV beats full bpMRI by 0.025 on the CV mean fold AUROC.
+  The pre-declared tolerance is 0.0095, so HBV is the selected primary input.
+  The v1 test result, where HBV was the lowest at 0.685, was not used.
+- **Ordering changed between v1 and v2.**
+  - v1, test, one seed: ADC ≈ T2W > full > HBV.
+  - v2, development CV, 3 seeds: HBV > full > ADC > T2W.
+  - Under v1, selection rested on 42 validation positives and one seed, so
+    the v1 ordering was not reliable. Whether the v2 ordering holds on test
+    is still unknown.
+- **Seed vs patient-sampling uncertainty.** The seed SD is 0.003–0.014. A
+  single run's 95% bootstrap CI is about 0.07 wide.
+- **Thresholds.** The sensitivity-0.90 threshold transfers between folds:
+  pooled transferred sensitivity is 0.88–0.90 and specificity about 0.28 for
+  HBV. Raw threshold values differ a lot across seeds (HBV logit −1.9 to
+  −4.2), so each refit must use its own seed's threshold.
+- **Exploratory late fusion.** The mean of the three single-sequence logits
+  reaches a pooled OOF AUROC of about 0.73, above early fusion. It was not
+  pre-declared and is not selectable.
+- **Gland volume.**
+  - Every CNN except T2W adds discrimination over volume: the bootstrap CIs
+    exclude 0 for every seed.
+  - The CNN also discriminates within volume tertiles.
+  - The CNN score correlates with small gland size (Spearman about 0.4). By
+    the pre-declared rule, this is not treated as proof of a shortcut.
+- **Not done:** final refits, test evaluation and official folds. All wait
+  for the lead's approval.
+

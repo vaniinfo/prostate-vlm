@@ -166,12 +166,20 @@ A single-seed result with a narrow bootstrap CI can still be fragile if another 
 
 In exercise P3.6, five seeds give a seed SD of about 0.014. The bootstrap CI half-width is about 0.05. For a test set of this size, patient sampling is usually the bigger source, but both must be reported.
 
-**Protocol v2 multi-seed results (to be filled in when final):**
+**Protocol v2 multi-seed results.** These are development cross-validation results, copied from [EXPERIMENT_REGISTRY.md](../EXPERIMENT_REGISTRY.md) on 2026-12-24. The test columns stay empty until the lead approves the locked configurations.
 
-| Configuration | CV mean fold AUROC, mean ± SD over seeds | Selected epoch per seed | Test AUROC per seed (95% CI) | Seed SD of test AUROC |
+| Configuration | CV mean fold AUROC, mean ± SD over seeds | Selected epoch per seed (42/43/44) | Test AUROC per seed (95% CI) | Seed SD of test AUROC |
 |---|---|---|---|---|
-| E1 v2, T2W + HBV + ADC | TODO(results) | TODO(results) | TODO(results) | TODO(results) |
-| E1 v2, other inputs | TODO(results) | TODO(results) | TODO(results) | TODO(results) |
+| E1 v2, T2W + HBV + ADC | 0.703 ± 0.009 | 27 / 25 / 25 | not yet evaluated | — |
+| E1 v2, ADC | 0.674 ± 0.007 | 25 / 24 / 24 | not yet evaluated | — |
+| E1 v2, T2W | 0.658 ± 0.012 | 19 / 18 / 23 | not yet evaluated | — |
+| E1 v2, HBV (**selected** by the pre-declared tolerance rule) | 0.727 ± 0.009 | 22 / 27 / 22 | not yet evaluated | — |
+
+Notice the two kinds of uncertainty here.
+- **Seed SD** of the CV AUROC is about 0.01.
+- **Patient sampling** is much larger: the 95% CI of a single run's pooled out-of-fold AUROC is about 0.07 wide.
+
+Notice also that HBV had the *lowest* test AUROC under v1 (0.685). The v2 selection did not look at that number, and it must not change because of it. That is exactly the discipline this module is about.
 
 > **Do not** fill this table from memory or from unfinished runs. Copy it from [EXPERIMENT_REGISTRY.md](../EXPERIMENT_REGISTRY.md) once the runs are recorded there.
 

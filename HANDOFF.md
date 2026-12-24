@@ -6,47 +6,34 @@
 
 ## Exact resume point
 
-Phase 3, step 3B-2: the 12 protocol-v2 CV runs in queue `e1cv_v2`.
+Phase 3, checkpoint 2: **stopped for the lead's review.** The 12 CV runs, the
+aggregation, the gland-volume analysis and the locked configurations are done
+and committed (registry section "E1-CV protocol v2", D-24.14).
 
-1. Check the queue:
+Next, **only after approval:**
+1. Final refits with test evaluation, one per locked configuration (12). Each
+   reads the channels, seed, epoch, threshold and Platt calibration from its
+   CV run:
    ```bash
-   .venv/Scripts/python -X utf8 scripts/run_queue.py status --spec configs/queues/e1cv_v2.json
+   .venv/Scripts/python -X utf8 scripts/train_cnn_cv.py final --cv-run outputs/runs/<cv_run_dir> final.evaluate_test=true
    ```
-   - `runner_alive=True`: the queue is still working; wait.
-   - `runner_alive=False` with jobs `interrupted` or `pending`: run the
-     pre-flight check, then restart the runner. It skips finished jobs and
-     restarts interrupted ones from the beginning in new folders.
-     ```bash
-     .venv/Scripts/python -X utf8 scripts/preflight_check.py \
-         --reference-run outputs/runs/20261222-051048_e1cv-cnn3d-adc-s42_87c6371e55bd \
-         --out outputs/queue/preflight_e1cv_v2_resume.json
-     .venv/Scripts/python -X utf8 scripts/run_queue.py run --spec configs/queues/e1cv_v2.json --detach
-     ```
-     The pre-flight check requires a clean git tree. Commit or set aside
-     local changes first, never by stashing while jobs run.
-   - All 12 `done`: continue with step 2.
-2. Aggregate (development data only), then run the gland-volume analysis:
-   ```bash
-   .venv/Scripts/python -X utf8 scripts/aggregate_cv.py
-   .venv/Scripts/python -X utf8 scripts/gland_volume_dev_analysis.py
-   ```
-   Outputs: `outputs/reports/e1cv_v2_aggregate.json` and
-   `outputs/reports/gland_volume_dev_v2.json`.
-3. Write the selection and the locked configurations (per configuration: CV
-   run, epoch, threshold, Platt) into
-   [docs/EXPERIMENT_REGISTRY.md](docs/EXPERIMENT_REGISTRY.md), commit, and
-   **stop for the lead's review**.
-4. Only after approval: final refits with test evaluation
-   (`scripts/train_cnn_cv.py final --cv-run <dir> final.evaluate_test=true`),
-   reference analyses, then the official folds
-   (`scripts/train_cnn_cv.py official --epoch <median full-bpMRI epoch>`).
+   Register every test look in the registry. Then run the reference analyses
+   (biopsy-verified subset, PI-RADS context, gland-volume comparator).
+2. Official folds:
+   `scripts/train_cnn_cv.py official --epoch 25`.
+
+To regenerate the development reports (deterministic):
+```bash
+.venv/Scripts/python -X utf8 scripts/aggregate_cv.py
+.venv/Scripts/python -X utf8 scripts/gland_volume_dev_analysis.py
+```
 
 ## Last completed task
 
-- CV runs ADC s42 and T2W s42 (2026-12-21).
-- 2026-12-24: added the queue and pre-flight tools, the aggregation and
-  gland-volume scripts (dry-run checked on the 2 finished runs), Track B
-  summary, student handoff and these recovery documents.
+- 2026-12-24: all 12 protocol-v2 CV runs finished (queue `e1cv_v2`, every job
+  `done`). Then: aggregation, gland-volume analysis, the registry entry with
+  the locked configurations, and doc updates (PHASE_3_SUMMARY §6,
+  BASELINE_MODELS §7.1, onboarding Module 15 table).
 
 ## Interrupted tasks
 
@@ -56,7 +43,7 @@ Phase 3, step 3B-2: the 12 protocol-v2 CV runs in queue `e1cv_v2`.
 | HBV s42 (1st attempt) | Interrupted at fold 1, epoch 20 | `outputs/runs/20261222-055312_e1cv-cnn3d-hbv-s42_b90c45874d7e`, log `outputs/logs_cv/e1cv-hbv-s42.log` |
 | T2W+HBV+ADC s43 (1st attempt) | Interrupted at fold 1, epoch 10 | `outputs/runs/20261222-055320_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4`, log `outputs/logs_cv/e1cv-t2w-hbv-adc-s43.log` |
 
-All three were restarted on 2026-12-24 as `*.attempt1.log`. Every epoch the
+All three were restarted on 2026-12-24 as `*.attempt1.log` and completed. Every epoch the
 old and new attempts share has identical loss and held-out AUROC.
 
 ## Relevant locations (all local, git-ignored unless stated)
@@ -75,8 +62,8 @@ old and new attempts share has identical loss and held-out AUROC.
 
 ## Decisions requiring approval
 
-1. Approve the locked final configurations before any further research-test
-   evaluation. They will be presented at the next checkpoint.
+1. Approve the locked final configurations (HBV primary; all 12 in the
+   registry) before any refit or research-test evaluation.
 2. Official-fold runs, after the CV selection is approved.
 3. ProViCNet: the overlap check failed (PI-CAI/UCLA training use unresolved).
    Either contact the authors first or approve a development-only run with
