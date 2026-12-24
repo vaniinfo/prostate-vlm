@@ -4,6 +4,7 @@ Status: Phase 3 review document (2026-12-21). **No model was trained for this
 review.** Phase 4 (contrastive training) is **not authorised**. This document
 gives the evidence for the decision; the decision itself belongs to the
 project lead and the supervisor.
+Executive summary of the recommended Option B: [TRACK_B_OPTION_B_SUMMARY.md](TRACK_B_OPTION_B_SUMMARY.md).
 
 - **Who this is for:** the project lead and an external research supervisor
   who cannot open the repository. Every number is stated here with its
