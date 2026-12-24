@@ -1,0 +1,81 @@
+{
+ "name": "e1off_v2",
+ "description": "Official PI-CAI 5-fold protocol (separate from the research split; threshold-free). Full bpMRI at the pre-declared fixed epoch index 25 (median of full-bpMRI CV epochs, D-22.5); HBV, the selected primary input, at epoch index 22 (the same median rule applied to HBV's CV epochs, D-24.16). Seeds 42/43/44. Runs only after the e1final_v2 queue is complete.",
+ "max_parallel": 3,
+ "min_free_gpu_gb": 4.0,
+ "log_dir": "outputs/logs_official",
+ "jobs": [
+  {
+   "id": "e1off-cnn3d-t2w-hbv-adc-s42",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "official",
+    "--epoch",
+    "25",
+    "data.channels=[T2W,HBV,ADC]",
+    "seed=42",
+    "experiment.name=e1off-cnn3d-t2w-hbv-adc-s42"
+   ]
+  },
+  {
+   "id": "e1off-cnn3d-hbv-s42",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "official",
+    "--epoch",
+    "22",
+    "data.channels=[HBV]",
+    "seed=42",
+    "experiment.name=e1off-cnn3d-hbv-s42"
+   ]
+  },
+  {
+   "id": "e1off-cnn3d-t2w-hbv-adc-s43",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "official",
+    "--epoch",
+    "25",
+    "data.channels=[T2W,HBV,ADC]",
+    "seed=43",
+    "experiment.name=e1off-cnn3d-t2w-hbv-adc-s43"
+   ]
+  },
+  {
+   "id": "e1off-cnn3d-hbv-s43",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "official",
+    "--epoch",
+    "22",
+    "data.channels=[HBV]",
+    "seed=43",
+    "experiment.name=e1off-cnn3d-hbv-s43"
+   ]
+  },
+  {
+   "id": "e1off-cnn3d-t2w-hbv-adc-s44",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "official",
+    "--epoch",
+    "25",
+    "data.channels=[T2W,HBV,ADC]",
+    "seed=44",
+    "experiment.name=e1off-cnn3d-t2w-hbv-adc-s44"
+   ]
+  },
+  {
+   "id": "e1off-cnn3d-hbv-s44",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "official",
+    "--epoch",
+    "22",
+    "data.channels=[HBV]",
+    "seed=44",
+    "experiment.name=e1off-cnn3d-hbv-s44"
+   ]
+  }
+ ]
+}

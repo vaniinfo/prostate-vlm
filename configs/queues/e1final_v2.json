@@ -1,0 +1,141 @@
+{
+ "name": "e1final_v2",
+ "description": "Protocol v2 final refits of the 12 locked configurations (configs/locks/e1cv_v2_final.lock.json, approved 2026-12-24); each evaluated once on picai_research_test (already observed under v1).",
+ "max_parallel": 3,
+ "min_free_gpu_gb": 4.0,
+ "log_dir": "outputs/logs_final",
+ "jobs": [
+  {
+   "id": "e1final-cnn3d-t2w-hbv-adc-s42",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-t2w-hbv-adc-s42"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-adc-s42",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261222-051048_e1cv-cnn3d-adc-s42_87c6371e55bd",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-adc-s42"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-t2w-s42",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261222-051048_e1cv-cnn3d-t2w-s42_fdc6fb641d17",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-t2w-s42"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-hbv-s42",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-hbv-s42"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-t2w-hbv-adc-s43",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-t2w-hbv-adc-s43"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-adc-s43",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-181814_e1cv-cnn3d-adc-s43_1106f86e3a5e",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-adc-s43"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-t2w-s43",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-184304_e1cv-cnn3d-t2w-s43_4c0f58c93e82",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-t2w-s43"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-hbv-s43",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-hbv-s43"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-t2w-hbv-adc-s44",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-t2w-hbv-adc-s44"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-adc-s44",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-192405_e1cv-cnn3d-adc-s44_9fa589137a87",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-adc-s44"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-t2w-s44",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-192455_e1cv-cnn3d-t2w-s44_5ed9397ad5d7",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-t2w-s44"
+   ]
+  },
+  {
+   "id": "e1final-cnn3d-hbv-s44",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "final",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "final.evaluate_test=true",
+    "experiment.name=e1final-cnn3d-hbv-s44"
+   ]
+  }
+ ]
+}
