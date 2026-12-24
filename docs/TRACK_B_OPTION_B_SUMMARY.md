@@ -115,7 +115,7 @@ PCNN 350, ZGT 350). Sources: `track_b_radiology_text.json`,
 
 | Control | Purpose |
 |---|---|
-| **E1** csPCa-only supervised CNN | Supervised reference (protocol v2 runs in progress) |
+| **E1** csPCa-only supervised CNN | Supervised reference. Protocol-v2 CV is complete: HBV selected, development CV AUROC 0.727 ± 0.009; see `EXPERIMENT_REGISTRY.md` |
 | **E2** image-only SSL / frozen encoders | Is text needed at all? |
 | **E3** structured-label heads | Same information without language |
 | **Tabular-feature control**: the same numbers fed to a small MLP | Shows how much the concepts predict with no image learning |
@@ -278,3 +278,36 @@ None change any conclusion.
 5. Already documented in review §10: `ANNOTATION_TEXT_ANALYSIS.md` uses 1,000
    bootstrap resamples (label-free CI 0.510–0.609; radiology-only 0.784–0.866)
    vs 2,000 in the review.
+
+## 13. Limitations of Option B (added 2026-12-24)
+
+1. **The text holds no information beyond the labels.**
+   - The annotation-derived text is generated from structured fields. A
+     positive E4 > E3 result would therefore show an optimization or
+     loss-function effect. It would not show language understanding.
+   - Claims about clinical language need authentic radiology reports (E5).
+2. **Weak concepts.** The label-free concepts (listed-lesion count, AI
+   gland/zonal volume bins) are only weakly related to csPCa.
+   - Gland volume alone reaches a development AUROC of 0.647.
+   - Lesion count has only 4 values.
+   - So all arms may end up near the same level, and E3 ≈ E4 may simply
+     reflect a weak signal, not proof of equivalence. The pre-registered
+     margin (D3) and a power estimate must be set before any run.
+3. **Small data for self-supervision.** About 1,000 development exams is
+   small for self-supervised or contrastive pretraining, so effects seen at
+   literature scale may not appear here.
+4. **Reference standard.** About 44% of negatives are MRI-negative and not
+   biopsied (`REFERENCE_STANDARD.md`). Every arm needs the biopsy-verified
+   sensitivity analysis.
+5. **Already-observed test set.** The research test set has been observed.
+   All Track B selection must use development CV only, and any test use
+   adds to the logged count of looks.
+6. **Pretrained encoders blocked.**
+   - ProViCNet's training-data provenance is unresolved
+     (`PROVICNET_PROVENANCE_EVIDENCE.md`).
+   - ProFound is deferred.
+   - The E2 frozen-encoder arm may therefore have to rely on own SSL only.
+7. **Generalizability.** The results would be specific to PI-CAI and this
+   text schema. Whether they hold on external data is unknown until a locked
+   external evaluation is approved.
+
