@@ -1,0 +1,21 @@
+{
+ "name": "e1cv_v2",
+ "description": "Protocol v2 step 3B-2 (pre-declared in docs/PHASE_3_EXPERIMENT_PLAN.md): 5-fold development-only CV, 4 inputs x seeds 42/43/44, configs/cv_cnn3d.yaml unchanged.",
+ "max_parallel": 3,
+ "min_free_gpu_gb": 4.0,
+ "log_dir": "outputs/logs_cv",
+ "jobs": [
+  {"id": "e1cv-cnn3d-t2w-hbv-adc-s42", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[T2W,HBV,ADC]", "seed=42", "experiment.name=e1cv-cnn3d-t2w-hbv-adc-s42"]},
+  {"id": "e1cv-cnn3d-adc-s42", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[ADC]", "seed=42", "experiment.name=e1cv-cnn3d-adc-s42"]},
+  {"id": "e1cv-cnn3d-t2w-s42", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[T2W]", "seed=42", "experiment.name=e1cv-cnn3d-t2w-s42"]},
+  {"id": "e1cv-cnn3d-hbv-s42", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[HBV]", "seed=42", "experiment.name=e1cv-cnn3d-hbv-s42"]},
+  {"id": "e1cv-cnn3d-t2w-hbv-adc-s43", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[T2W,HBV,ADC]", "seed=43", "experiment.name=e1cv-cnn3d-t2w-hbv-adc-s43"]},
+  {"id": "e1cv-cnn3d-adc-s43", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[ADC]", "seed=43", "experiment.name=e1cv-cnn3d-adc-s43"]},
+  {"id": "e1cv-cnn3d-t2w-s43", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[T2W]", "seed=43", "experiment.name=e1cv-cnn3d-t2w-s43"]},
+  {"id": "e1cv-cnn3d-hbv-s43", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[HBV]", "seed=43", "experiment.name=e1cv-cnn3d-hbv-s43"]},
+  {"id": "e1cv-cnn3d-t2w-hbv-adc-s44", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[T2W,HBV,ADC]", "seed=44", "experiment.name=e1cv-cnn3d-t2w-hbv-adc-s44"]},
+  {"id": "e1cv-cnn3d-adc-s44", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[ADC]", "seed=44", "experiment.name=e1cv-cnn3d-adc-s44"]},
+  {"id": "e1cv-cnn3d-t2w-s44", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[T2W]", "seed=44", "experiment.name=e1cv-cnn3d-t2w-s44"]},
+  {"id": "e1cv-cnn3d-hbv-s44", "cmd": ["scripts/train_cnn_cv.py", "cv", "data.channels=[HBV]", "seed=44", "experiment.name=e1cv-cnn3d-hbv-s44"]}
+ ]
+}
