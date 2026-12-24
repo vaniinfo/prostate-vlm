@@ -348,6 +348,15 @@ again. Two corrections:
   Stanford patients". It may also mean "all datasets", which is how
   `prep_for_training` combines them. The released files do not let us tell
   which.
+- **Added 2026-12-24.** Points this section did not record before; details
+  are in [PROVICNET_PROVENANCE_EVIDENCE.md](PROVICNET_PROVENANCE_EVIDENCE.md).
+  - The same file also defines `prep_for_testing()`
+    (`util_functions/read_data.py` l.26–41). It builds test lists from
+    Stanford, a PI-CAI test-name list and UCLA `test`. So the authors split
+    PI-CAI and UCLA into train / validation / test for some experiment.
+  - The save patterns in the released `train.py` and `train_fusion.py`
+    cannot produce the released checkpoint names. The weights therefore
+    came from training code that was not released.
 
 ### 5.3 Overlap table
 
@@ -613,7 +622,7 @@ For each exam in `picai_dev_pool_all` ∪ `picai_dev_pool_eval`:
 
 | # | Risk | Severity | Action |
 |---|---|---|---|
-| K1 | **Training data overlap with PI-CAI and UCLA is unresolved** (§5) | **High** (scientific validity) | Ask the authors through a GitHub issue or email. Suggested question: "Were the released Hugging Face weights (revision f9702f7, files named `…_All_…` / `AllDatasetPosToken_Fusion_04`) trained on the Stanford development set only, or on the combined Stanford + PI-CAI + UCLA lists built by `read_data.prep_for_training()`?" Until they answer, label every result accordingly. |
+| K1 | **Training data overlap with PI-CAI and UCLA is unresolved** (§5) | **High** (scientific validity) | Ask the authors through a GitHub issue or email (draft: [PROVICNET_PROVENANCE_EVIDENCE.md](PROVICNET_PROVENANCE_EVIDENCE.md), not sent). Suggested question: "Were the released Hugging Face weights (revision f9702f7, files named `…_All_…` / `AllDatasetPosToken_Fusion_04`) trained on the Stanford development set only, or on the combined Stanford + PI-CAI + UCLA lists built by `read_data.prep_for_training()`?" Until they answer, label every result accordingly. |
 | K2 | Weights may not be exactly the published model (uploaded 2025-02-06; accepted May 2026) | Medium | Include in the same question; document as a limitation |
 | K3 | DINOv2 commit choice is inferred | Low | The strict load (§7.6) confirms the architecture. Numerical identity of position-embedding resizing depends on `interpolate_antialias=True` / `offset=0.0`; copy these exactly. |
 | K4 | Old `weight_norm` keys in `CL_Head` | Low | Build it with `torch.nn.utils.weight_norm` (deprecated but present) for the strict check, then drop it |
