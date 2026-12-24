@@ -1,0 +1,6 @@
+fold,val_patients,val_pos,val_patients_in_research_test,val_patients_in_dev_pool,trainside_exams,trainside_patients_in_research_test
+0,295,86,82,213,1199,362
+1,295,77,82,213,1201,362
+2,295,87,91,204,1197,353
+3,294,78,97,197,1196,347
+4,296,90,92,204,1203,352

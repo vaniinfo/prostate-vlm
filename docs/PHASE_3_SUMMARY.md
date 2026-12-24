@@ -1,4 +1,4 @@
-# Phase 3 summary (checkpoints 1 and 2)
+# Phase 3 summary (checkpoints 1–3)
 
 **Status (2026-12-24, checkpoint 2):**
 - **Complete:** 3B-2, the protocol-v2 multi-seed CNN cross-validation. That
@@ -283,6 +283,48 @@ Development data only. Full tables are in
   - The CNN also discriminates within volume tertiles.
   - The CNN score correlates with small gland size (Spearman about 0.4). By
     the pre-declared rule, this is not treated as proof of a shortcut.
-- **Not done:** final refits, test evaluation and official folds. All wait
-  for the lead's approval.
+- **Not done at checkpoint 2:** final refits, test evaluation and official
+  folds. They were approved afterwards; see §7.
+
+## 7. Checkpoint 3 (2026-12-24): locked test evaluation and official folds
+
+Approved by the lead (D-24.16). Full tables are in
+[EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md) ("E1-final protocol v2",
+"E1-official protocol v2"). The report is in
+[checkpoints/PHASE_3_CHECKPOINT_3_REPORT.md](checkpoints/PHASE_3_CHECKPOINT_3_REPORT.md).
+
+**Research test** (444 patients; already observed, not untouched; mean ± SD
+over 3 seeds; each refit evaluated once):
+
+| Input | AUROC | Sensitivity / specificity | Biopsy-verified AUROC | Brier |
+|---|---|---|---|---|
+| T2W+HBV+ADC | 0.701 ± 0.014 | 0.81 / 0.39 | 0.647 | 0.183 |
+| ADC | 0.715 ± 0.037 | 0.94 / 0.20 | 0.682 | 0.186 |
+| T2W | 0.681 ± 0.022 | 0.92 / 0.26 | 0.637 | 0.190 |
+| **HBV (primary)** | 0.713 ± 0.030 | 0.90 / 0.34 | 0.633 | 0.181 |
+
+- **Two kinds of uncertainty.** The seed SD on test is 0.014–0.037. A single
+  run's patient-bootstrap CI is 0.10–0.11 wide. Both are larger than the CV
+  differences that drove selection, so the test set cannot rank the inputs.
+- **Paired comparisons.** 1 of 18 has p < 0.05 (full − ADC, seed 43). The
+  pre-declared full-vs-single comparisons show no consistent difference.
+- **Gland volume.** HBV − volume = +0.024 ± 0.030, not significant in any seed.
+  The CV result that most CNNs add to volume (§6) is **not confirmed** on test.
+- **PI-RADS (context, biopsy-verified subset).** 0.776. Every CNN is lower,
+  with p < 0.01 in 11 of 12 runs.
+- **Thresholds.** Transferred unchanged from CV. Test sensitivity ranges from
+  0.68 to 1.00 because the refit logit scale shifts by up to about 2 logits.
+  This is recorded as a limitation, with no re-tuning (D-24.18).
+- **HBV stays primary.** Test results do not change the selection.
+
+**Official PI-CAI folds** (separate; not comparable to the leaderboard):
+- Full bpMRI (epoch index 25): 0.725 ± 0.015.
+- HBV (epoch index 22): 0.731 ± 0.013.
+- The two are indistinguishable.
+- Every research-test patient is in one official validation fold, so these
+  runs are not an independent check.
+- Three runs had a docs-only dirty tree (D-24.19).
+
+**Compute.** Refits 1.31 GPU-h; official folds 3.46 GPU-h. Peak GPU memory
+about 1 GB.
 

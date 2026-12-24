@@ -1,0 +1,11 @@
+item,value
+n,444
+pos,126
+biopsy_verified_n,304
+biopsy_verified_pos,126
+tertile_cuts_ml_from_dev,"[41.0, 63.8]"
+tertile_n_pos,"[[142, 63], [151, 41], [151, 22]]"
+gland_volume_auroc_all,"[0.688, 0.638, 0.743]"
+gland_volume_auroc_biopsy_verified,"[0.639, 0.573, 0.702]"
+max_pirads_auroc_all_context,"[0.87, 0.838, 0.9]"
+max_pirads_auroc_biopsy_verified_context,"[0.776, 0.724, 0.822]"

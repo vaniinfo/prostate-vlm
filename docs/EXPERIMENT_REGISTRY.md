@@ -218,8 +218,185 @@ Notes on the gland-volume table:
   not proof that the CNN relies on a shortcut. The CNN adds discrimination
   beyond volume, and does so within volume strata.
 
-**Test evaluations of these configurations:** none. They wait for the lead's
-approval of the locked configurations (instruction §4).
+**Test evaluations of these configurations:** approved 2026-12-24 and done; see the next section.
+
+## E1-final protocol v2: research-test evaluation of the 12 locked configurations (2026-12-24)
+
+**Approval and lock.** The lead approved the locked configurations on
+2026-12-24 (D-24.16). Lock record: `configs/locks/e1cv_v2_final.lock.json`.
+`scripts/evaluate_final_test.py` was committed (`e5c01b3`) before any v2
+test result existed. It verified that every final run matched its lock:
+CV run, seed, channels, epochs, threshold, Platt calibration, development
+pool, test cohort hash and clean commit. All 12 passed.
+
+**Test cohort.** `picai_research_test`: 444 patients, 126 positive
+(prevalence 0.284), sha `4be8ea72c3ce654d`.
+- **This is the second look at this cohort.** The first was protocol v1,
+  checkpoint 1. It is not an untouched test set.
+- Each locked configuration was evaluated **once**. Nothing was changed
+  after the results, and the results do not change the HBV selection.
+
+**Method.**
+- Each final model was retrained on the whole development pool (1,046
+  exams), stopped after the CV-selected epoch.
+- It reused its CV threshold and Platt calibration unchanged.
+- CIs are patient-bootstrap 95% CIs with 2,000 resamples.
+
+**Counting the looks at the test set:**
+- v1: 4 models (E1-a to E1-d);
+- CLIP benchmark: 16 scores;
+- v2: these 12 final models.
+
+| Config | Final run (`outputs/runs/…`) | Test AUROC (95% CI) | AUPRC (95% CI) | Sens (95% CI) | Spec (95% CI) | PPV / NPV | PPV / NPV at prevalence 0.51 | Brier / ECE | Biopsy-verified AUROC | Δ vs gland volume (DeLong p) | Train time | GPU peak |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| t2w-hbv-adc-s42 | `20261224-204627_e1final-cnn3d-t2w-hbv-adc-s42_481fafe9aba0` | 0.705 (0.651–0.759) | 0.518 (0.428–0.608) | 0.873 (0.812–0.929) | 0.311 (0.262–0.362) | 0.334 / 0.861 | 0.569 / 0.702 | 0.181 / 0.057 | 0.662 | +0.016 (0.62) | 10.2 min | 1.05 GB |
+| t2w-hbv-adc-s43 | `20261224-205319_e1final-cnn3d-t2w-hbv-adc-s43_42d0af5f1a2f` | 0.685 (0.628–0.738) | 0.466 (0.385–0.560) | 0.889 (0.833–0.943) | 0.270 (0.223–0.321) | 0.326 / 0.860 | 0.559 / 0.701 | 0.186 / 0.070 | 0.617 | -0.003 (0.92) | 9.6 min | 1.05 GB |
+| t2w-hbv-adc-s44 | `20261224-210339_e1final-cnn3d-t2w-hbv-adc-s44_ef896133db4d` | 0.712 (0.658–0.768) | 0.539 (0.455–0.627) | 0.675 (0.595–0.754) | 0.598 (0.545–0.653) | 0.399 / 0.823 | 0.636 / 0.638 | 0.181 / 0.081 | 0.661 | +0.024 (0.46) | 9.8 min | 1.05 GB |
+| adc-s42 | `20261224-204648_e1final-cnn3d-adc-s42_d2980acd1185` | 0.720 (0.666–0.772) | 0.496 (0.414–0.590) | 0.936 (0.893–0.977) | 0.217 (0.172–0.263) | 0.322 / 0.896 | 0.554 / 0.766 | 0.179 / 0.058 | 0.678 | +0.031 (0.26) | 5.9 min | 1.01 GB |
+| adc-s43 | `20261224-205709_e1final-cnn3d-adc-s43_51be272f4405` | 0.749 (0.699–0.796) | 0.544 (0.464–0.640) | 0.913 (0.863–0.960) | 0.280 (0.232–0.332) | 0.334 / 0.890 | 0.569 / 0.755 | 0.178 / 0.077 | 0.709 | +0.061 (0.01) | 5.6 min | 1.01 GB |
+| adc-s44 | `20261224-210400_e1final-cnn3d-adc-s44_d1738cb3d320` | 0.676 (0.624–0.728) | 0.429 (0.354–0.518) | 0.984 (0.961–1.000) | 0.091 (0.062–0.123) | 0.300 / 0.935 | 0.530 / 0.847 | 0.202 / 0.115 | 0.659 | -0.012 (0.69) | 5.8 min | 1.01 GB |
+| t2w-s42 | `20261224-204708_e1final-cnn3d-t2w-s42_703f6b1c02ec` | 0.685 (0.635–0.738) | 0.436 (0.359–0.523) | 1.000 (1.000–1.000) | 0.123 (0.087–0.160) | 0.311 / 1.000 | 0.543 / 1.000 | 0.190 / 0.074 | 0.652 | -0.003 (0.94) | 4.9 min | 1.01 GB |
+| t2w-s43 | `20261224-205759_e1final-cnn3d-t2w-s43_032072df1e42` | 0.700 (0.644–0.753) | 0.496 (0.411–0.586) | 0.825 (0.754–0.889) | 0.472 (0.415–0.526) | 0.382 / 0.872 | 0.619 / 0.722 | 0.189 / 0.082 | 0.647 | +0.012 (0.66) | 4.6 min | 1.01 GB |
+| t2w-s44 | `20261224-210950_e1final-cnn3d-t2w-s44_53e54521f62d` | 0.657 (0.600–0.710) | 0.396 (0.328–0.484) | 0.936 (0.891–0.976) | 0.192 (0.149–0.237) | 0.315 / 0.884 | 0.547 / 0.744 | 0.191 / 0.070 | 0.612 | -0.031 (0.36) | 5.0 min | 1.01 GB |
+| hbv-s42 | `20261224-205229_e1final-cnn3d-hbv-s42_fb744cf96142` | 0.678 (0.622–0.733) | 0.441 (0.366–0.535) | 0.849 (0.786–0.908) | 0.362 (0.310–0.414) | 0.345 / 0.858 | 0.581 / 0.697 | 0.190 / 0.055 | 0.599 | -0.010 (0.77) | 4.7 min | 1.01 GB |
+| hbv-s43 | `20261224-210319_e1final-cnn3d-hbv-s43_d3482b8b74c0` | 0.735 (0.686–0.784) | 0.505 (0.425–0.595) | 0.952 (0.912–0.985) | 0.308 (0.260–0.359) | 0.353 / 0.942 | 0.589 / 0.862 | 0.177 / 0.047 | 0.656 | +0.047 (0.10) | 6.1 min | 1.01 GB |
+| hbv-s44 | `20261224-211040_e1final-cnn3d-hbv-s44_e1cf6964614f` | 0.725 (0.672–0.774) | 0.518 (0.430–0.607) | 0.913 (0.862–0.957) | 0.343 (0.292–0.394) | 0.355 / 0.908 | 0.591 / 0.790 | 0.177 / 0.033 | 0.645 | +0.036 (0.17) | 4.6 min | 1.01 GB |
+
+| Input | Test AUROC | AUPRC | Sensitivity | Specificity | PPV | NPV | Brier | ECE | Biopsy-verified AUROC | Δ vs gland volume | Mean AUROC CI width (patient sampling) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| t2w-hbv-adc | 0.701 ± 0.014 | 0.508 ± 0.037 | 0.812 ± 0.119 | 0.393 ± 0.178 | 0.353 ± 0.040 | 0.848 ± 0.022 | 0.183 ± 0.003 | 0.069 ± 0.012 | 0.647 ± 0.026 | 0.012 ± 0.014 | 0.109 |
+| adc | 0.715 ± 0.037 | 0.490 ± 0.057 | 0.944 ± 0.036 | 0.196 ± 0.096 | 0.319 ± 0.017 | 0.907 ± 0.025 | 0.186 ± 0.013 | 0.084 ± 0.029 | 0.682 ± 0.025 | 0.027 ± 0.037 | 0.102 |
+| t2w | 0.681 ± 0.022 | 0.443 ± 0.051 | 0.921 ± 0.088 | 0.262 ± 0.185 | 0.336 ± 0.040 | 0.919 ± 0.071 | 0.190 ± 0.001 | 0.075 ± 0.006 | 0.637 ± 0.022 | -0.007 ± 0.022 | 0.108 |
+| hbv | 0.713 ± 0.030 | 0.488 ± 0.041 | 0.905 ± 0.052 | 0.338 ± 0.027 | 0.351 ± 0.005 | 0.903 ± 0.042 | 0.181 ± 0.008 | 0.045 ± 0.011 | 0.633 ± 0.030 | 0.024 ± 0.030 | 0.103 |
+
+| Comparison (test, same 444 patients) | Status | s42 ΔAUROC (DeLong p) | s43 | s44 | Seed mean |
+|---|---|---|---|---|---|
+| t2w-hbv-adc - adc | pre-declared | -0.015 (0.60) | -0.065 (0.02) | +0.036 (0.17) | -0.015 |
+| t2w-hbv-adc - t2w | pre-declared | +0.019 (0.57) | -0.015 (0.62) | +0.055 (0.09) | +0.020 |
+| t2w-hbv-adc - hbv | pre-declared | +0.027 (0.34) | -0.050 (0.06) | -0.012 (0.64) | -0.012 |
+| adc - t2w | descriptive | +0.034 (0.25) | +0.049 (0.07) | +0.019 (0.53) | +0.034 |
+| adc - hbv | descriptive | +0.042 (0.21) | +0.014 (0.63) | -0.048 (0.10) | +0.003 |
+| t2w - hbv | descriptive | +0.007 (0.83) | -0.035 (0.29) | -0.068 (0.05) | -0.032 |
+
+**Two kinds of uncertainty on test.**
+- **Training seed SD of test AUROC:** 0.014 (full bpMRI), 0.037 (ADC),
+  0.022 (T2W) and 0.030 (HBV). This is larger than the seed SD of the CV mean
+  fold AUROC (about 0.01), because one refit model varies more than the
+  average of 5 fold models.
+- **Patient sampling:** a single run's 95% CI is 0.10–0.11 wide.
+
+**Primary input (HBV), verified result.**
+- Test AUROC 0.713 ± 0.030 over seeds (per seed 0.678 / 0.735 / 0.725).
+  The CV estimate was 0.715 (pooled OOF).
+- Under v1, HBV's test AUROC was 0.685.
+
+**Paired comparisons.**
+- 6 pairs × 3 seeds = 18 tests, of which 3 pairs (9 tests) are
+  pre-declared. No multiplicity correction.
+- 1 of 18 has p < 0.05: full − ADC, s43, −0.065, p = 0.020. T2W − HBV,
+  s44, is borderline: −0.068, p = 0.051.
+- Neither is consistent across seeds. **No input is shown to differ from
+  any other on test.**
+
+**Gland volume.** Test AUROC 0.688 (0.638–0.743); biopsy-verified 0.639.
+- The mean gain of the HBV CNN over volume is +0.024 ± 0.030, with DeLong
+  p = 0.77 / 0.10 / 0.17. In the biopsy-verified subset, HBV is 0.633 ±
+  0.030 vs volume 0.639.
+- No configuration is significantly better than gland volume on test,
+  except ADC s43 (+0.061, p = 0.015).
+- The CNNs therefore **do not show** better discrimination than gland volume
+  on this test set. The development-CV evidence of incremental value
+  (+0.076 for HBV) concerned the combined volume + CNN predictor, which is
+  not evaluated on test (not approved).
+
+**Radiologist PI-RADS** (context only; compared in the biopsy-verified
+subset, where it is less circular).
+- PI-RADS AUROC: 0.776 (0.724–0.822).
+- Every CNN is lower, by 0.07–0.18. DeLong p < 0.01 for 11 of 12 runs; ADC
+  s43 has p = 0.074.
+
+**Threshold transfer** (the sensitivity-0.90 threshold chosen on
+development).
+- **Test sensitivity is unstable across refits:**
+  - per-run range 0.675–1.000;
+  - HBV 0.849 / 0.952 / 0.913, mean 0.905;
+  - specificity 0.09–0.60 overall, and 0.31–0.36 for HBV.
+- **Diagnostic** (`threshold_transfer_diagnostic.csv`). The refit models'
+  logit scale moves by up to about 2 logits relative to the CV fold models.
+  So the fraction of test patients above the locked threshold is 0.48–0.93,
+  against 0.75–0.84 in CV.
+- This is the limitation recorded in EVALUATION_PROTOCOL §4.4. It was
+  **not** corrected after seeing test results. Any fix (for example using the
+  5 CV fold models as the final ensemble, or a rank-based threshold) is a
+  future protocol change that needs approval.
+
+**Calibration** (Platt transferred from CV): Brier 0.177–0.202; ECE
+0.033–0.115 (HBV 0.033–0.055).
+
+**Compute.**
+- Each refit trained for 4.6–10.2 minutes, with up to 3 in parallel.
+- 1.31 GPU-hours of wall time in total.
+- Peak GPU memory 1.01–1.05 GB.
+
+Aggregate evidence: `docs/checkpoints/phase3_cp3_evidence/`.
+
+## E1-official protocol v2: official PI-CAI 5-fold runs (2026-12-24)
+
+**Separate from the research split. Not comparable to the PI-CAI leaderboard.**
+These are patient-level classification results with research labels, trained on
+public data only and scored without lesion-level detection.
+
+**Plan (D-24.17, recorded before running).**
+- Queue `e1off_v2`, 6 runs, seeds 42/43/44.
+- Each run trains 5 fold models with no early stopping. The epoch is fixed in
+  advance, so nothing is tuned on the official folds.
+- Full bpMRI uses epoch index 25. This is the pre-declared D-22.5 rule: the
+  median of its CV epochs 27/25/25.
+- HBV uses epoch index 22, the same median rule applied to its CV epochs
+  22/27/22. Epoch 25 suits the full-bpMRI configuration only, so it was not
+  applied to HBV.
+- Report script `scripts/official_folds_report.py`, committed before the results
+  (`8be2a24`). Only threshold-free metrics are reported.
+
+| Input | Epoch idx | Mean fold AUROC per seed (42 / 43 / 44) | Mean ± SD over seeds | Mean within-run fold SD | Mean fold AUPRC | GPU-h |
+|---|---|---|---|---|---|---|
+| T2W+HBV+ADC | 25 | 0.711 / 0.722 / 0.742 | 0.725 ± 0.015 | 0.019 | 0.532 | 2.29 |
+| HBV | 22 | 0.725 / 0.722 / 0.745 | 0.731 ± 0.013 | 0.023 | 0.522 | 1.17 |
+
+- Per-fold AUROCs range from 0.686 to 0.768. Each fold has about 295 patients,
+  so the per-fold bootstrap CI is about ±0.06.
+- The difference between HBV and full bpMRI is 0.006, which is well inside both
+  the seed SD and the fold SD. On the official folds the two inputs are
+  **indistinguishable**.
+- No significance test was pre-declared, so none is reported.
+- The pooled AUROC over the 5 fold models is descriptive only (0.706–0.739).
+
+**Overlap with the research split** (patient counts only):
+- The validation folds hold 295/295/295/294/296 patients. Of these, 82/82/91/97/92
+  are research-test patients, 444 in total.
+- Every research-test patient is in exactly one official validation fold and on
+  the training side of the other four.
+- The fixed epochs were chosen on the development pool, which also overlaps the
+  official validation folds.
+- These runs are therefore **not** an independent check of the research-split
+  results. They are a second view of the same public data, using the PI-CAI
+  partition.
+
+**Deviation (recorded, D-24.19).** Three runs (HBV s43 and s44, full bpMRI s44)
+were started while documentation edits were uncommitted. Their metadata shows
+`dirty: true` at commit `a4247ff`.
+- `git diff a4247ff -- src scripts configs tests pyproject.toml` was empty, and
+  there were no untracked code files.
+- The resolved configs are identical to the clean seed-42 runs apart from seed
+  and name.
+- The report script now accepts a dirty flag only after it verifies this, and
+  keeps the flag in its output (`git_dirty`).
+- The check was added after training and before the results were aggregated.
+
+**Compute.** 3.46 GPU-hours of wall time for 6 runs with up to 3 in parallel
+(about 20–51 minutes per run).
+
+Aggregate evidence: `docs/checkpoints/phase3_cp3_evidence/official_folds_*.csv`.
 
 ## External evaluations
 

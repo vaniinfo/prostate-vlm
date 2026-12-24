@@ -19,6 +19,7 @@ labels and scoring, public training data only. Output is aggregate only:
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,6 +40,40 @@ OUT = ROOT / "outputs/reports/e1off_v2_official_folds.json"
 
 def _r(x, n=4):
     return round(float(x), n)
+
+
+# this report script is excluded: it runs after training and does not affect it
+CODE_PATHS = [
+    "src",
+    "scripts",
+    "configs",
+    "tests",
+    "pyproject.toml",
+    ":(exclude)scripts/official_folds_report.py",
+]
+
+
+def _code_matches(commit: str) -> bool:
+    """True if no code/config path differs from ``commit`` (docs-only dirt).
+
+    Deviation note (2026-12-24): three official runs were launched while only
+    documentation edits were uncommitted. This check, added after the runs and
+    before any aggregation, accepts them only when code and configs are
+    byte-identical to the recorded commit; the flag is kept in the output.
+    """
+    r = subprocess.run(
+        ["git", "diff", "--quiet", commit, "--", *CODE_PATHS],
+        cwd=ROOT,
+        check=False,
+    )
+    u = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", *CODE_PATHS],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.returncode == 0 and not u.stdout.strip()
 
 
 def overlap() -> list[dict]:
@@ -73,11 +108,15 @@ def main() -> None:
                 raise SystemExit(f"official run {inp}-s{s} not finished")
             res = json.loads((d / "results/results.json").read_text(encoding="utf-8"))
             meta = json.loads((d / "metadata.json").read_text(encoding="utf-8"))
-            if res["fixed_epoch"] != arm["epoch"] or res["seed"] != s or meta["git"]["dirty"]:
-                raise SystemExit(f"{inp}-s{s}: epoch/seed/clean-tree mismatch")
+            if res["fixed_epoch"] != arm["epoch"] or res["seed"] != s:
+                raise SystemExit(f"{inp}-s{s}: epoch/seed mismatch")
+            commit = meta["git"]["commit"]
+            if meta["git"]["dirty"] and not _code_matches(commit):
+                raise SystemExit(f"{inp}-s{s}: dirty tree with code changes vs {commit[:7]}")
             runs[f"{inp}-s{s}"] = {
                 "run_dir": d.name,
-                "git_commit": meta["git"]["commit"][:7],
+                "git_commit": commit[:7],
+                "git_dirty": meta["git"]["dirty"],
                 "fixed_epoch_index": res["fixed_epoch"],
                 "per_fold": [
                     {

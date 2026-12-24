@@ -6,34 +6,38 @@
 
 ## Exact resume point
 
-Phase 3, checkpoint 2: **stopped for the lead's review.** The 12 CV runs, the
-aggregation, the gland-volume analysis and the locked configurations are done
-and committed (registry section "E1-CV protocol v2", D-24.14).
+Phase 3, checkpoint 3: **stopped for the lead's review** (approval §12). Done
+and committed:
+- the locked configurations (`configs/locks/e1cv_v2_final.lock.json`, D-24.16);
+- 12 final refits, each evaluated once on the research test
+  (`e1final_v2`, D-24.18);
+- 6 official-fold runs (`e1off_v2`, D-24.17, deviation D-24.19).
 
-Next, **only after approval:**
-1. Final refits with test evaluation, one per locked configuration (12). Each
-   reads the channels, seed, epoch, threshold and Platt calibration from its
-   CV run:
-   ```bash
-   .venv/Scripts/python -X utf8 scripts/train_cnn_cv.py final --cv-run outputs/runs/<cv_run_dir> final.evaluate_test=true
-   ```
-   Register every test look in the registry. Then run the reference analyses
-   (biopsy-verified subset, PI-RADS context, gland-volume comparator).
-2. Official folds:
-   `scripts/train_cnn_cv.py official --epoch 25`.
+Report: [docs/checkpoints/PHASE_3_CHECKPOINT_3_REPORT.md](docs/checkpoints/PHASE_3_CHECKPOINT_3_REPORT.md).
 
-To regenerate the development reports (deterministic):
+**Do not start without approval:** external evaluation, Phase 4, ProViCNet
+runs, any threshold or calibration change, or late-fusion promotion.
+
+All reports are deterministic and can be regenerated from local artifacts:
 ```bash
 .venv/Scripts/python -X utf8 scripts/aggregate_cv.py
 .venv/Scripts/python -X utf8 scripts/gland_volume_dev_analysis.py
+.venv/Scripts/python -X utf8 scripts/lock_final_configs.py --check
+.venv/Scripts/python -X utf8 scripts/evaluate_final_test.py      # -> outputs/reports/e1final_v2_test.json
+.venv/Scripts/python -X utf8 scripts/official_folds_report.py    # -> outputs/reports/e1off_v2_official_folds.json
 ```
 
 ## Last completed task
 
-- 2026-12-24: all 12 protocol-v2 CV runs finished (queue `e1cv_v2`, every job
-  `done`). Then: aggregation, gland-volume analysis, the registry entry with
-  the locked configurations, and doc updates (PHASE_3_SUMMARY §6,
-  BASELINE_MODELS §7.1, onboarding Module 15 table).
+- 2026-12-24:
+  - Final refits (queue `e1final_v2`, 12 of 12 done, 1.31 GPU-h) and the test
+    report.
+  - Official folds (queue `e1off_v2`, 6 of 6 done, 3.46 GPU-h) and their report.
+  - Registry sections "E1-final protocol v2" and "E1-official protocol v2";
+    checkpoint 3 report; evidence in `docs/checkpoints/phase3_cp3_evidence/`.
+- Also done: `REFERENCE_STANDARD.md`, `FUTURE_SEQUENCE_FUSION.md` (proposal),
+  `TRACK_B_OPTION_B_SUMMARY.md` §13, and `PROVICNET_PROVENANCE_EVIDENCE.md`
+  with a draft author email (**not sent**).
 
 ## Interrupted tasks
 
@@ -51,7 +55,8 @@ old and new attempts share has identical loss and held-out AUROC.
 | What | Where |
 |---|---|
 | Run folders (config, metadata, OOF predictions, logs) | `outputs/runs/<UTC time>_<name>_<config hash>/` |
-| Queue status and events | `outputs/queue/e1cv_v2.status.json`, `e1cv_v2.events.jsonl`, `e1cv_v2.runner.log` |
+| Queue status and events | `outputs/queue/<e1cv_v2\|e1final_v2\|e1off_v2>.status.json`, `.events.jsonl`, `.runner.log` |
+| Final-config lock (committed) | `configs/locks/e1cv_v2_final.lock.json` |
 | Queue spec (committed) | `configs/queues/e1cv_v2.json` |
 | CV config (committed) | `configs/cv_cnn3d.yaml` (based on `baseline_cnn3d.yaml`) |
 | Folds / cohorts | `data/splits/picai_dev_cv5_v1.json` (sha `038b0d23825d504b`), `data/splits/eval_cohorts_v1.json` |
@@ -62,16 +67,20 @@ old and new attempts share has identical loss and held-out AUROC.
 
 ## Decisions requiring approval
 
-1. Approve the locked final configurations (HBV primary; all 12 in the
-   registry) before any refit or research-test evaluation.
-2. Official-fold runs, after the CV selection is approved.
-3. ProViCNet: the overlap check failed (PI-CAI/UCLA training use unresolved).
-   Either contact the authors first or approve a development-only run with
-   every result labelled (see `docs/PROVICNET_PREPARATION.md` §5, §8).
+1. Threshold transfer: accept the instability as a reported limitation, or
+   approve a future protocol fix (CV fold-model ensemble as the final model,
+   or a rank-based threshold). Either fix would need fresh evaluation data.
+2. Accept the docs-only dirty-tree deviation in 3 official runs (D-24.19), or
+   ask for them to be re-run (about 2 GPU-h).
+3. ProViCNet: whether to send the drafted author email
+   (`docs/PROVICNET_PROVENANCE_EVIDENCE.md`). The agent does not send email.
 4. Restore Hugging Face access (the lead's own account) for MedSigLIP and
    Gemma / MedGemma.
-5. The Track B detailed proposal, before any Phase 4 work.
-6. Pushes and merges (each needs explicit approval).
+5. Track B Option B / `TRACK_B_FEASIBILITY_REVIEW.md`, before any Phase 4 work.
+6. Sequence-fusion study (`docs/FUTURE_SEQUENCE_FUSION.md`), proposal only.
+7. External evaluation of the locked HBV configuration (separate approval).
+8. Merge to `main` (not authorized; pushing `phase-3-checkpoint` is authorized
+   after checks).
 
 ## Research safeguards (always)
 

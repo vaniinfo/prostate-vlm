@@ -4,9 +4,10 @@
 **Branch:** `phase-3-checkpoint`. Latest commit: see `git log -1`. GitHub is at
 `a58fbd9`; later commits are local until the next approved push. `main` is at
 `7b29e62` (not merged, by decision).
-**Current phase:** Phase 3, checkpoint 2. All 12 protocol-v2 CV runs, the
-development analysis, the gland-volume analysis and the locked configurations
-are done. **Stopped for the lead's review.**
+**Current phase:** Phase 3, checkpoint 3. The 12 locked final refits have
+each been evaluated once on the research test set, and the official-fold runs
+(6) are done. **Stopped for the lead's review** (approval §12). External
+evaluation and Phase 4 are not authorized.
 
 Aggregate numbers only. Patient-level files stay local and git-ignored.
 
@@ -19,7 +20,7 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | 2 Data pipeline | Done. PI-CAI: 1,500 exams, 1 failed exam excluded. External (Prostate-MRI-US-Biopsy) primary cohort: 750 patients, locked. |
 | 3A Evaluation framework | Done |
 | 3B-1 First CNN baseline (E1, protocol v1) | Done; reproducibility verified bitwise |
-| 3B-2 Multi-seed CNN, protocol v2 | **Done (development CV)**: 12 of 12 runs; HBV selected; configurations locked. Refits and test evaluation await approval. |
+| 3B-2 Multi-seed CNN, protocol v2 | **Done**: CV with 12 runs; HBV selected; configurations locked; 12 final refits each evaluated once on test; 6 official-fold runs |
 | 3C Frozen pretrained encoders | OpenCLIP and BiomedCLIP done. ProViCNet prepared but **not run** (training overlap with PI-CAI/UCLA unresolved). ProFound deferred. MedSigLIP blocked (access). |
 | 3D Gemma / MedGemma pilot | Blocked (Hugging Face access) |
 | Track B review | Done; Option B (revise) provisionally approved; Phase 4 not authorized |
@@ -35,13 +36,13 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | CLIP benchmark `clip-bench-v1` | Done | [docs/VLM_BENCHMARK_RESULTS.md](docs/VLM_BENCHMARK_RESULTS.md) |
 | E1-CV v2: 4 inputs × 3 seeds (12 runs) | Done 2026-12-24 (queue `e1cv_v2`) | registry, "E1-CV protocol v2" |
 | Development aggregation and selection | Done; HBV selected by the tolerance rule | `outputs/reports/e1cv_v2_aggregate.json` (local) |
-| Final refits and one test evaluation per configuration | Waiting for the locked configurations **and the lead's approval** | — |
-| Official PI-CAI folds | Waiting for approval of the CV selection | — |
+| Final refits and one test evaluation per configuration | Done 2026-12-24 (queue `e1final_v2`); every lock check passed | registry, "E1-final protocol v2" |
+| Official PI-CAI folds (full bpMRI epoch 25, HBV epoch 22) | Done 2026-12-24 (queue `e1off_v2`); separate from the research split | registry, "E1-official protocol v2" |
 | Gland-volume development analysis | Done | `outputs/reports/gland_volume_dev_v2.json` (local); summary in the registry |
 | ProViCNet frozen encoder | Prepared (licence, code review, pinned revisions, checksums all verified). **Not run:** the overlap check is blocked. | [docs/PROVICNET_PREPARATION.md](docs/PROVICNET_PREPARATION.md) |
 
-**Live queue state:** `python scripts/run_queue.py status --spec configs/queues/e1cv_v2.json`
-(machine-readable: `outputs/queue/e1cv_v2.status.json`).
+**Queues:** `e1cv_v2`, `e1final_v2` and `e1off_v2` are all complete. Check one with
+`python scripts/run_queue.py status --spec configs/queues/<name>.json`.
 
 ## Latest verified aggregate results
 
@@ -72,7 +73,30 @@ mean ± SD over seeds):
 | **HBV (selected)** | **0.727 ± 0.009** | 0.715 ± 0.014 | 0.666 | +0.076 |
 | Gland volume only | — | 0.647 | 0.596 | — |
 
-Selection is from development data only; no v2 test results exist yet.
+Selection was made from development data only, before any v2 test result.
+
+**Research test, protocol v2, locked final refits** (n = 444; mean ± SD over
+3 seeds; the test set was already observed in v1, so it is not untouched):
+
+| Input | AUROC | Sensitivity / specificity at the transferred threshold | Biopsy-verified AUROC | Brier |
+|---|---|---|---|---|
+| T2W+HBV+ADC | 0.701 ± 0.014 | 0.81 / 0.39 | 0.647 | 0.183 |
+| ADC | 0.715 ± 0.037 | 0.94 / 0.20 | 0.682 | 0.186 |
+| T2W | 0.681 ± 0.022 | 0.92 / 0.26 | 0.637 | 0.190 |
+| **HBV (primary)** | 0.713 ± 0.030 | 0.90 / 0.34 | 0.633 | 0.181 |
+
+- Patient-sampling 95% CI width is about 0.10–0.11 for each run, larger than
+  the seed SD.
+- Only 1 of the 18 paired input comparisons has p < 0.05.
+- HBV vs gland volume: +0.024 ± 0.030, not significant.
+- Every CNN is below the radiologist's max PI-RADS on the biopsy-verified
+  subset (0.776).
+- The transferred threshold is unstable: test sensitivity ranges from 0.68 to
+  1.00 across the 12 refits. This is a limitation (D-24.18).
+
+**Official PI-CAI 5 folds** (mean fold AUROC, 3 seeds; not a leaderboard
+result; every research-test patient also sits in one validation fold): full
+bpMRI 0.725 ± 0.015, HBV 0.731 ± 0.013.
 
 ## Blockers
 
@@ -80,7 +104,8 @@ Selection is from development data only; no v2 test results exist yet.
   the lead to log in and accept the terms personally.
 - ProViCNet: released code and checkpoint names conflict with the paper about PI-CAI/UCLA training use. An answer from the authors, or the lead's decision, is needed.
 - ProFound: no weights licence, and PI-CAI is in its pretraining (deferred).
-- Refits and test evaluation of the locked configurations need the lead's
-  approval (D-24.6, D-24.14).
+- ProViCNet author email drafted
+  ([docs/PROVICNET_PROVENANCE_EVIDENCE.md](docs/PROVICNET_PROVENANCE_EVIDENCE.md)),
+  **not sent**. The lead decides whether to send it.
 - The C: drive is 94% full. Large artifacts go on D: (the repository and
   `outputs/` are on D:).

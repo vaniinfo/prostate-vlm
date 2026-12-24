@@ -140,14 +140,38 @@ metrics, calibration, paired tests and run IDs are in
 | HBV | **0.727 ± 0.009** (selected) | 0.715 ± 0.014 |
 
 The protocol-v2 ordering differs from the v1 test ordering above. HBV was
-selected by the pre-declared tolerance rule on development data only. There
-are no v2 test results yet. See
+selected by the pre-declared tolerance rule on development data only. See
 [EXPERIMENT_REGISTRY.md](EXPERIMENT_REGISTRY.md).
+
+### 7.2 Protocol v2: locked final refits on the research test (2026-12-24)
+
+Each of the 12 locked configurations was refitted on the development pool and
+evaluated once. The threshold and Platt calibration were transferred from CV.
+
+| Inputs | Test AUROC (mean ± SD, 3 seeds) | Mean per-run 95% CI width | Biopsy-verified AUROC |
+|---|---|---|---|
+| T2W + HBV + ADC | 0.701 ± 0.014 | 0.109 | 0.647 |
+| T2W | 0.681 ± 0.022 | 0.108 | 0.637 |
+| ADC | 0.715 ± 0.037 | 0.102 | 0.682 |
+| HBV (primary) | 0.713 ± 0.030 | 0.104 | 0.633 |
+
+None of the inputs is reliably better than another, or than gland volume
+(0.688). Test sensitivity at the transferred threshold is unstable (0.68–1.00).
+
+### 7.3 Protocol v2: official PI-CAI folds
+
+Mean fold AUROC over 3 seeds: full bpMRI 0.725 ± 0.015 (epoch 25); HBV
+0.731 ± 0.013 (epoch 22). Separate from the research split and not comparable
+to the leaderboard.
 
 ## 8. Limitations of E1
 
-- **Single seed and single split.** CIs come from the patient bootstrap of the
-  test set, not from training variance.
+- **Single seed and single split (v1).** CIs come from the patient bootstrap of
+  the test set, not from training variance. Protocol v2 adds 3 seeds and 5-fold
+  CV.
+- **Threshold transfer (v2).** A refit on the full pool produces logits on a
+  different scale from the CV fold models, so the CV threshold does not hold
+  its sensitivity on test.
 - **Small validation set.** With 148 patients and 42 positives, best-epoch
   selection on validation AUROC is noisy, so validation estimates are
   optimistic.
