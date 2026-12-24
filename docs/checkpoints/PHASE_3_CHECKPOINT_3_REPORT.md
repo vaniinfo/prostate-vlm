@@ -233,6 +233,25 @@ Local JSON reports (git-ignored): `outputs/reports/e1final_v2_test.json`,
 Lock: `configs/locks/e1cv_v2_final.lock.json`. Decisions: D-24.16 to D-24.19 in
 `DECISIONS.md`.
 
+## 12. Lead review (2026-12-24, D-24.20)
+
+The lead **approved** checkpoint 3.
+
+| Instruction | Response |
+|---|---|
+| Preserve the locked configurations and results; do not select ADC over HBV | Done. Nothing changed. HBV stays primary. |
+| Accept D-24.19 and keep the audit trail | Accepted. The verification evidence stays in the registry, `DECISIONS.md`, and the `git_dirty` field of `e1off_v2_official_folds.json`. |
+| Document threshold instability; prepare a development-only correction | [THRESHOLD_CORRECTION_PROTOCOL.md](../THRESHOLD_CORRECTION_PROTOCOL.md) (proposal: nested CV, methods A/B/C, pre-declared rule; about 9 GPU-h; not run) |
+| External evaluation protocol for review | [EXTERNAL_EVALUATION_PROTOCOL.md](../EXTERNAL_EVALUATION_PROTOCOL.md) (draft v0.1; 4 decisions listed in its §11) |
+| AUROC primary; qualify threshold metrics | `EVALUATION_PROTOCOL.md` §3 updated |
+| ProViCNet blocked; keep the draft email | Unchanged. The draft stays in `PROVICNET_PROVENANCE_EVIDENCE.md` and is not sent. |
+| Prepare the remaining encoder/VLM tasks | [ENCODER_VLM_BENCHMARK_PREPARATION.md](../ENCODER_VLM_BENCHMARK_PREPARATION.md) |
+| No Phase 4; no change to the annotation-text strategy | Unchanged; waiting for the radiologist discussion |
+| Update the limitations, registry and recovery documents | [RESEARCH_LIMITATIONS.md](../RESEARCH_LIMITATIONS.md); registry; STATUS / HANDOFF / NEXT_STEPS |
+
+**Stopped** for approval of the external evaluation protocol. No external image
+has been passed through any model.
+
 ## 11. Git and tests
 
 - **Branch:** `phase-3-checkpoint`, pushed after privacy, licence and history

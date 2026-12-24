@@ -87,11 +87,18 @@ All of these are produced by `classification_report`:
 
 | Metric | Notes |
 |---|---|
-| AUROC, AUPRC | threshold-free; AUPRC depends on prevalence |
+| **AUROC (primary discrimination metric, D-24.20)**, AUPRC | threshold-free; AUPRC depends on prevalence |
 | Sensitivity, specificity, balanced accuracy, precision (= PPV), NPV, F1, confusion matrix | at the threshold chosen on validation (§4) |
 | PPV / NPV at a reference prevalence | Bayes' rule from sensitivity and specificity; default reference 0.51 (external primary) |
 | Calibration curve (10 quantile bins), ECE, Brier score | on calibrated probabilities (Platt scaling fitted on validation) |
 | 95% CIs | patient-level bootstrap, 2,000 resamples (percentile) |
+
+**Threshold-dependent metrics are always qualified** (D-24.20). The CV
+threshold did not hold its sensitivity on the full-pool refits (test
+sensitivity 0.68–1.00, D-24.18). Every table of sensitivity, specificity, PPV
+or NPV must say so. A development-only correction is proposed in
+[THRESHOLD_CORRECTION_PROTOCOL.md](THRESHOLD_CORRECTION_PROTOCOL.md). No
+threshold is ever re-estimated on a test cohort.
 
 **Paired comparisons** on the same cohort and the same patients:
 - `delong_test` gives the AUROC difference with a two-sided p-value.
@@ -281,7 +288,9 @@ file under `outputs/locks/` (local). It contains:
 of these fields differ. A lock cannot be overwritten.
 
 **Status.** No external evaluation has been run, and no lock has been written
-yet.
+yet. The analysis plan is in
+[EXTERNAL_EVALUATION_PROTOCOL.md](EXTERNAL_EVALUATION_PROTOCOL.md) (draft v0.1,
+awaiting the lead's approval).
 
 ## 10. Reporting
 

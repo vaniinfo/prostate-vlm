@@ -328,3 +328,25 @@ over 3 seeds; each refit evaluated once):
 **Compute.** Refits 1.31 GPU-h; official folds 3.46 GPU-h. Peak GPU memory
 about 1 GB.
 
+## 8. After checkpoint 3 (2026-12-24): lead review and preparation
+
+The lead approved checkpoint 3 (D-24.20).
+
+**Prepared for review (nothing run):**
+- [THRESHOLD_CORRECTION_PROTOCOL.md](THRESHOLD_CORRECTION_PROTOCOL.md):
+  development-only nested CV comparing the refit threshold (A), a fold-model
+  ensemble (B) and a threshold-centred ensemble (C), with a pre-declared
+  decision rule.
+- [EXTERNAL_EVALUATION_PROTOCOL.md](EXTERNAL_EVALUATION_PROTOCOL.md):
+  - locked HBV (primary), full bpMRI and gland volume on the locked 750-patient
+    UCLA cohort;
+  - AUROC primary, from the 3-seed ensemble (recommended);
+  - 2 Holm-adjusted comparisons;
+  - subgroups S1–S7 and 5 sensitivity analyses.
+- [ENCODER_VLM_BENCHMARK_PREPARATION.md](ENCODER_VLM_BENCHMARK_PREPARATION.md):
+  MedSigLIP, MedGemma 1.5 and Gemma 3 overlap ("not indicated"), and access
+  steps.
+- [RESEARCH_LIMITATIONS.md](RESEARCH_LIMITATIONS.md): consolidated limitations.
+
+**Stop point:** waiting for approval of the external protocol.
+

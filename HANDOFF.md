@@ -6,8 +6,17 @@
 
 ## Exact resume point
 
-Phase 3, checkpoint 3: **stopped for the lead's review** (approval §12). Done
-and committed:
+Phase 3, after checkpoint 3. Checkpoint 3 was **approved** (D-24.20).
+**Stopped for approval of the external evaluation protocol**
+([docs/EXTERNAL_EVALUATION_PROTOCOL.md](docs/EXTERNAL_EVALUATION_PROTOCOL.md)).
+No external image has been passed through any model.
+
+Prepared, not run:
+- `docs/THRESHOLD_CORRECTION_PROTOCOL.md` (development only, about 9 GPU-h);
+- `docs/ENCODER_VLM_BENCHMARK_PREPARATION.md` (waiting for HF access);
+- `docs/RESEARCH_LIMITATIONS.md`.
+
+Done and committed earlier:
 - the locked configurations (`configs/locks/e1cv_v2_final.lock.json`, D-24.16);
 - 12 final refits, each evaluated once on the research test
   (`e1final_v2`, D-24.18);
@@ -67,19 +76,18 @@ old and new attempts share has identical loss and held-out AUROC.
 
 ## Decisions requiring approval
 
-1. Threshold transfer: accept the instability as a reported limitation, or
-   approve a future protocol fix (CV fold-model ensemble as the final model,
-   or a rank-based threshold). Either fix would need fresh evaluation data.
-2. Accept the docs-only dirty-tree deviation in 3 official runs (D-24.19), or
-   ask for them to be re-run (about 2 GPU-h).
+1. **External evaluation protocol** (v0.1), including its §11 decisions: seed
+   aggregation, volume + CNN, whether the threshold-correction protocol runs
+   first, and the reference prevalences.
+2. Run the threshold-correction protocol (development only, about 9 GPU-h).
 3. ProViCNet: whether to send the drafted author email
    (`docs/PROVICNET_PROVENANCE_EVIDENCE.md`). The agent does not send email.
 4. Restore Hugging Face access (the lead's own account) for MedSigLIP and
    Gemma / MedGemma.
-5. Track B Option B / `TRACK_B_FEASIBILITY_REVIEW.md`, before any Phase 4 work.
+5. Track B Option B / `TRACK_B_FEASIBILITY_REVIEW.md`, before any Phase 4 work,
+   after the lead has talked with the radiologist (D-24.20).
 6. Sequence-fusion study (`docs/FUTURE_SEQUENCE_FUSION.md`), proposal only.
-7. External evaluation of the locked HBV configuration (separate approval).
-8. Merge to `main` (not authorized; pushing `phase-3-checkpoint` is authorized
+7. Merge to `main` (not authorized; pushing `phase-3-checkpoint` is authorized
    after checks).
 
 ## Research safeguards (always)

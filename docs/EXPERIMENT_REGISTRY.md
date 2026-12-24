@@ -398,6 +398,13 @@ were started while documentation edits were uncommitted. Their metadata shows
 
 Aggregate evidence: `docs/checkpoints/phase3_cp3_evidence/official_folds_*.csv`.
 
+**Lead review (2026-12-24, D-24.20).** Checkpoint 3 was approved. D-24.19 was
+accepted. All locked configurations and results are preserved, and ADC is
+**not** selected over HBV on research-test results.
+
 ## External evaluations
 
-None. No external lock has been written yet.
+None. No external lock has been written yet. The draft protocol for review is
+[EXTERNAL_EVALUATION_PROTOCOL.md](EXTERNAL_EVALUATION_PROTOCOL.md). Planned
+evaluations: the locked HBV model (primary), the full-bpMRI comparator, and the
+gland-volume baseline, each run once after approval.

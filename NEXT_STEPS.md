@@ -15,11 +15,12 @@
 | 9 ⛔ | ProViCNet as an independent comparator | provenance clarified (author email drafted, **not sent**) | GPU, ≤ 3 GB | not run (approval §6); literature comparator only |
 | 10 | Final refits and one research-test evaluation per locked configuration, then reference analyses | 7 approved | 1.31 GPU-h | **done** (D-24.18) |
 | 11 | Official PI-CAI folds (full bpMRI at epoch 25; HBV at epoch 22) | 10 | 3.46 GPU-h | **done** (D-24.17, D-24.19) |
-| 11a | **Checkpoint 3 report** | 10, 11 | — | **delivered; waiting for review** |
-| 11b ⛔ | Threshold-transfer fix (fold-ensemble or rank-based threshold): protocol proposal | the lead's review | — | proposal |
-| 12 ⛔ | MedSigLIP benchmark; Gemma 3 vs MedGemma 1.5 pilot (50 patients, with text-only and shuffled-image controls) | the lead restores HF access | GPU | blocked |
-| 13 ⛔ | Track B Option B → Phase 4 | the lead's review of `TRACK_B_OPTION_B_SUMMARY.md` | — | proposal only |
-| 14 ⛔ | External evaluation of the locked configuration | separate approval | GPU | prohibited for now |
+| 11a | Checkpoint 3 report | 10, 11 | — | done; approved (D-24.20) |
+| 11c | External evaluation protocol, threshold-correction protocol, encoder/VLM preparation, limitations | 11a | — | **delivered; waiting for review** |
+| 11b ⛔ | Run the threshold-correction protocol (development-only nested CV; `docs/THRESHOLD_CORRECTION_PROTOCOL.md`) | approval | about 9 GPU-h | proposal |
+| 12 ⛔ | MedSigLIP development-CV benchmark; MedGemma 1.5 vs Gemma 3 pilot (`docs/ENCODER_VLM_BENCHMARK_PREPARATION.md`) | the lead restores HF access | GPU, about 2–3 h | blocked; prepared |
+| 13 ⛔ | Track B Option B → Phase 4; annotation-text strategy unchanged | the lead's discussion with the radiologist, then review | — | on hold (D-24.20) |
+| 14 ⛔ | External evaluation, run once, per `docs/EXTERNAL_EVALUATION_PROTOCOL.md` (script → development check → cache → lock → run) | approval of the protocol and its §11 decisions | GPU < 1 h, CPU about 30 min | **next after approval** |
 | 15 | Coordinate `origin/codex-dev` with its student, using [docs/STUDENT_HANDOFF_PROTOCOL_V2.md](docs/STUDENT_HANDOFF_PROTOCOL_V2.md) | — | — | for the lead |
 | 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized | — | — | pushed at checkpoint 3 |
 

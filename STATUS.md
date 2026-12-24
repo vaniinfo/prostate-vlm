@@ -4,10 +4,13 @@
 **Branch:** `phase-3-checkpoint`. Latest commit: see `git log -1`. GitHub is at
 `a58fbd9`; later commits are local until the next approved push. `main` is at
 `7b29e62` (not merged, by decision).
-**Current phase:** Phase 3, checkpoint 3. The 12 locked final refits have
-each been evaluated once on the research test set, and the official-fold runs
-(6) are done. **Stopped for the lead's review** (approval §12). External
-evaluation and Phase 4 are not authorized.
+**Current phase:** Phase 3, after checkpoint 3. Checkpoint 3 was **approved**
+(D-24.20).
+
+The external evaluation protocol, the threshold-correction protocol and the
+encoder/VLM preparation are written. **Stopped for approval of the external
+evaluation protocol.** No external image has been passed through any model.
+Phase 4 is not authorized.
 
 Aggregate numbers only. Patient-level files stay local and git-ignored.
 
@@ -24,7 +27,7 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | 3C Frozen pretrained encoders | OpenCLIP and BiomedCLIP done. ProViCNet prepared but **not run** (training overlap with PI-CAI/UCLA unresolved). ProFound deferred. MedSigLIP blocked (access). |
 | 3D Gemma / MedGemma pilot | Blocked (Hugging Face access) |
 | Track B review | Done; Option B (revise) provisionally approved; Phase 4 not authorized |
-| External evaluation | Not started; prohibited until approved |
+| External evaluation | Protocol drafted ([docs/EXTERNAL_EVALUATION_PROTOCOL.md](docs/EXTERNAL_EVALUATION_PROTOCOL.md)); **waiting for approval**; nothing run |
 | Phase 4 | Not started; not authorized |
 
 ## Experiments
@@ -98,7 +101,14 @@ Selection was made from development data only, before any v2 test result.
 result; every research-test patient also sits in one validation fold): full
 bpMRI 0.725 ± 0.015, HBV 0.731 ± 0.013.
 
+**Primary metric:** AUROC. Threshold-dependent metrics are unreliable
+(D-24.18) and always qualified. All limitations:
+[docs/RESEARCH_LIMITATIONS.md](docs/RESEARCH_LIMITATIONS.md).
+
 ## Blockers
+
+- **External evaluation:** waiting for the lead's approval of the protocol,
+  including the 4 decisions in its §11.
 
 - Hugging Face token invalid. MedSigLIP, Gemma 3 4B and MedGemma 1.5 4B need
   the lead to log in and accept the terms personally.
