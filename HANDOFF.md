@@ -78,8 +78,9 @@ old and new attempts share has identical loss and held-out AUROC.
 1. Approve the locked final configurations before any further research-test
    evaluation. They will be presented at the next checkpoint.
 2. Official-fold runs, after the CV selection is approved.
-3. ProViCNet development-only experiments, if the preparation checks pass
-   (see `docs/PROVICNET_PREPARATION.md`).
+3. ProViCNet: the overlap check failed (PI-CAI/UCLA training use unresolved).
+   Either contact the authors first or approve a development-only run with
+   every result labelled (see `docs/PROVICNET_PREPARATION.md` §5, §8).
 4. Restore Hugging Face access (the lead's own account) for MedSigLIP and
    Gemma / MedGemma.
 5. The Track B detailed proposal, before any Phase 4 work.

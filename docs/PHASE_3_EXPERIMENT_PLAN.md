@@ -122,7 +122,7 @@ finding on v1 and CLIP results; before any v2 test evaluation).
 | Encoder | Input | Status / blocker |
 |---|---|---|
 | ProFound (3D, prostate MRI SSL) | 3D native multisequence | weights via a SharePoint link; licence Apache-2.0; check pretraining overlap with PI-CAI and the external dataset |
-| ProViCNet (2D, prostate mpMRI) | 9 slices as channels per sequence | MIT; HF `pimed/ProViCNet`; check pretraining overlap |
+| ProViCNet (2D, prostate mpMRI) | 3 consecutive axial slices per sequence, 448 px, gland z-score (see [PROVICNET_PREPARATION.md](PROVICNET_PREPARATION.md); corrected 2026-12-24) | Code MIT, weights MIT via model card only. **Not run:** PI-CAI/UCLA training overlap UNKNOWN (paper says excluded; released code and checkpoint names suggest PI-CAI `inner_train` and UCLA `train` were included). Awaiting the lead's decision. |
 | Triad (3D MRI) | 3D | **pretrained on most public prostate sets**: not usable for the external dataset if it was included; overlap must be checked first |
 | MedSigLIP-448, BiomedCLIP (2D) | RGB-mapped slices, slice embeddings pooled | MedSigLIP is gated (HAI-DEF) |
 

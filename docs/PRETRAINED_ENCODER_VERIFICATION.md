@@ -192,6 +192,14 @@ previously evaluated on PI-CAI.**
      does not change the overlap classification. We do not record case
      identifiers in this repository.
 
+*Update 2026-12-24:* the classification above is downgraded to **UNKNOWN
+(conflicting evidence)** for PI-CAI and UCLA. The released code has an unused
+`read_data.prep_for_training()` that combines Stanford + PI-CAI + UCLA training
+splits, and the released checkpoints carry internal names `…_All_…` /
+`AllDatasetPosToken_Fusion_04_…`. See
+[PROVICNET_PREPARATION.md](PROVICNET_PREPARATION.md) §5. We are waiting for the
+authors to clarify.
+
 ### 1.10 Overlap with TCIA Prostate-MRI-US-Biopsy (UCLA)
 
 **Classification: EXCLUDED from MRI network training (author-stated). The model
@@ -448,6 +456,34 @@ labels).**
     24 GB with AMP and, if needed, gradient checkpointing.
   - ProFound-ViT (ViT-B 3D) would be heavier, but its weights do not appear to
     be released.
+
+### 2.14 Status decision (2026-12-24): ProFound DEFERRED
+
+**What we decided.** ProFound is **deferred**. It will not be prepared or
+evaluated in Phase 3.
+
+**Why.**
+1. **No licence for the weights.** The code is Apache-2.0, but no licence is
+   stated for the weights (§2.7, blocker B7).
+2. **It was pre-trained on our data.** PI-CAI public is confirmed in its
+   self-supervised pre-training (§2.9). That includes our development data and
+   our research-test data. Overlap with UCLA is unknown (§2.10).
+
+**Rules while it is deferred.**
+- Do **not** download, load or run its weights. This covers the SharePoint
+  folders in §2.6.
+- ProFound stays in the literature review and the model comparison as a
+  literature comparator only. We quote its published results with the
+  pre-training caveat.
+- If the authors clarify the weights licence (and ideally the TCIA-863
+  collections), a **separate, overlap-aware evaluation** may be proposed for
+  approval. Its PI-CAI results could never be called held-out from the
+  encoder.
+
+The prostate-specific encoder we are preparing instead is ProViCNet. See
+[PROVICNET_PREPARATION.md](PROVICNET_PREPARATION.md) for its licence, code
+review, pinned and verified weights, overlap re-assessment and the proposed
+development-only experiment.
 
 ---
 

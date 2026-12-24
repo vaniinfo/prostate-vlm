@@ -10,9 +10,9 @@
 | 4 | Exploratory late fusion and learning curve (part of 2) | 1 | CPU | script ready |
 | 5 | Record the selection and the locked configurations in the registry; commit **before** any test evaluation | 2 | — | — |
 | 6 | Update PHASE_3_SUMMARY, BASELINE_MODELS, registry and the onboarding Module 15 `TODO(results)` table | 2, 3, 5 | — | — |
-| 7 | **Checkpoint report for review** (exec summary, detailed report, evidence package) | 2–6, 8, 9 | — | — |
-| 8 | ProViCNet preparation checks (licence, code review, pinned revision, checksums, overlap, preprocessing) | — | CPU / network | in progress |
-| 9 | ProViCNet development-only frozen-encoder probe (same 5 folds; no test, no external) | 8 passes | GPU, ~1 h (estimate) | after 1 |
+| 7 | **Checkpoint report for review** (exec summary, detailed report, evidence package) | 2–6, 8 | — | — |
+| 8 | ProViCNet preparation checks (licence, code review, pinned revision, checksums, overlap, preprocessing) | — | CPU / network | done: check 5 (overlap) blocked |
+| 9 ⛔ | ProViCNet development-only frozen-encoder probe (same 5 folds; no test, no external; every result labelled "training overlap unresolved") | the lead decides: ask the authors first, or run labelled | GPU, ≤ 3 GB, ~15–30 min embedding (estimate) | waiting for decision |
 | 10 ⛔ | Final refits and one research-test evaluation per locked configuration, then reference analyses | 7 approved | GPU, ~12 × 8–15 min | — |
 | 11 ⛔ | Official PI-CAI folds (combined input, fixed epoch = median CV epoch) | 7 approved | GPU, ~1 h per seed | — |
 | 12 ⛔ | MedSigLIP benchmark; Gemma 3 vs MedGemma 1.5 pilot (50 patients, with text-only and shuffled-image controls) | the lead restores HF access | GPU | blocked |

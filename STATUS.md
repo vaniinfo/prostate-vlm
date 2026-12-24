@@ -19,7 +19,7 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | 3A Evaluation framework | Done |
 | 3B-1 First CNN baseline (E1, protocol v1) | Done; reproducibility verified bitwise |
 | **3B-2 Multi-seed CNN, protocol v2** | **Running**: 2 of 12 runs done, 3 running, 7 queued |
-| 3C Frozen pretrained encoders | OpenCLIP and BiomedCLIP done. ProViCNet in preparation. ProFound deferred. MedSigLIP blocked (access). |
+| 3C Frozen pretrained encoders | OpenCLIP and BiomedCLIP done. ProViCNet prepared but **not run** (training overlap with PI-CAI/UCLA unresolved). ProFound deferred. MedSigLIP blocked (access). |
 | 3D Gemma / MedGemma pilot | Blocked (Hugging Face access) |
 | Track B review | Done; Option B (revise) provisionally approved; Phase 4 not authorized |
 | External evaluation | Not started; prohibited until approved |
@@ -38,7 +38,7 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | Final refits and one test evaluation per configuration | Waiting for the locked configurations **and the lead's approval** | — |
 | Official PI-CAI folds | Waiting for approval of the CV selection | — |
 | Gland-volume development analysis | Script ready, dry-run checked; runs after the queue finishes | `scripts/gland_volume_dev_analysis.py` |
-| ProViCNet frozen encoder | Preparation checks in progress | `docs/PROVICNET_PREPARATION.md` (when done) |
+| ProViCNet frozen encoder | Prepared (licence, code review, pinned revisions, checksums all verified). **Not run:** the overlap check is blocked. | [docs/PROVICNET_PREPARATION.md](docs/PROVICNET_PREPARATION.md) |
 
 **Live queue state:** `python scripts/run_queue.py status --spec configs/queues/e1cv_v2.json`
 (machine-readable: `outputs/queue/e1cv_v2.status.json`).
@@ -74,6 +74,7 @@ These are single-seed numbers; no selection is made from them.
 
 - Hugging Face token invalid. MedSigLIP, Gemma 3 4B and MedGemma 1.5 4B need
   the lead to log in and accept the terms personally.
+- ProViCNet: released code and checkpoint names conflict with the paper about PI-CAI/UCLA training use. An answer from the authors, or the lead's decision, is needed.
 - ProFound: no weights licence, and PI-CAI is in its pretraining (deferred).
 - The CV code cannot resume a run; the queue restarts interrupted runs from
   the beginning, which is deterministic.
