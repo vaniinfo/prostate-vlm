@@ -402,6 +402,23 @@ Aggregate evidence: `docs/checkpoints/phase3_cp3_evidence/official_folds_*.csv`.
 accepted. All locked configurations and results are preserved, and ADC is
 **not** selected over HBV on research-test results.
 
+## External evaluation v1: preparation (2026-12-24; no inference)
+
+Protocol: [EXTERNAL_EVALUATION_PROTOCOL.md](EXTERNAL_EVALUATION_PROTOCOL.md)
+v0.2 (lead decisions recorded as D-24.22). **No model has been run on any
+external image, and no external outcome has been analysed.**
+
+| Step | Result |
+|---|---|
+| Mask-source comparability (§4.1, criteria committed in `30c7aca` before computing; label-free) | PI-CAI AI mask vs reported volume: Spearman 0.888, median ratio 0.93, IQR of log ratio 0.31 (n = 1,014). UCLA semi-automatic mask vs reported: Spearman 0.999, median ratio 1.000, 99.4% within 5% (n = 952). **C4 triggered:** the UCLA reported volume is derived from the same segmentation, so comparability is **not established**. The combined predictor is **omitted** (D-24.23). |
+| Development-only 3-seed ensemble check (§3.1) | Pooled CV OOF AUROC, HBV: per-seed 0.719 / 0.727 / 0.700 (mean 0.715); ensemble **0.745**. Full bpMRI: per-seed mean 0.695; ensemble **0.720**. Descriptive; the ensemble stays secondary. |
+| External `ds2` cache, built twice | 1,016 exams. `images.npy` sha256 `fb0a1ec5784fa82d…`, `index.json` `29f7b61617d9eb5b…`. **Identical** across builds. All exams of the 4 locked cohorts are present. |
+| Checkpoint reproducibility | Each of the 6 `final.pt` files reloaded and predicted 64 development exams twice: identical outputs. Channels, threshold and Platt in each checkpoint equal the CV run. The research test set was **not** re-scored. |
+| Statistics engine | `src/prostate_vlm/evaluation/external_analysis.py`: 6 unit tests on synthetic data, plus a full dry run on development OOF logits (HBV mean per-seed pooled OOF AUROC 0.715, CI of mean 0.685–0.746). |
+| Pipeline rehearsal | Post-inference analysis run end to end on the external cohort structure with **random scores** (no model output; no metric printed or saved). 0 unscored exams. |
+| Subgroup sizes (primary cohort, counts only) | S3 1.5 T: 25; S4 non-Siemens: 15; S5 2D T2W: 18; S6 systematic only: 15 (fusion + systematic 649, fusion only 86); S7 91–180 days: 48; S2 volume tertiles 362 / 227 / 161. Several will fall under the ≥ 20-per-class rule (counts only). |
+| Write-once lock | **Not written.** Waiting for the lead's approval (`evaluate_external.py lock --approval <id>`). |
+
 ## External evaluations
 
 None. No external lock has been written yet. The draft protocol for review is
