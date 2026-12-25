@@ -1,7 +1,7 @@
 # Threshold-correction protocol (development only): PROPOSAL
 
-**Status:** proposal for the lead's review (2026-12-24). Nothing here has been
-run.
+**Status:** **approved** by the lead (2026-12-24), with amendment 1 below
+(D-24.21). Amendment 1 was committed before any nested run started.
 
 **Scope:** the operating-point problem recorded in D-24.18. Locked models,
 thresholds and results are **not** changed.
@@ -142,3 +142,46 @@ any run.
 1. Run this protocol (about 9 GPU-h, development only).
 2. Whether a selected method may be added to the external protocol as a
    secondary operating point.
+
+## Amendment 1 (2026-12-24, before any run; D-24.21)
+
+The lead approved the experiment with this condition: "threshold estimation,
+model fitting and method selection do not use the corresponding outer
+validation fold." The original §3 fixed the epoch at the full-CV e*, which had
+been chosen with every fold, including the outer one. To meet the condition:
+
+1. **The epoch is re-selected inside the inner CV.** Inner models train for the
+   full 40-epoch schedule and record logits after every epoch. e_in is chosen by
+   the locked rule (argmax of the 3-epoch moving average of the mean inner-fold
+   AUROC) on the inner OOF only. Method A then uses the stored CV model of the
+   outer fold at epoch e_in, taken from `oof_logits_by_epoch.npy`. That model
+   was trained only on the outer-training folds, with the same 40-epoch
+   schedule.
+2. **Leakage guards.**
+   - The nested code raises an error if any outer-fold patient is in inner
+     training or inner held-out data.
+   - Outer labels are not passed to training.
+   - The analysis script checks again that no outer rows are in the inner data.
+3. **Decision per configuration.** The §4 rule is applied separately to HBV
+   and to full bpMRI, because each is a separate locked model in the external
+   protocol. If they disagree, both outcomes are reported.
+4. **Integrity check.** For each configuration and seed, CV fold 0 is retrained
+   (`verify-fold`). Its held-out logits must equal the stored OOF logits at every
+   epoch (bitwise, or max |diff| ≤ 1e-5). If any check fails, the method
+   comparison for that configuration is withheld.
+5. **Secondary: volume + CNN.** This was added for the external-protocol
+   decision. In each replicate, a logistic regression on [gland volume, CNN
+   logit] is fitted on the inner OOF and applied to the outer fold, using A
+   logits and B logits. It is compared with volume alone and with CNN alone.
+   - **Development feasibility:** the mean of AUROC(combined, A) − AUROC(volume)
+     is > 0, and the difference is positive in ≥ 10 of 15 HBV replicates.
+6. **Compute.** Inner models train for 40 epochs instead of e* + 1. The new
+   estimate is about 15 GPU-h: 30 nested jobs plus 6 checks, with up to 3 in
+   parallel.
+
+**Committed before any run:**
+- code: `src/prostate_vlm/training/nested.py`, the `train_cnn_cv.py` stages
+  `nested` and `verify-fold`;
+- analysis: `scripts/threshold_correction_report.py`;
+- queue: `configs/queues/e1nest_v1.json`.
+

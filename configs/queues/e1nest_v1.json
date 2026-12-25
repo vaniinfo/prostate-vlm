@@ -1,0 +1,441 @@
+{
+ "name": "e1nest_v1",
+ "description": "Threshold-correction protocol (development only; D-24.21): 6 integrity checks (retrain CV fold 0, compare with stored OOF logits), then nested CV for HBV and full bpMRI, seeds 42/43/44, outer folds 0-4. Inner models are trained on 3 of the 4 outer-training folds; the outer fold is never used for training, epoch selection, thresholds or calibration.",
+ "max_parallel": 3,
+ "min_free_gpu_gb": 4.0,
+ "log_dir": "outputs/logs_nested",
+ "jobs": [
+  {
+   "id": "e1verify-cnn3d-hbv-s42-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "verify-fold",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--fold",
+    "0",
+    "experiment.name=e1verify-cnn3d-hbv-s42-f0"
+   ]
+  },
+  {
+   "id": "e1verify-cnn3d-hbv-s43-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "verify-fold",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--fold",
+    "0",
+    "experiment.name=e1verify-cnn3d-hbv-s43-f0"
+   ]
+  },
+  {
+   "id": "e1verify-cnn3d-hbv-s44-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "verify-fold",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--fold",
+    "0",
+    "experiment.name=e1verify-cnn3d-hbv-s44-f0"
+   ]
+  },
+  {
+   "id": "e1verify-cnn3d-t2w-hbv-adc-s42-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "verify-fold",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "--fold",
+    "0",
+    "experiment.name=e1verify-cnn3d-t2w-hbv-adc-s42-f0"
+   ]
+  },
+  {
+   "id": "e1verify-cnn3d-t2w-hbv-adc-s43-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "verify-fold",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "--fold",
+    "0",
+    "experiment.name=e1verify-cnn3d-t2w-hbv-adc-s43-f0"
+   ]
+  },
+  {
+   "id": "e1verify-cnn3d-t2w-hbv-adc-s44-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "verify-fold",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "--fold",
+    "0",
+    "experiment.name=e1verify-cnn3d-t2w-hbv-adc-s44-f0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s42-o0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--outer-fold",
+    "0",
+    "experiment.name=e1nest-cnn3d-hbv-s42-o0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s42-o1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--outer-fold",
+    "1",
+    "experiment.name=e1nest-cnn3d-hbv-s42-o1"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s42-o2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--outer-fold",
+    "2",
+    "experiment.name=e1nest-cnn3d-hbv-s42-o2"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s42-o3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--outer-fold",
+    "3",
+    "experiment.name=e1nest-cnn3d-hbv-s42-o3"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s42-o4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--outer-fold",
+    "4",
+    "experiment.name=e1nest-cnn3d-hbv-s42-o4"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s43-o0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--outer-fold",
+    "0",
+    "experiment.name=e1nest-cnn3d-hbv-s43-o0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s43-o1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--outer-fold",
+    "1",
+    "experiment.name=e1nest-cnn3d-hbv-s43-o1"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s43-o2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--outer-fold",
+    "2",
+    "experiment.name=e1nest-cnn3d-hbv-s43-o2"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s43-o3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--outer-fold",
+    "3",
+    "experiment.name=e1nest-cnn3d-hbv-s43-o3"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s43-o4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--outer-fold",
+    "4",
+    "experiment.name=e1nest-cnn3d-hbv-s43-o4"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s44-o0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--outer-fold",
+    "0",
+    "experiment.name=e1nest-cnn3d-hbv-s44-o0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s44-o1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--outer-fold",
+    "1",
+    "experiment.name=e1nest-cnn3d-hbv-s44-o1"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s44-o2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--outer-fold",
+    "2",
+    "experiment.name=e1nest-cnn3d-hbv-s44-o2"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s44-o3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--outer-fold",
+    "3",
+    "experiment.name=e1nest-cnn3d-hbv-s44-o3"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-hbv-s44-o4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--outer-fold",
+    "4",
+    "experiment.name=e1nest-cnn3d-hbv-s44-o4"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s42-o0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "--outer-fold",
+    "0",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s42-o0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s42-o1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "--outer-fold",
+    "1",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s42-o1"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s42-o2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "--outer-fold",
+    "2",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s42-o2"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s42-o3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "--outer-fold",
+    "3",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s42-o3"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s42-o4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "--outer-fold",
+    "4",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s42-o4"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s43-o0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "--outer-fold",
+    "0",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s43-o0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s43-o1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "--outer-fold",
+    "1",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s43-o1"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s43-o2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "--outer-fold",
+    "2",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s43-o2"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s43-o3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "--outer-fold",
+    "3",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s43-o3"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s43-o4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "--outer-fold",
+    "4",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s43-o4"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s44-o0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "--outer-fold",
+    "0",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s44-o0"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s44-o1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "--outer-fold",
+    "1",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s44-o1"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s44-o2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "--outer-fold",
+    "2",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s44-o2"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s44-o3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "--outer-fold",
+    "3",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s44-o3"
+   ]
+  },
+  {
+   "id": "e1nest-cnn3d-t2w-hbv-adc-s44-o4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "nested",
+    "--cv-run",
+    "outputs/runs/20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "--outer-fold",
+    "4",
+    "experiment.name=e1nest-cnn3d-t2w-hbv-adc-s44-o4"
+   ]
+  }
+ ]
+}

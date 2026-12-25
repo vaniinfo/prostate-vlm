@@ -11,8 +11,12 @@
     python scripts/train_cnn_cv.py final --cv-run outputs/runs/<cv_run_id> \
         final.evaluate_test=true
 
-The final stage reads channels, seed and config from the CV run, so the two
-stages cannot drift apart. Checks GPU memory first; never stops other services.
+    # threshold-correction protocol (development only; D-24.21)
+    python scripts/train_cnn_cv.py nested --cv-run outputs/runs/<cv_run_id> --outer-fold 0
+    python scripts/train_cnn_cv.py verify-fold --cv-run outputs/runs/<cv_run_id> --fold 0
+
+The final, nested and verify-fold stages read channels, seed and config from
+the CV run, so the stages cannot drift apart. Checks GPU memory first; never stops other services.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ import yaml
 
 from prostate_vlm.experiments.run import ExperimentRun
 from prostate_vlm.training.cv import run_cv, run_final, run_official
+from prostate_vlm.training.nested import run_nested_outer_fold, run_verify_fold
 from prostate_vlm.utils.config import load_config
 from prostate_vlm.utils.environment import collect_environment
 from prostate_vlm.utils.log import setup_logging
@@ -56,26 +61,35 @@ def _apply(cfg: dict, overrides: list[str]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("stage", choices=["cv", "final", "official"])
+    ap.add_argument("stage", choices=["cv", "final", "official", "nested", "verify-fold"])
     ap.add_argument("--epoch", type=int, help="fixed epoch (stage official)")
     ap.add_argument("--config", default="configs/cv_cnn3d.yaml")
-    ap.add_argument("--cv-run", help="CV run directory (stage final)")
+    ap.add_argument("--cv-run", help="CV run directory (stages final, nested, verify-fold)")
+    ap.add_argument("--outer-fold", type=int, help="outer fold (stage nested)")
+    ap.add_argument("--fold", type=int, help="CV fold to retrain (stage verify-fold)")
     ap.add_argument("overrides", nargs="*", help="key=value overrides")
     args = ap.parse_args()
 
     cv_res = None
-    if args.stage == "final":
+    if args.stage in ("final", "nested", "verify-fold"):
         if not args.cv_run:
-            raise SystemExit("--cv-run is required for the final stage")
+            raise SystemExit(f"--cv-run is required for the {args.stage} stage")
         cv_dir = Path(args.cv_run)
         cfg = yaml.safe_load((cv_dir / "config.yaml").read_text(encoding="utf-8"))
-        allowed = {"final.evaluate_test", "experiment.name"}
+        allowed = (
+            {"final.evaluate_test", "experiment.name"}
+            if args.stage == "final"
+            else {"experiment.name"}
+        )
         bad = [o for o in args.overrides if o.split("=", 1)[0] not in allowed]
         if bad:
             raise SystemExit(f"final stage only accepts overrides of {sorted(allowed)}: {bad}")
         cfg = _apply(cfg, args.overrides)
         if not any(o.startswith("experiment.name=") for o in args.overrides):
-            cfg["experiment"]["name"] = cfg["experiment"]["name"].replace("e1cv-", "e1final-")
+            prefix = {"final": "e1final-", "nested": "e1nest-", "verify-fold": "e1verify-"}
+            cfg["experiment"]["name"] = cfg["experiment"]["name"].replace(
+                "e1cv-", prefix[args.stage]
+            )
         cv_res = json.loads((cv_dir / "results" / "results.json").read_text(encoding="utf-8"))
         cv_res["run_id"] = cv_dir.name
     else:
@@ -99,6 +113,17 @@ def main() -> None:
         res = run_official(cfg, run, args.epoch)
         out = {k: res[k] for k in ("experiment", "channels", "seed", "fixed_epoch")}
         out["mean_fold_auroc"] = res["mean_fold_auroc"]
+    elif args.stage == "nested":
+        if args.outer_fold is None:
+            raise SystemExit("--outer-fold is required for the nested stage")
+        res = run_nested_outer_fold(cfg, run, args.outer_fold)
+        out = {k: res[k] for k in ("experiment", "channels", "seed", "outer_fold")}
+    elif args.stage == "verify-fold":
+        if args.fold is None:
+            raise SystemExit("--fold is required for the verify-fold stage")
+        res = run_verify_fold(cfg, run, Path(args.cv_run), args.fold)
+        out = {k: res[k] for k in ("experiment", "seed", "fold", "bitwise_identical")}
+        out["max_abs_diff"] = res["max_abs_diff"]
     elif args.stage == "cv":
         res = run_cv(cfg, run)
         out = {k: res[k] for k in ("experiment", "channels", "seed", "selected_epoch")}
