@@ -1,0 +1,189 @@
+{
+ "name": "e1fold_v1",
+ "description": "HBV method C deployment (D-24.25; lead approval of checkpoint 4): retrain the 5 CV fold models per seed (42/43/44) to the CV-selected epoch with weights saved; held-out logits at every epoch must reproduce the stored OOF logits (bitwise or <= 1e-5); each saves its own sensitivity-0.90 threshold on its held-out fold. Development data only.",
+ "max_parallel": 3,
+ "min_free_gpu_gb": 4.0,
+ "log_dir": "outputs/logs_fold",
+ "jobs": [
+  {
+   "id": "e1fold-cnn3d-hbv-s42-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--fold",
+    "0",
+    "experiment.name=e1fold-cnn3d-hbv-s42-f0"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s42-f1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--fold",
+    "1",
+    "experiment.name=e1fold-cnn3d-hbv-s42-f1"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s42-f2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--fold",
+    "2",
+    "experiment.name=e1fold-cnn3d-hbv-s42-f2"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s42-f3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--fold",
+    "3",
+    "experiment.name=e1fold-cnn3d-hbv-s42-f3"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s42-f4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "--fold",
+    "4",
+    "experiment.name=e1fold-cnn3d-hbv-s42-f4"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s43-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--fold",
+    "0",
+    "experiment.name=e1fold-cnn3d-hbv-s43-f0"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s43-f1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--fold",
+    "1",
+    "experiment.name=e1fold-cnn3d-hbv-s43-f1"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s43-f2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--fold",
+    "2",
+    "experiment.name=e1fold-cnn3d-hbv-s43-f2"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s43-f3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--fold",
+    "3",
+    "experiment.name=e1fold-cnn3d-hbv-s43-f3"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s43-f4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "--fold",
+    "4",
+    "experiment.name=e1fold-cnn3d-hbv-s43-f4"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s44-f0",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--fold",
+    "0",
+    "experiment.name=e1fold-cnn3d-hbv-s44-f0"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s44-f1",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--fold",
+    "1",
+    "experiment.name=e1fold-cnn3d-hbv-s44-f1"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s44-f2",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--fold",
+    "2",
+    "experiment.name=e1fold-cnn3d-hbv-s44-f2"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s44-f3",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--fold",
+    "3",
+    "experiment.name=e1fold-cnn3d-hbv-s44-f3"
+   ]
+  },
+  {
+   "id": "e1fold-cnn3d-hbv-s44-f4",
+   "cmd": [
+    "scripts/train_cnn_cv.py",
+    "fold-model",
+    "--cv-run",
+    "outputs/runs/20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "--fold",
+    "4",
+    "experiment.name=e1fold-cnn3d-hbv-s44-f4"
+   ]
+  }
+ ]
+}
