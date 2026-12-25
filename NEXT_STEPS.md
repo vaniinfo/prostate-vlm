@@ -33,6 +33,8 @@
 | 14g ⛔ | Formal searches (Embase, Scopus, WoS, IEEE, ACL), full texts (Belue & Turkbey 2022; Rouvière 2023; Cavallo 2026; Shafaie 2026), dual screening, OSF registration | lead's choice of reviews; institutional access | — | proposal |
 | 14h | S01 protocol draft v0.1 (research questions, literature comparison, protocol, matrix, dataset requirements, statistics, compute, outline) | lead instruction | — | **delivered; waiting for protocol review** (D-24.31) |
 | 14i ⛔ | S01 gates G1–G7: licence checks, HF access, development-CV runs and locks, research-test looks, UCLA look for new arms, UCSF steps, ProViCNet | G0 approval | ~1–3 GPU-h; UCSF ~2–3.5 TB on D: | proposal |
+| 14j | S02 benchmark protocol draft v0.1 (benchmark, reference requirements, samples, matrix, statistics, governance, annotation plan, literature) | lead instruction | — | **delivered; waiting for approval** (D-24.32) |
+| 14k ⛔ | S02 gates G1–G6: HF access and provenance, generator on synthetic data, radiologists and permissions, G4 pilot (replaces 3E), freeze, benchmark run | G0 approval | ~12–25 GPU-h (primary pair); ~25 h per reader | proposal |
 | 15 | Coordinate `origin/codex-dev` with its student, using [docs/STUDENT_HANDOFF_PROTOCOL_V2.md](docs/STUDENT_HANDOFF_PROTOCOL_V2.md) | — | — | for the lead |
 | 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized | — | — | pushed at checkpoint 5 |
 

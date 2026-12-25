@@ -25,6 +25,11 @@ draft v0.1 (D-24.31) in
 [docs/research/studies/S01_cross_institutional_generalization/](docs/research/studies/S01_cross_institutional_generalization/).
 Nothing run; UCLA not re-scored; UCSF unopened.
 
+**Also waiting for approval (2026-12-25, documentation only):** S02 benchmark
+protocol draft v0.1 (D-24.32) in
+[docs/research/studies/S02_visual_understanding/](docs/research/studies/S02_visual_understanding/).
+No inference on clinical images.
+
 **External evaluation v1 done, once** (protocol v0.3, 22 write-once locks).
 - HBV AUROC **0.579 ± 0.033** [0.542, 0.613], against 0.713 on the PI-CAI
   research test.
