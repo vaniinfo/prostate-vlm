@@ -2,11 +2,11 @@
  "name": "external_eval_v1",
  "status": "DRAFT manifest; the write-once lock is created only after the lead's approval",
  "protocol": "docs/EXTERNAL_EVALUATION_PROTOCOL.md",
- "protocol_sha256": "727ab9e222126ad6288b210a3ed1c166604e732022420a4b0f14715c18df93e4",
- "code_commit": "1417ce61e3b4f0543fed83f7ac3fa67a3d934444",
+ "protocol_sha256": "b67409c87020702746a90c62ce261a52057caffc081e02968f84addfb20f867b",
+ "code_commit": "daf0583d990d4353a260dfd06ecc2676485fc1af",
  "code_dirty_at_manifest": false,
- "script_sha256": "1bc295a2768d6beda1653f282878bd187cc366bc951ac1dd22707fabb62f8571",
- "engine_sha256": "559ddaa5de41f077de06b5b8e0cc0a87ba2f6abc56ee93dd0b4c2e488fefa62a",
+ "script_sha256": "a8b8bdaf385d63c1c267bbcd083593314c6706434ca1a24fca8bd2b3466ca8ef",
+ "engine_sha256": "c4b4ae383712bdf6590c82d0fae9e11d86b34ef39368b53d5d479f48de6c3efe",
  "models": {
   "hbv": [
    {
@@ -84,6 +84,164 @@
     }
    }
   ]
+ },
+ "method_c": {
+  "config": "hbv",
+  "status": "pre-specified secondary analysis (D-24.25); distinct ensemble predictor, not a recalibrated threshold for the final refit; A stays the original comparator",
+  "score": "per seed: mean over the 5 CV fold models of (logit_f - t_f)",
+  "t_f": "fold model's own sensitivity-0.90 threshold on its held-out fold (dev only)",
+  "flag": "score > 0",
+  "reported": "AUROC (mean +/- SD over seeds, CI of mean), sensitivity, specificity, PPV, NPV, scenario PPV/NPV with CIs; C - A differences descriptive only",
+  "models": {
+   "42": [
+    {
+     "fold": 0,
+     "run": "20261225-132634_e1fold-cnn3d-hbv-s42-f0_c9272a125d6b",
+     "checkpoint_sha256": "fe5cae14c12198320d280e22a5d441d2133efe7ea547badd7449a815b9e611a5",
+     "epoch": 22,
+     "fold_threshold_logit": -0.734375,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "run": "20261225-132655_e1fold-cnn3d-hbv-s42-f1_435bb649f4f1",
+     "checkpoint_sha256": "a8f56017def2f0b2fc530e6455ef41cf3f154c5afb227943793b3b50d333f571",
+     "epoch": 22,
+     "fold_threshold_logit": -3.4375,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "run": "20261225-132715_e1fold-cnn3d-hbv-s42-f2_d34703c4f265",
+     "checkpoint_sha256": "857dba5eb1538f02438b33ee3c9abd1e4b97f268e8301cbb0642f0e0f4ada774",
+     "epoch": 22,
+     "fold_threshold_logit": -1.3671875,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "run": "20261225-133105_e1fold-cnn3d-hbv-s42-f3_c699a943772b",
+     "checkpoint_sha256": "b9b3d50d91d2b7359f332ea30977f726aedf49163904a03e7ff3f10f8892fc44",
+     "epoch": 22,
+     "fold_threshold_logit": -2.15625,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 4,
+     "run": "20261225-133155_e1fold-cnn3d-hbv-s42-f4_122663844e9b",
+     "checkpoint_sha256": "8894b392fe8f79685bbadf96a4fabb768a6cb70bf529f4f83f9351739560fd26",
+     "epoch": 22,
+     "fold_threshold_logit": -0.796875,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    }
+   ],
+   "43": [
+    {
+     "fold": 0,
+     "run": "20261225-133216_e1fold-cnn3d-hbv-s43-f0_5308428a8ad4",
+     "checkpoint_sha256": "c08d1b2a3ffb5a632fec95faf4ef77b282c2c069c49a29acca952055ed8a2edd",
+     "epoch": 27,
+     "fold_threshold_logit": -4.21875,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "run": "20261225-133536_e1fold-cnn3d-hbv-s43-f1_c6890eb6e3bb",
+     "checkpoint_sha256": "d4777ca67d6b32dcbed89bf9f039177ca7724437ecc442744c5268e0e49f87e5",
+     "epoch": 27,
+     "fold_threshold_logit": -5.3125,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "run": "20261225-133656_e1fold-cnn3d-hbv-s43-f2_0dc62bb7a759",
+     "checkpoint_sha256": "c0014ca2c0fd3baf6d4c5d7f0b5367e552d9974d98135977985c45ba6ff1dc8c",
+     "epoch": 27,
+     "fold_threshold_logit": -4.9375,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "run": "20261225-133816_e1fold-cnn3d-hbv-s43-f3_8b31870216e3",
+     "checkpoint_sha256": "61b898f3d3f3bddd95a4d57f9ff94f953b14bfaf80ff5cf654f6fab2907fe195",
+     "epoch": 27,
+     "fold_threshold_logit": -2.625,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 4,
+     "run": "20261225-134137_e1fold-cnn3d-hbv-s43-f4_44760fe46d7f",
+     "checkpoint_sha256": "d4b0b4169398ef18a3c812793c247b6eab3880305f6b9ff8055f19b42b8198f2",
+     "epoch": 27,
+     "fold_threshold_logit": -4.09375,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    }
+   ],
+   "44": [
+    {
+     "fold": 0,
+     "run": "20261225-134257_e1fold-cnn3d-hbv-s44-f0_a0dc7d10ebd0",
+     "checkpoint_sha256": "48e21f748184eb0f46fb26eff71ee5003d4e1224df9a369f2e0c4e7dc18a4865",
+     "epoch": 22,
+     "fold_threshold_logit": -0.515625,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "run": "20261225-134418_e1fold-cnn3d-hbv-s44-f1_1aca6a2f2e21",
+     "checkpoint_sha256": "0502349f14e93c442ed43f6cb74524943790ac58a1e302e6843aaea8d85df012",
+     "epoch": 22,
+     "fold_threshold_logit": -2.953125,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "run": "20261225-134738_e1fold-cnn3d-hbv-s44-f2_207d1df8c69b",
+     "checkpoint_sha256": "690a2b898ef7a401e059fb3672d47e986057df5bec1345008cb4549a44915e80",
+     "epoch": 22,
+     "fold_threshold_logit": -3.734375,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "run": "20261225-134829_e1fold-cnn3d-hbv-s44-f3_5f87200dff42",
+     "checkpoint_sha256": "9cf94432b3d4012027737fc2cdc737058de79378adc0ed17ba12fff24de3701a",
+     "epoch": 22,
+     "fold_threshold_logit": -0.71875,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    },
+    {
+     "fold": 4,
+     "run": "20261225-134919_e1fold-cnn3d-hbv-s44-f4_0b8c03da7030",
+     "checkpoint_sha256": "f1ede677bdc9f581d15849f7a43b2cd41206810ae9e651a2183f8b8a5386c745",
+     "epoch": 22,
+     "fold_threshold_logit": -3.046875,
+     "bitwise_identical": true,
+     "max_abs_diff": 0.0
+    }
+   ]
+  }
+ },
+ "statistics": {
+  "primary": "mean and SD of the 3 per-seed HBV AUROCs; percentile CI of the mean",
+  "comparisons": "HBV - full bpMRI and HBV - volume on mean per-seed AUROC; two-sided bootstrap p (floor 1/n_boot), Holm; claim only if Holm p < 0.05 and CI excludes 0; per-seed DeLong supportive",
+  "missing_scores": "E3: unscored exam gets the least favourable score",
+  "calibration": "Brier, ECE (10 quantile bins), calibration-in-the-large, slope; locked Platt, no recalibration",
+  "subgroups": "exploratory; AUROC only if >= 20 per class, else counts"
  },
  "primary": "hbv: mean and SD of per-seed AUROCs; CI of the mean from shared resamples",
  "ensemble_rule": "arithmetic mean of the 3 seeds' raw logits (before Platt); no threshold",
