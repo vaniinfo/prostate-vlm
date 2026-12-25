@@ -1,0 +1,58 @@
+# 3E pilot: MedGemma 1.5 4B vs Gemma 3 4B (same backbone), prepared 2026-12-24,
+# NOT run. Frozen before any model output exists; changes need a new version.
+# Development data only (picai_dev_pool_eval). Rule-based scoring
+# (src/prostate_vlm/evaluation/vqa.py); an LLM judge only as a secondary check.
+version: vqa-pilot-3e-v1
+
+models:   # revisions pinned (commit sha) and committed after the lead restores access
+  - {name: medgemma_1_5_4b, repo: google/medgemma-1.5-4b-it, revision: null}
+  - {name: gemma_3_4b, repo: google/gemma-3-4b-it, revision: null}
+generation: {do_sample: false, max_new_tokens: 64, dtype: bfloat16}
+
+sample:
+  cohort: picai_dev_pool_eval
+  n_pos: 25            # balanced for the pilot; accuracy also reported prevalence-weighted
+  n_neg: 25
+  seed: 20261224
+  output: ${env:PROSTATE_VLM_DATA_ROOT,data}/splits/vqa_pilot_3e_sample.json  # local only
+
+settings:
+  primary: gland_slices    # setting 1: AI-gland-selected axial slices (same rule as CLIP)
+  secondary: whole_volume  # setting 2: all 24 slices as an image sequence
+  # setting 3 (lesion-centred characterization) is DROPPED: PI-CAI expert lesion
+  # masks mark csPCa lesions only, so every lesion reference would be "yes"
+  # (no negative class). Ground-truth lesion locations are never used for detection.
+images:
+  per_patient_max: 8       # evenly spaced among selected slices; model-card image limits checked first
+  sequences: [T2W, HBV, ADC]
+  render: grey slice, [0,1] -> uint8, no overlays
+
+questions:
+  - qid: detect_cspca
+    setting: patient_detection
+    reference_field: patient csPCa label (ISUP >= 2)
+    choices: [yes, no]
+    paraphrases:
+      - "Does this prostate MRI show clinically significant prostate cancer (ISUP grade group 2 or higher)? Answer yes or no."
+      - "Based on these MRI images, is clinically significant prostate cancer present? Answer yes or no."
+      - "Is there evidence of clinically significant prostate cancer in this prostate MRI? Answer yes or no."
+  - qid: sequence_id
+    setting: anatomy_vqa
+    reference_field: sequence of the images shown (T2W / HBV / ADC)
+    choices: [t2-weighted, diffusion-weighted, adc]
+    synonyms: {t2-weighted: [t2, t2w, t2-weighted], diffusion-weighted: [dwi, high b-value, diffusion-weighted, hbv], adc: [adc, apparent diffusion coefficient]}
+    paraphrases:
+      - "Which MRI sequence is shown: T2-weighted, diffusion-weighted (high b-value), or ADC map? Answer with one of these."
+      - "Name the MRI sequence of these images: T2-weighted, diffusion-weighted, or ADC."
+      - "Are these T2-weighted, diffusion-weighted (high b-value), or ADC images? Answer with one."
+
+controls:
+  text_only: same questions with no image (answer-prior baseline)
+  shuffled_image: images of another sample patient, fixed permutation with seed 20261224
+outcomes: [correct, incorrect, abstain, invalid, unsupported]
+reporting:
+  - per model x setting x question x paraphrase: outcome counts
+  - detection: sensitivity / specificity of "yes", with exact binomial CIs; never an AUROC claim
+  - paraphrase sensitivity (agreement across the 3 paraphrases)
+  - MedGemma vs Gemma: McNemar on detect_cspca correctness (paraphrase 1), descriptive
+gpu: {expected_gb_bf16: 10, check_free_first: true, never_stop_other_services: true}

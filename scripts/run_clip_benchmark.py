@@ -37,17 +37,19 @@ ROOT = Path(__file__).resolve().parents[1]
 def _cohorts(cfg):
     co = load_cohorts(cfg["data"]["cohorts"])
     d = cfg["data"]
-    for n in (d["dev_pool"], d["dev_train_pool"], d["test"]):
+    names = [d["dev_pool"], d["dev_train_pool"]] + ([d["test"]] if d.get("test") else [])
+    for n in names:
         if co[n].role != "development":
             raise RuntimeError(f"{n}: CLIP benchmark uses PI-CAI development cohorts only")
-    return co[d["dev_pool"]], co[d["dev_train_pool"]], co[d["test"]]
+    # test: null -> development-only benchmark (no test embedding or scoring)
+    return co[d["dev_pool"]], co[d["dev_train_pool"]], (co[d["test"]] if d.get("test") else None)
 
 
 # ------------------------------------------------------------------ embed
 def embed(cfg: dict, out_dir: Path) -> None:
     import torch
 
-    from prostate_vlm.models.clip_adapters import load_clip, select_slices
+    from prostate_vlm.models.clip_adapters import load_clip, load_hf_siglip, select_slices
     from prostate_vlm.training.data import VolumeCache
 
     if torch.cuda.is_available():
@@ -57,7 +59,8 @@ def embed(cfg: dict, out_dir: Path) -> None:
         print(f"GPU free at start: {free:.1f} GB")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     pool_eval, pool_all, test = _cohorts(cfg)
-    keys = sorted(set(pool_all.exam_keys) | set(pool_eval.exam_keys) | set(test.exam_keys))
+    test_keys = set(test.exam_keys) if test is not None else set()
+    keys = sorted(set(pool_all.exam_keys) | set(pool_eval.exam_keys) | test_keys)
     cache = VolumeCache(cfg["data"]["cache"], in_memory=False)
     gl = json.loads(Path(cfg["data"]["gland_slices"]).read_text(encoding="utf-8"))
     sel = {k: select_slices(gl[k], cfg["slices"]["min_relative_gland_area"]) for k in keys}
@@ -69,7 +72,12 @@ def embed(cfg: dict, out_dir: Path) -> None:
         t0 = time.time()
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats()
-        cm = load_clip(mspec["name"], mspec["open_clip"], device)
+        if "hf_transformers" in mspec:
+            if not mspec["hf_transformers"].get("revision"):
+                raise SystemExit(f"{mspec['name']}: pin and commit the model revision first")
+            cm = load_hf_siglip(mspec["name"], mspec["hf_transformers"], device)
+        else:
+            cm = load_clip(mspec["name"], mspec["open_clip"], device)
         pos = cm.encode_texts([p[0] for p in pairs])
         neg = cm.encode_texts([p[1] for p in pairs])
         con = cm.encode_texts(list(concepts.values()))
@@ -164,10 +172,12 @@ def evaluate(cfg: dict, emb_dir: Path) -> dict:
     row = {k: i for i, k in enumerate(meta["exam_keys"])}
     folds = load_folds(cfg["data"]["folds"])["folds"]
     target = float(cfg["eval"]["target_sensitivity"])
-    y_ev, y_all, y_te = (np.asarray(c.labels) for c in (pool_eval, pool_all, test))
+    y_ev, y_all = (np.asarray(c.labels) for c in (pool_eval, pool_all))
     i_ev = [row[k] for k in pool_eval.exam_keys]
     i_all = [row[k] for k in pool_all.exam_keys]
-    i_te = [row[k] for k in test.exam_keys]
+    has_test = test is not None
+    y_te = np.asarray(test.labels) if has_test else None
+    i_te = [row[k] for k in test.exam_keys] if has_test else []
     seqs = list(cfg["zero_shot"]["concept_prompts"]["sequence"])
     n_sl = np.asarray(meta["n_slices"])
     report: dict = {
@@ -183,7 +193,9 @@ def evaluate(cfg: dict, emb_dir: Path) -> dict:
             "sha256": test.content_hash()[:16],
             "n": len(y_te),
             "pos": int(y_te.sum()),
-        },
+        }
+        if has_test
+        else "not evaluated (development-only benchmark)",
         "slices_per_exam": {
             "median": float(np.median(n_sl)),
             "min": int(n_sl.min()),
@@ -204,7 +216,8 @@ def evaluate(cfg: dict, emb_dir: Path) -> dict:
                 for a in cfg["zero_shot"]["aggregations"]
             }
             agg = max(agg_auc, key=agg_auc.get)
-            s_ev, s_te = z[f"zs_{agg}"][i_ev].mean(1), z[f"zs_{agg}"][i_te].mean(1)
+            s_ev = z[f"zs_{agg}"][i_ev].mean(1)
+            s_te = z[f"zs_{agg}"][i_te].mean(1) if has_test else None
             thr = M.threshold_for_sensitivity(y_ev, s_ev, target)
             cal = _platt_fit(s_ev, y_ev)
             r["zero_shot"] = {
@@ -215,12 +228,19 @@ def evaluate(cfg: dict, emb_dir: Path) -> dict:
                     round(M.auroc(y_ev, z[f"zs_{agg}"][i_ev][:, p]), 4)
                     for p in range(z["zs_mean"].shape[1])
                 ],
-                "test_auroc_by_pair": [
+            }
+            if has_test:
+                r["zero_shot"]["test_auroc_by_pair"] = [
                     round(M.auroc(y_te, z[f"zs_{agg}"][i_te][:, p]), 4)
                     for p in range(z["zs_mean"].shape[1])
-                ],
-                "test": _report(y_te, s_te, thr, cal.predict_proba(s_te.reshape(-1, 1))[:, 1], cfg),
-            }
+                ]
+                r["zero_shot"]["test"] = _report(
+                    y_te, s_te, thr, cal.predict_proba(s_te.reshape(-1, 1))[:, 1], cfg
+                )
+            else:
+                r["zero_shot"]["dev"] = _report(
+                    y_ev, s_ev, thr, cal.predict_proba(s_ev.reshape(-1, 1))[:, 1], cfg
+                )
             # ---- linear probe: C by development CV, refit on pool, test once
             x = z["emb"]
             best, by_c, (oof, aucs), (sc, clf) = _probe_cv(
@@ -237,16 +257,21 @@ def evaluate(cfg: dict, emb_dir: Path) -> dict:
             )
             thr_p = M.threshold_for_sensitivity(y_ev, oof, target)
             cal_p = _platt_fit(oof, y_ev)
-            s_tp = clf.decision_function(sc.transform(x[i_te]))
             r["probe"] = {
                 "c_chosen_by_dev_cv": best,
                 "dev_cv_mean_fold_auroc_by_c": {str(c): round(v, 4) for c, v in by_c.items()},
                 "dev_cv_per_fold_auroc": [round(a, 4) for a in aucs],
                 "dev_pooled_oof_auroc": round(M.auroc(y_ev, oof), 4),
-                "test": _report(
-                    y_te, s_tp, thr_p, cal_p.predict_proba(s_tp.reshape(-1, 1))[:, 1], cfg
-                ),
             }
+            if has_test:
+                s_tp = clf.decision_function(sc.transform(x[i_te]))
+                r["probe"]["test"] = _report(
+                    y_te, s_tp, thr_p, cal_p.predict_proba(s_tp.reshape(-1, 1))[:, 1], cfg
+                )
+            else:
+                r["probe"]["dev_oof"] = _report(
+                    y_ev, oof, thr_p, cal_p.predict_proba(oof.reshape(-1, 1))[:, 1], cfg
+                )
             # ---- descriptive: which sequence prompt is most similar (dev + test)
             con = z["concept"][i_ev + i_te]
             pick = np.argmax(con, 1)
@@ -258,11 +283,12 @@ def evaluate(cfg: dict, emb_dir: Path) -> dict:
             }
             res_m["inputs"][inp["name"]] = r
             # predictions stay local for paired comparisons
-            np.savez(
-                emb_dir / mspec["name"] / f"{inp['name']}_test_scores.npz",
-                zero_shot=s_te,
-                probe=s_tp,
-            )
+            if has_test:
+                np.savez(
+                    emb_dir / mspec["name"] / f"{inp['name']}_test_scores.npz",
+                    zero_shot=s_te,
+                    probe=s_tp,
+                )
         report["results"][mspec["name"]] = res_m
     return report
 
@@ -282,10 +308,12 @@ def main() -> None:
         out.write_text(json.dumps(rep, indent=1), encoding="utf-8")
         for m, rm in rep["results"].items():
             for i, r in rm["inputs"].items():
-                zs = r["zero_shot"]["test"]["auroc"]["estimate"]
+                where = "test" if "test" in r["zero_shot"] else "dev"
+                zs = r["zero_shot"][where]["auroc"]["estimate"]
+                pk = "test" if "test" in r["probe"] else "dev_oof"
                 print(
-                    f"{m:26s} {i:16s} zero-shot test AUROC {zs:.3f}"
-                    f" | probe test AUROC {r['probe']['test']['auroc']['estimate']:.3f}"
+                    f"{m:26s} {i:16s} zero-shot {where} AUROC {zs:.3f}"
+                    f" | probe {pk} AUROC {r['probe'][pk]['auroc']['estimate']:.3f}"
                     f" (dev CV {np.mean(r['probe']['dev_cv_per_fold_auroc']):.3f})"
                 )
         print(f"wrote {out}")

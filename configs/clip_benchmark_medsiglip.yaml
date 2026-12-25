@@ -1,0 +1,79 @@
+# MedSigLIP benchmark (prepared 2026-12-24; NOT run). Development-only: test: null,
+# so no research-test or external cohort is embedded or scored (lead, approval
+# §7 of checkpoint 3: development-only protocols). Everything below the data
+# block is copied unchanged from clip-bench-v1 (prompts, inputs, slice rule,
+# probe grid), so the dev-CV numbers are directly comparable with the existing
+# OpenCLIP / BiomedCLIP dev-CV numbers; those two models are NOT re-run.
+# Before running: the lead accepts the HAI-DEF terms with their own account and
+# logs in locally; `revision` is pinned to the commit sha seen at that time and
+# committed BEFORE embedding. Nothing may be changed after looking at results.
+version: clip-bench-v2-medsiglip
+
+data:
+  cache: ${env:PROSTATE_VLM_DATA_ROOT,data}/processed/picai/v1_ds2   # [3,24,128,128] @ 1x1x3 mm
+  gland_slices: ${env:PROSTATE_VLM_DATA_ROOT,data}/processed/picai/v1/gland_slices.json
+  cohorts: ${env:PROSTATE_VLM_DATA_ROOT,data}/splits/eval_cohorts_v1.json
+  folds: ${env:PROSTATE_VLM_DATA_ROOT,data}/splits/picai_dev_cv5_v1.json
+  dev_pool: picai_dev_pool_eval        # selection (aggregation, probe regularization)
+  dev_train_pool: picai_dev_pool_all   # probe training side (all exams of pool patients)
+  test: null                           # development-only: no test cohort
+
+# Slice selection uses only the AI anatomical gland mask (Bosma22b) of the
+# preprocessing crop: slices whose gland area >= 10% of the exam's largest
+# gland-slice area. Never a lesion mask.
+slices:
+  min_relative_gland_area: 0.10
+
+# Image transform: the preprocessed [0,1] slice (128x128 at 1 mm, field of view
+# 128 mm) is resized bilinearly to the model's input size and normalized with
+# the model's own mean/std. No other augmentation.
+inputs:
+  - {name: t2w,  channels: [T2W, T2W, T2W]}    # grey sequence replicated to RGB
+  - {name: adc,  channels: [ADC, ADC, ADC]}
+  - {name: hbv,  channels: [HBV, HBV, HBV]}
+  - {name: rgb_t2w_hbv_adc, channels: [T2W, HBV, ADC]}  # RGB-mapped: NOT native multisequence
+
+models:
+  - name: medsiglip_448
+    hf_transformers:
+      model: google/medsiglip-448
+      revision: null          # MUST be pinned (commit sha) and committed before embedding
+      max_text_length: 64
+
+# Zero-shot: score = cos(img, positive) - cos(img, negative) per prompt pair,
+# averaged over the pair set (ensemble, no pair selection). Slice scores are
+# aggregated to an exam score by mean or max; that single choice is made on
+# the development pool (AUROC), then applied unchanged to the test cohort.
+zero_shot:
+  aggregations: [mean, max]
+  prompt_pairs:
+    - ["an MRI of the prostate showing clinically significant prostate cancer",
+       "an MRI of the prostate without clinically significant prostate cancer"]
+    - ["a prostate MRI with a suspicious lesion",
+       "a prostate MRI with no suspicious lesion"]
+    - ["prostate cancer on MRI",
+       "normal prostate on MRI"]
+    - ["an axial MRI slice of the prostate with a tumor",
+       "an axial MRI slice of a healthy prostate"]
+    - ["a malignant lesion in the prostate gland",
+       "a benign prostate gland"]
+  # concept prompts: descriptive alignment only (never used for selection)
+  concept_prompts:
+    sequence:
+      T2W: "a T2-weighted MRI of the prostate"
+      ADC: "an apparent diffusion coefficient map of the prostate"
+      HBV: "a diffusion-weighted MRI of the prostate"
+
+# Linear probe on frozen exam embeddings (mean over selected slices,
+# L2-normalized). Regularization chosen by 5-fold CV on the development pool
+# (same folds as the CNN), refit on the whole pool, evaluated once on test.
+probe:
+  c_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+  class_weight: balanced
+
+eval:
+  threshold_rule: sensitivity
+  target_sensitivity: 0.9
+  reference_prevalence: 0.51
+  n_boot: 2000
+  seed: 42

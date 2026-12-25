@@ -24,23 +24,53 @@ BiomedCLIP (`clip-bench-v1`, [VLM_BENCHMARK_RESULTS.md](VLM_BENCHMARK_RESULTS.md
   pilot (lesion-centred slices) is characterization only.
 - The GPU is checked first, and Ollama is not stopped.
 
-## 2. Dataset-overlap checks
+## 2. Dataset-overlap checks (full-text review, 2026-12-24)
 
-**Classes:**
-- **confirmed**: the source states the dataset was used;
-- **not indicated**: not named, but the training data is only partly
-  disclosed, so overlap cannot be excluded;
-- **unknown**: the source is ambiguous.
+**Classes** (lead instruction: separate real absence from missing information):
+- **confirmed in training**: a source names the dataset as training data;
+- **confirmed absent**: the training data is fully enumerated and the dataset
+  is not in it;
+- **not named, insufficient disclosure**: the dataset is not named, but part
+  of the training data is internal or undescribed. Overlap **cannot be
+  excluded**. This is not evidence of absence.
 
-| Model | PI-CAI (our development data and research test) | Prostate-MRI-US-Biopsy (our external cohort) | Evidence |
+**Method.**
+- The full HTML of all three technical reports was converted to text and read
+  end to end, including appendices and references: S1 (154k characters), S2
+  (67k) and S4 (79k).
+- Each was searched for PI-CAI, PICAI, PROSTATEx, Prostate-MRI-US-Biopsy,
+  UCLA, TCIA, "Cancer Imaging Archive", IDC, prostate and pelvis.
+- Every dataset table was read. The model cards were read too.
+- **Not done:** figures were not inspected, and the Med-Gemini training list
+  that MedGemma "largely followed" was not read. Neither could turn the result
+  into "confirmed absent".
+
+| Model | PI-CAI / PROSTATEx | Prostate-MRI-US-Biopsy (UCLA) | Why |
 |---|---|---|---|
-| MedSigLIP-448 | **not indicated** | **not indicated** | The MedGemma technical report lists the training sets for MedSigLIP and MedGemma. The only MRI is "MRI-US1", 47,622 2D slices with reports; it appears to be internal US clinical data. PMC-OA (41,853 figure-caption pairs) could contain published figures from PI-CAI or UCLA papers, which is a low-volume risk. No prostate MRI dataset is named. [S1] |
-| MedGemma 1 4B | **not indicated** | **not indicated** | same as MedSigLIP [S1] |
-| MedGemma 1.5 4B | **not indicated** | **not indicated** | Adds "MRI Dataset 1": 167,674 multi-parametric MRI studies from a US outpatient radiology network, described as head, abdomen and knee. Prostate is not named, and "abdomen" could include pelvic or prostate MRI. The internal source is not UCLA as far as stated, but this cannot be verified. [S2] |
-| Gemma 3 4B | **not indicated** | **not indicated** | General web-scale data; medical images are not itemized. Its role is a non-medical control. [S3] |
-| ProViCNet | **unknown** (paper: excluded; released code and checkpoint names suggest otherwise) | **unknown** (same) | [PROVICNET_PROVENANCE_EVIDENCE.md](PROVICNET_PROVENANCE_EVIDENCE.md) |
-| ProFound | **confirmed** | unknown (high risk) | [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md) §4 |
-| Triad | **confirmed** | **confirmed** | same, §3 |
+| MedSigLIP-448 | **not named, insufficient disclosure** | **not named, insufficient disclosure** | The model card lists "Radiology dataset 1: … CT and MRI studies across body parts from a US-based radiology outpatient diagnostic center network", with no body-part list. Training also includes PMC-OA figures and WebLI web images (undescribed). [S1, S3] |
+| MedGemma 1 4B | **not named, insufficient disclosure** | **not named, insufficient disclosure** | Table 1 lists "MRI-US1 · 47,622 · 2D MRI slices & free-form reports" (internal; regions never stated). The data "largely followed" Med-Gemini, so Table 1 is not complete: the cards add TCGA, CAMELYON and SCIN. It also includes PMC-OA and the Gemma 3 mixture. [S1] |
+| MedGemma 1.5 4B | **not named, insufficient disclosure** | **not named, insufficient disclosure** | It inherits all of MedGemma 1's data (S2 Table 1 is "additional" data). It adds "MRI Dataset 1" (167,674 multi-parametric MRI studies of head, abdomen and knee from a US outpatient network). Listed sequences: T1w, T2w, GRE and SWI; DWI is not listed. Whether "abdomen" includes the pelvis is undisclosed. [S2, S3] |
+| Gemma 3 4B | **not named, insufficient disclosure** | **not named, insufficient disclosure** | Images are described only as "a wide range of images". The report itemizes no image datasets. [S4, S5] |
+| ProViCNet | unknown (paper: excluded; code and checkpoint names suggest included) | unknown | [PROVICNET_PROVENANCE_EVIDENCE.md](PROVICNET_PROVENANCE_EVIDENCE.md); stays **blocked** |
+| ProFound | **confirmed in training** | unknown (high risk) | [PRETRAINED_ENCODER_VERIFICATION.md](PRETRAINED_ENCODER_VERIFICATION.md) §4 |
+| Triad | **confirmed in training** | **confirmed in training** | same, §3 |
+
+**No model is "confirmed absent".**
+
+**Weak evidence against overlap** (supportive only, not exclusion):
+- The internal MRI sources are a "US-based radiology outpatient diagnostic
+  center network". PI-CAI is Dutch and Norwegian, and UCLA is an academic
+  centre, so neither matches that description.
+- SLAKE's pelvic images are CT, not MRI.
+- VQA-RAD (MedPix) predates PI-CAI.
+
+**Residual risk.** PMC-OA could contain published example figures from
+PI-CAI, PROSTATEx or UCLA papers, as rendered figure crops. This cannot be
+checked from what is disclosed.
+
+**Wording rule for results.** Every result from these four models is labelled
+"no documented overlap; training data only partly disclosed". It is never
+called "unseen" or "independent".
 
 **Checks to repeat when access is restored**, before any run, recorded in this
 document:
@@ -94,19 +124,29 @@ Downloads go to D: (C: is 94% full). The weights are never committed.
 3. Report at the next checkpoint. Results are development-only and labelled
    with their overlap class.
 
+## 5. Prepared artifacts (2026-12-24; nothing run on these models)
+
+| Artifact | Purpose | State |
+|---|---|---|
+| `configs/clip_benchmark_medsiglip.yaml` (`clip-bench-v2-medsiglip`) | MedSigLIP zero-shot and linear probe. Prompts, inputs, slice rule and probe grid are copied unchanged from `clip-bench-v1`. Sets `test: null`, so the run is development CV only. | frozen; `revision` must be pinned and committed before embedding (the script refuses otherwise) |
+| `load_hf_siglip` in `src/prostate_vlm/models/clip_adapters.py` | loads SigLIP through `transformers` at a pinned revision; size and normalization come from the checkpoint's processor; max-length text padding | tested on a tiny random SigLIP (`tests/test_hf_siglip_adapter.py`) |
+| Development-only mode of `scripts/run_clip_benchmark.py` | with `test: null`, no test cohort is embedded or scored; development-OOF reports instead. Behaviour with a test cohort is unchanged. | exercised on the v1 OpenCLIP embeddings (development data only) |
+| `configs/vqa_pilot_3e.yaml` (`vqa-pilot-3e-v1`) | questions, 3 paraphrases each, answer sets, controls (text only, shuffled image), reporting | frozen. Setting 3 (lesion-centred) is dropped: PI-CAI lesion masks are csPCa-only, so the reference would have no negative class. |
+| `scripts/select_vqa_pilot_sample.py` | 25 positive + 25 negative patients from `picai_dev_pool_eval`, seed 20261224 | run; deterministic; sample hash `c18e92b232ce5c33`; list stored locally only |
+| 3E generation runner | image rendering, chat template, generation, scoring | **not written yet.** It needs the models' processors and image limits, available only after access. It will be committed and dry-run before any scored run. |
+
 ## Sources
 
-- [S1] MedGemma Technical Report, arXiv 2507.05201 (v4), Table 1 and §2.1.1:
-  https://arxiv.org/html/2507.05201v4
-- [S2] MedGemma 1.5 Technical Report, arXiv 2604.05081 (v2):
-  https://arxiv.org/html/2604.05081v2
-- [S3] Gemma 3 model card: https://huggingface.co/google/gemma-3-4b-it
+- [S1] MedGemma Technical Report, arXiv 2507.05201v4 (full text): https://arxiv.org/html/2507.05201v4
+- [S2] MedGemma 1.5 Technical Report, arXiv 2604.05081v2 (full text): https://arxiv.org/html/2604.05081v2
+- [S3] Model cards: https://huggingface.co/google/medsiglip-448 ,
+  https://huggingface.co/google/medgemma-1.5-4b-it , and
+  https://developers.google.com/health-ai-developer-foundations/medsiglip/model-card
+  The developers.google.com MedGemma card now describes MedGemma 2, so the HF
+  card was used for 1.5.
+- [S4] Gemma 3 Technical Report, arXiv 2503.19786, §2.2
+- [S5] Gemma 3 4B model card: https://huggingface.co/google/gemma-3-4b-it
 
-**How much of each source was read (2026-12-24):**
-- **S1:** about the first 60% of the paper, including Table 1 and §2.1.1. The
-  rest was not checked for further MRI mentions.
-- **S2:** only through search-result excerpts. The full report must be read
-  when the checks are repeated.
-- **S3:** not re-read in this session.
-
-All three classifications are therefore provisional.
+The full-text review was done on 2026-12-24 by a research subagent. Its key
+quotes were spot-checked against the earlier partial reading of S1 (Table 1
+matches).
