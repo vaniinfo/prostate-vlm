@@ -1,4 +1,4 @@
-"""Statistics engine of the external evaluation protocol (v0.2, §5-6).
+"""Statistics engine of the external evaluation protocol (v0.3, §5-6).
 
 Pure functions on arrays, so the whole analysis can be tested on synthetic and
 development data before any external outcome is read. Key rule: one matrix of
@@ -21,6 +21,17 @@ MIN_PER_CLASS = 20
 THRESHOLD_NOTE = (
     "The locked threshold did not hold its target sensitivity on the internal test "
     "(0.68-1.00, D-24.18). These numbers describe this operating point only."
+)
+FULL_BPMRI_NOTE = (
+    "Full bpMRI: the threshold-correction experiment kept method A, whose operating point "
+    "is not reliably transferable (development sensitivity 0.67-1.00; D-24.24)."
+)
+METHOD_C_NOTE = (
+    "Method C is a distinct predictor: an ensemble of the 5 CV fold models per seed, "
+    "score = mean_f(logit_f - t_f), flag if > 0. It is not a recalibrated threshold for "
+    "the final refit (method A). Pre-specified secondary analysis; A remains the original "
+    "comparator. Higher sensitivity is bought with lower specificity; neither method is "
+    "selected on external results."
 )
 SCENARIO_NOTE = (
     "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative "
@@ -128,8 +139,9 @@ def strip(o: Any) -> Any:
 
 
 # ------------------------------------------------------------- threshold & calibration
-def operating_point(y, logit, thr: float, idx) -> dict:
-    flag = logit >= thr
+def operating_point(y, logit, thr: float, idx, strict: bool = False) -> dict:
+    """Flag = logit >= thr (method A), or logit > thr when ``strict`` (method C)."""
+    flag = logit > thr if strict else logit >= thr
 
     def sens(yy, ff):
         return ff[yy == 1].mean() if (yy == 1).any() else np.nan
@@ -179,6 +191,49 @@ def calibration(y, logit, platt: Mapping[str, float]) -> dict:
     }
 
 
+def _sens(yy, ff):
+    return ff[yy == 1].mean() if (yy == 1).any() else np.nan
+
+
+def _spec(yy, ff):
+    return (1 - ff)[yy == 0].mean() if (yy == 0).any() else np.nan
+
+
+def method_c_block(
+    y,
+    c_scores: Sequence[np.ndarray],
+    a_logits: Sequence[np.ndarray],
+    a_thresholds: Sequence[float],
+    idx,
+) -> dict:
+    """Method C (secondary) next to method A; differences are descriptive only."""
+    c_flags = [(s > 0).astype(float) for s in c_scores]
+    a_flags = [(s >= t).astype(float) for s, t in zip(a_logits, a_thresholds, strict=True)]
+    c_auc, a_auc = seed_auroc(y, c_scores, idx), seed_auroc(y, a_logits, idx)
+    rates = {
+        m: {
+            "sensitivity": seed_auroc(y, f, idx, fn=_sens),
+            "specificity": seed_auroc(y, f, idx, fn=_spec),
+        }
+        for m, f in (("C", c_flags), ("A", a_flags))
+    }
+    return {
+        "note": METHOD_C_NOTE,
+        "scenario_note": SCENARIO_NOTE,
+        "auroc_C": c_auc,
+        "operating_point_C_per_seed": [
+            operating_point(y, s, 0.0, idx, strict=True) for s in c_scores
+        ],
+        "sens_spec_mean_over_seeds": rates,
+        "descriptive_differences_C_minus_A": {
+            "status": "descriptive; no hypothesis test, no selection",
+            "auroc": compare(c_auc, a_auc),
+            "sensitivity": compare(rates["C"]["sensitivity"], rates["A"]["sensitivity"]),
+            "specificity": compare(rates["C"]["specificity"], rates["A"]["specificity"]),
+        },
+    }
+
+
 # ------------------------------------------------------------- full analysis
 def analyse(
     y: np.ndarray,
@@ -192,6 +247,7 @@ def analyse(
     seed: int = 20261224,
     primary: str = "hbv",
     comparator: str = "t2w-hbv-adc",
+    method_c: Sequence[np.ndarray] | None = None,  # per-seed method C scores of ``primary``
 ) -> dict[str, Any]:
     y = np.asarray(y, int)
     idx, redrawn = bootstrap_indices(y, n_boot, seed)
@@ -247,6 +303,7 @@ def analyse(
     res["threshold_metrics"] = {
         "note": THRESHOLD_NOTE,
         "scenario_note": SCENARIO_NOTE,
+        "full_bpmri_note": FULL_BPMRI_NOTE,
         **{
             cfg: [
                 operating_point(y, s, t, idx) for s, t in zip(seeds, thresholds[cfg], strict=True)
@@ -258,6 +315,8 @@ def analyse(
         cfg: [calibration(y, s, p) for s, p in zip(seeds, platt[cfg], strict=True)]
         for cfg, seeds in logits.items()
     }
+    if method_c is not None:
+        res["method_c"] = method_c_block(y, method_c, logits[primary], thresholds[primary], idx)
     sub_out: dict[str, Any] = {}
     for sname, levels in (subgroups or {}).items():
         sub_out[sname] = {}

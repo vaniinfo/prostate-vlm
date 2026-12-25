@@ -7,9 +7,14 @@ Subcommands, in protocol order (§10):
                        twice (identical outputs required); thresholds/Platt equal to CV
     dev-ensemble       development-only CV analogue of the 3-seed ensemble (§3.1)
     dry-run-dev        run the full analysis on development stand-in data (CV OOF logits)
+    rehearse           post-inference analysis on RANDOM scores (code-path check; prints
+                       structure and counts only, never a metric)
     lock               write-once external locks from the manifest - ONLY after the
                        lead's approval (requires --approval <decision id>)
     run                one external inference + analysis; refuses without valid locks
+
+Method C (HBV only; D-24.25): per seed, the 5 CV fold models retrained to e* by
+``train_cnn_cv.py fold-model``; score = mean_f(logit_f - t_f), flag if > 0.
 
 Nothing here reads external labels except ``run``. ``manifest`` reads only hashes
 and counts of the external cohorts (from the committed cohort-definition lock).
@@ -116,6 +121,54 @@ def final_models() -> dict[str, list[dict]]:
     return out
 
 
+METHOD_C_CONFIG = "hbv"
+
+
+def fold_models() -> dict[str, list[dict]]:
+    """Method C fold models per seed; every material check must pass (else stop)."""
+    out: dict[str, list[dict]] = {}
+    for s in SEEDS:
+        cv = find_run(RUNS, experiment_name(METHOD_C_CONFIG, s))
+        cr = _json(cv / "results/results.json")
+        rows = []
+        for f in range(5):
+            d = find_run(RUNS, f"e1fold-cnn3d-{METHOD_C_CONFIG}-s{s}-f{f}")
+            if d is None:
+                raise SystemExit(f"missing method C fold model s{s} f{f}")
+            r = _json(d / "results/results.json")
+            problems = [
+                msg
+                for bad, msg in (
+                    (r.get("stage") != "fold_model", "not a fold-model run"),
+                    (r["cv_run"] != cv.name, "built from a different CV run"),
+                    (r["epoch"] != cr["selected_epoch"], "epoch differs from the CV e*"),
+                    (r["fold"] != f or r["seed"] != s, "fold/seed mismatch"),
+                    (not r["within_1e-5"], "held-out logits do not reproduce the stored OOF"),
+                    (
+                        r["fold_threshold_logit"] != r["fold_threshold_logit_from_stored_oof"],
+                        "threshold differs from the stored-OOF threshold",
+                    ),
+                )
+                if bad
+            ]
+            if problems:
+                raise SystemExit(f"method C s{s} f{f}: {problems} - stop before inference")
+            ck = d / r["checkpoint"]
+            rows.append(
+                {
+                    "fold": f,
+                    "run": d.name,
+                    "checkpoint_sha256": sha256(ck),
+                    "epoch": r["epoch"],
+                    "fold_threshold_logit": r["fold_threshold_logit"],
+                    "bitwise_identical": r["bitwise_identical"],
+                    "max_abs_diff": r["max_abs_diff"],
+                }
+            )
+        out[str(s)] = rows
+    return out
+
+
 # ------------------------------------------------------------------ manifest
 def cmd_manifest(_args) -> None:
     commit, dirty = git_commit()
@@ -144,6 +197,27 @@ def cmd_manifest(_args) -> None:
         "script_sha256": sha256(Path(__file__)),
         "engine_sha256": sha256(ROOT / "src/prostate_vlm/evaluation/external_analysis.py"),
         "models": final_models(),
+        "method_c": {
+            "config": METHOD_C_CONFIG,
+            "status": "pre-specified secondary analysis (D-24.25); distinct ensemble predictor, "
+            "not a recalibrated threshold for the final refit; A stays the original comparator",
+            "score": "per seed: mean over the 5 CV fold models of (logit_f - t_f)",
+            "t_f": "fold model's own sensitivity-0.90 threshold on its held-out fold (dev only)",
+            "flag": "score > 0",
+            "reported": "AUROC (mean +/- SD over seeds, CI of mean), sensitivity, specificity, "
+            "PPV, NPV, scenario PPV/NPV with CIs; C - A differences descriptive only",
+            "models": fold_models(),
+        },
+        "statistics": {
+            "primary": "mean and SD of the 3 per-seed HBV AUROCs; percentile CI of the mean",
+            "comparisons": "HBV - full bpMRI and HBV - volume on mean per-seed AUROC; "
+            "two-sided bootstrap p (floor 1/n_boot), Holm; claim only if Holm p < 0.05 and CI "
+            "excludes 0; per-seed DeLong supportive",
+            "missing_scores": "E3: unscored exam gets the least favourable score",
+            "calibration": "Brier, ECE (10 quantile bins), calibration-in-the-large, slope; "
+            "locked Platt, no recalibration",
+            "subgroups": "exploratory; AUROC only if >= 20 per class, else counts",
+        },
         "primary": "hbv: mean and SD of per-seed AUROCs; CI of the mean from shared resamples",
         "ensemble_rule": "arithmetic mean of the 3 seeds' raw logits (before Platt); no threshold",
         "comparisons_holm": ["hbv - t2w-hbv-adc (mean per-seed AUROC)", "hbv - volume"],
@@ -226,12 +300,37 @@ def cmd_check_checkpoints(_args) -> None:
                     "epoch_in_checkpoint": blob["epoch"],
                 }
             )
+    x, _ = cache.select(sub, CONFIGS[METHOD_C_CONFIG])
+    out["method_c_fold_models"] = []
+    for s, rows in fold_models().items():
+        for r in rows:
+            ck = RUNS / r["run"] / "checkpoints/fold_model.pt"
+            _, blob = _load_model(ck, device)
+            a, b = _predict(ck, x, device), _predict(ck, x, device)
+            out["method_c_fold_models"].append(
+                {
+                    "seed": int(s),
+                    "fold": r["fold"],
+                    "identical_repeat": bool(np.array_equal(a, b)),
+                    "channels_match": blob["channels"] == CONFIGS[METHOD_C_CONFIG],
+                    "threshold_in_checkpoint_matches": blob["fold_threshold_logit"]
+                    == r["fold_threshold_logit"],
+                    "integrity_ok_in_checkpoint": bool(blob["integrity_ok"]),
+                    "epoch_in_checkpoint": blob["epoch"],
+                }
+            )
     out["all_pass"] = all(
         m["identical_repeat"]
         and m["channels_match"]
         and m["threshold_in_checkpoint_matches"]
         and m["platt_in_checkpoint_matches"]
         for m in out["models"]
+    ) and all(
+        m["identical_repeat"]
+        and m["channels_match"]
+        and m["threshold_in_checkpoint_matches"]
+        and m["integrity_ok_in_checkpoint"]
+        for m in out["method_c_fold_models"]
     )
     p = REPORTS / "external_prep_checkpoint_check.json"
     p.write_text(json.dumps(out, indent=1), encoding="utf-8")
@@ -296,6 +395,15 @@ def _lock_ids(man: dict) -> list[tuple[str, str, float]]:
             ids.append(
                 (f"external_v1_{cfg}_s{r['seed']}", r["checkpoint_sha256"], r["threshold_logit"])
             )
+    for s, rows in man.get("method_c", {}).get("models", {}).items():
+        for r in rows:
+            ids.append(
+                (
+                    f"external_v1_methodC_{METHOD_C_CONFIG}_s{s}_f{r['fold']}",
+                    r["checkpoint_sha256"],
+                    r["fold_threshold_logit"],
+                )
+            )
     return ids
 
 
@@ -307,6 +415,8 @@ def cmd_lock(args) -> None:
         raise SystemExit("manifest incomplete (cache) or written from a dirty tree")
     cohort = load_cohorts(DATA / "splits/eval_cohorts_v1.json")["external_primary"]
     verify_cohort_definition(COHORT_LOCK, cohort)
+    if "method_c" not in man:
+        raise SystemExit("manifest has no method C section (protocol v0.3 requires it)")
     for eid, ref, thr in _lock_ids(man):
         lock_external_protocol(
             LOCK_DIR, eid, ref, thr, PREPROCESSING, cohort, notes=f"approval {args.approval}"
@@ -397,16 +507,31 @@ def cmd_run(_args) -> None:
             if sha256(ck) != r["checkpoint_sha256"]:
                 raise SystemExit(f"checkpoint changed: {cfg}-s{r['seed']}")
             scores[cfg].append(dict(zip(have, _predict(ck, x, device).tolist(), strict=True)))
+    x, _ = cache.select(tmp, CONFIGS[METHOD_C_CONFIG])
+    scores[C_KEY] = []
+    for s, rows in man["method_c"]["models"].items():
+        parts = []
+        for r in rows:
+            ck = RUNS / r["run"] / "checkpoints/fold_model.pt"
+            if sha256(ck) != r["checkpoint_sha256"]:
+                raise SystemExit(f"method C checkpoint changed: s{s} f{r['fold']}")
+            parts.append(_predict(ck, x, device).astype(float) - r["fold_threshold_logit"])
+        c = np.mean(np.stack(parts), 0)
+        scores[C_KEY].append(dict(zip(have, c.tolist(), strict=True)))
     report, keys, y, lg = analyse_scores(man, co, scores, have)
     report["manifest_sha256"] = sha256(MANIFEST)
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "external_v1_eval.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     with (REPORTS / "external_v1_predictions.csv").open("w", encoding="utf-8") as fh:  # local only
         fh.write("exam_key,label," + ",".join(f"{c}_s{s}" for c in lg for s in SEEDS) + "\n")
+        # columns: per-seed raw logits (A configs), then per-seed method C scores
         for i, k in enumerate(keys):
             vals = ",".join(f"{lg[c][j][i]:.6f}" for c in lg for j in range(3))
             fh.write(f"{k},{y[i]},{vals}\n")
     print(json.dumps(report["primary_cohort"]["primary"]))
+
+
+C_KEY = "hbv_methodC"
 
 
 def analyse_scores(man: dict, co: dict, scores: dict, have: list[str]):
@@ -415,7 +540,7 @@ def analyse_scores(man: dict, co: dict, scores: dict, have: list[str]):
     have = set(have)
     qa = _json(DATA / "interim/prostate_mri_us_biopsy/full/qa_metrics.json")
 
-    def build(cohort, cfgs=CONFIGS):
+    def build(cohort, cfgs=(*CONFIGS, C_KEY)):
         keys, y = list(cohort.exam_keys), np.asarray(cohort.labels, int)
         missing = [k for k in keys if k not in have]
         lg = {}
@@ -430,22 +555,34 @@ def analyse_scores(man: dict, co: dict, scores: dict, have: list[str]):
         vol = np.array([qa[k]["gland_volume_ml"] for k in keys], float)
         return keys, y, lg, vol, missing
 
+    def split(lg):
+        lg = dict(lg)
+        return lg, lg.pop(C_KEY, None)
+
     thr = {c: [r["threshold_logit"] for r in rows] for c, rows in man["models"].items()}
     platt = {c: [r["platt"] for r in rows] for c, rows in man["models"].items()}
-    keys, y, lg, vol, missing = build(primary)
+    keys, y, lg_all, vol, missing = build(primary)
+    lg, c_scores = split(lg_all)
     subs, ctx, extra = _subgroups(keys, vol)
     report = {
         "protocol": man["protocol"],
         "E3_unscored_exams": len(missing),
+        "analysis_levels": {
+            "primary": "primary_cohort.primary",
+            "pre_declared_comparisons": "primary_cohort.pre_declared_comparisons (Holm)",
+            "secondary": "ensembles, AUPRC, threshold_metrics, calibration, method_c",
+            "exploratory": "subgroups, context_score_auroc, sensitivity analyses",
+        },
         "primary_cohort": X.analyse(
-            y, lg, vol, thr, platt, subs, ctx, n_boot=N_BOOT, seed=BOOT_SEED
+            y, lg, vol, thr, platt, subs, ctx, n_boot=N_BOOT, seed=BOOT_SEED, method_c=c_scores
         ),
         "sensitivity": {},
     }
     for name in ("external_primary_90d", "external_primary_365d"):
         k2, y2, lg2, v2, _ = build(co[name])
+        lg2, c2 = split(lg2)
         report["sensitivity"][name] = X.analyse(
-            y2, lg2, v2, thr, platt, n_boot=N_BOOT, seed=BOOT_SEED
+            y2, lg2, v2, thr, platt, n_boot=N_BOOT, seed=BOOT_SEED, method_c=c2
         )
     cov = {
         r["exam_key"]: r
@@ -468,6 +605,7 @@ def analyse_scores(man: dict, co: dict, scores: dict, have: list[str]):
             platt,
             n_boot=N_BOOT,
             seed=BOOT_SEED,
+            method_c=[s[m] for s in c_scores] if c_scores is not None else None,
         )
     usab = _json(DATA / "splits/external_cohorts_v1.json")["usability"]
     sec = co["external_secondary"]
@@ -486,14 +624,49 @@ def analyse_scores(man: dict, co: dict, scores: dict, have: list[str]):
         "unscored": len(miss3),
         "hbv_per_seed_auroc": [round(X.fast_auroc(y3, s), 4) for s in lg3["hbv"]],
     }
-    return report, keys, y, lg
+    return report, keys, y, lg_all
+
+
+def cmd_rehearse(_args) -> None:
+    """Random scores through the full post-inference path; no metric is printed or saved."""
+    man = _json(MANIFEST)
+    co = load_cohorts(DATA / "splits/eval_cohorts_v1.json")
+    union = sorted({k for c in man["cohorts"] for k in co[c].exam_keys})
+    rng = np.random.default_rng(0)
+    scores = {
+        c: [dict(zip(union, rng.normal(size=len(union)).tolist(), strict=True)) for _ in SEEDS]
+        for c in (*CONFIGS, C_KEY)
+    }
+    report, keys, _, lg = analyse_scores(man, co, scores, union)
+    print(
+        json.dumps(
+            {
+                "rehearsal": "random scores; metrics withheld",
+                "primary_n": len(keys),
+                "unscored": report["E3_unscored_exams"],
+                "score_sets": {c: len(v) for c, v in lg.items()},
+                "sections": sorted(report["primary_cohort"]),
+                "method_c_sections": sorted(report["primary_cohort"].get("method_c", {})),
+                "sensitivity_analyses": sorted(report["sensitivity"]),
+            },
+            indent=1,
+        )
+    )
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
         "cmd",
-        choices=["manifest", "check-checkpoints", "dev-ensemble", "dry-run-dev", "lock", "run"],
+        choices=[
+            "manifest",
+            "check-checkpoints",
+            "dev-ensemble",
+            "dry-run-dev",
+            "rehearse",
+            "lock",
+            "run",
+        ],
     )
     ap.add_argument("--approval", help="lead decision id authorizing the lock (lock only)")
     args = ap.parse_args()
@@ -502,6 +675,7 @@ def main() -> None:
         "check-checkpoints": cmd_check_checkpoints,
         "dev-ensemble": cmd_dev_ensemble,
         "dry-run-dev": cmd_dry_run_dev,
+        "rehearse": cmd_rehearse,
         "lock": cmd_lock,
         "run": cmd_run,
     }[args.cmd](args)

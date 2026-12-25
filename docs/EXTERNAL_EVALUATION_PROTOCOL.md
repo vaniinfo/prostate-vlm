@@ -1,18 +1,25 @@
 # External evaluation protocol (Prostate-MRI-US-Biopsy)
 
-**Version:** v0.2, 2026-12-24 (§5.4 and §11 completed 2026-12-25). It
-revises v0.1 with the lead's decisions (D-24.22).
+**Version:** v0.3 (final), 2026-12-25. It revises v0.2 with the lead's
+checkpoint-4 amendments (D-24.25): HBV method C becomes a pre-specified
+secondary analysis (§3, §5.4). The primary analysis and the comparisons are
+unchanged. v0.2 revised v0.1 with D-24.22.
 
-**Status:** **not locked. No model has been run on any external image.**
-Nothing in this document was computed from external outcomes.
+**Status:** approved in principle by the lead (D-24.25). It is locked once
+the method C fold models pass their checks and the manifest is regenerated
+(§10). Nothing in this document was computed from external outcomes.
 
-**Gate:** the lead's instruction is: "Do not run UCLA inference yet."
-- Inference happens only after the lead approves this protocol and the
-  write-once lock (§10) exists.
+**Gate:**
+- Inference happens once, after the write-once lock (§10) exists.
+- If a material preparation check fails, or a protocol change becomes
+  necessary, the work stops before inference and is reported.
 - External results may not change any model, threshold, calibration,
   preprocessing step, cohort, subgroup or analysis defined here.
-- No choice between individual models and ensembles is made from external
-  performance.
+- No choice between individual models and ensembles, or between methods A
+  and C, is made from external performance.
+- The UCLA cohort is also kept for separately pre-specified VLM evaluations.
+  CNN external results must not influence VLM model selection or VLM protocol
+  decisions.
 
 ## 1. Questions
 
@@ -24,6 +31,9 @@ from another institution, another scanner fleet and another reference standard.
 1. Does it differ from the full-bpMRI comparator?
 2. Does it differ from prostate (gland) volume alone?
 3. How do the 3-seed ensembles behave?
+3a. How does HBV method C (a fold-model ensemble with its own operating
+    rule) perform, and what does it trade between sensitivity and specificity
+    relative to method A?
 4. Does a volume + HBV combination differ from volume alone? This is asked
    only if the feasibility criteria in §4.2 are met.
 
@@ -70,6 +80,7 @@ cohort.
 | Comparator | T2W + HBV + ADC (full bpMRI), same recipe | 42/43/44 | `e1final-cnn3d-t2w-hbv-adc-s*` |
 | Baseline | prostate gland volume (§4) | — | no training |
 | Secondary | 3-seed ensembles of the two configurations above (§3.1) | — | no training |
+| Secondary | **HBV method C** (§3.2): per seed, the 5 CV fold models, retrained to e* with saved weights (D-24.25) | 42/43/44 | `fold_model.pt` of the `e1fold-cnn3d-hbv-s*-f*` runs |
 
 **Not evaluated externally:**
 - ADC-only and T2W-only models;
@@ -97,6 +108,26 @@ cohort.
   documented before the lock: the mean of the three seeds' OOF logits, each
   at its own e*, on `picai_dev_pool_eval`.
 - Results are reported both ways, and neither is chosen over the other.
+
+### 3.2 HBV method C (secondary; D-24.24, D-24.25)
+
+- **What it is.** A **distinct ensemble predictor**, not a recalibrated
+  threshold for the final refit.
+  - Per seed it uses the 5 CV fold models of the locked HBV CV run. Each was
+    trained on 4/5 of the development pool to the locked epoch e*.
+  - t_f is each fold model's own sensitivity-0.90 threshold on its held-out
+    fold (development data only).
+  - Score = mean_f(logit_f − t_f). Flag = score > 0.
+  - This is the alignment and aggregation selected by the pre-declared
+    threshold-correction rule.
+- **Integrity.** Each fold model was retrained with saved weights, and its
+  held-out logits must reproduce the stored CV OOF logits at every epoch
+  0…e* (bitwise, or max |diff| ≤ 1e-5). Its stored t_f must equal the
+  threshold recomputed from the stored OOF. A failure stops the work before
+  inference.
+- **Method A** (the final refit with its pooled-OOF threshold) stays the
+  original comparator. Both are reported; neither is selected.
+- The research test is not re-scored with C.
 
 ## 4. Prostate-volume baseline and the combined predictor
 
@@ -230,32 +261,23 @@ fitted on external data.
   - **Printed with every such table:** "The locked threshold did not hold its
     target sensitivity on the internal test (0.68–1.00, D-24.18). These numbers
     describe this operating point only."
-- **Corrected operating point:** included only if the threshold-correction
-  experiment selects B or C under its pre-declared rule and the lead approves
-  it before the lock. It is then reported per seed with the same
-  qualification.
-  - **Result (2026-12-25, development only; D-24.24):** the pre-declared rule
-    selected **C for HBV** and kept **A for full bpMRI** (see
-    [THRESHOLD_CORRECTION_PROTOCOL.md](THRESHOLD_CORRECTION_PROTOCOL.md) §9).
-  - **Proposed, needs the lead's approval before the lock:** an HBV
-    secondary operating point by method C.
-    - Per seed, the 5 CV fold models are retrained to e* with weights
-      saved. Their held-out logits must reproduce the stored OOF logits
-      (bitwise, or max |diff| ≤ 1e-5), or C is withdrawn.
-    - t_k is each fold model's own sensitivity-0.90 threshold on its
-      held-out fold (development data only).
-    - External flag: mean_k(logit_k − t_k) > 0. Reported per seed
-      (mean ± SD, CI): sensitivity, specificity, PPV, NPV and the scenario
-      PPV/NPV, with the same printed qualification.
-    - The primary AUROC analysis is unchanged and still uses the locked
-      final refits. C is an operating-point analysis only. It is not
-      compared with A or chosen over A on external data, and both are
-      reported.
-    - Full bpMRI keeps only the locked A threshold.
-  - If the lead does not approve, threshold metrics are reported for A only,
-    labelled "operating point not reliably transferable" (development
-    sensitivity across nested replicates: HBV 0.71–1.00, full bpMRI
-    0.67–1.00).
+- **Method C (HBV, secondary; §3.2).** Reported in its own table, separately
+  from method A:
+  - AUROC: mean ± SD over seeds, with the CI of the mean from the shared
+    resamples;
+  - per seed: sensitivity, specificity, PPV, NPV (CIs) and the scenario
+    PPV/NPV;
+  - mean over seeds of sensitivity and specificity for C and for A, each with
+    the CI of the mean;
+  - C − A differences in AUROC, sensitivity and specificity, with CIs.
+    These are **descriptive only**: no test, no selection.
+  - **Interpretation rule:** a higher sensitivity is never reported as an
+    overall improvement without the corresponding specificity change.
+  - The same threshold note is printed.
+  - The development result was: HBV, C selected (D-24.24).
+- **Full bpMRI threshold warning (kept).** Every full-bpMRI threshold table
+  carries "operating point not reliably transferable" (development
+  sensitivity 0.67–1.00; method A kept, D-24.24).
 - **Calibration** (per seed, locked Platt): Brier score, ECE (10 quantile
   bins), calibration intercept and slope, and a reliability table. No
   recalibration is done. Calibration-in-the-large is expected to be off
@@ -305,7 +327,12 @@ is never pooled with PI-RADS.
 
 ## 8. Outputs
 
-- **Aggregate JSON:** `outputs/reports/external_v1_eval.json` (local).
+- **Aggregate JSON:** `outputs/reports/external_v1_eval.json` (local). Its
+  `analysis_levels` field names the primary, secondary and exploratory
+  sections.
+- **Predictions:** `outputs/reports/external_v1_predictions.csv` (local only,
+  git-ignored): per-seed logits of both configurations and per-seed method C
+  scores.
 - **Aggregate CSVs:** in a checkpoint evidence folder.
 - **Per-patient predictions and the bootstrap index matrix:** local only.
 - **Registry:** "External evaluation v1", 1 look.
@@ -324,8 +351,10 @@ is never pooled with PI-RADS.
 | 2. Development-only ensemble check (§3.1) | §11 | registry |
 | 3. External `ds2` cache, built twice, identical hashes | §11 | images only |
 | 4. Checkpoint reproducibility: re-load each `final.pt` and predict a fixed development subset twice, with identical outputs; thresholds and Platt equal to the CV runs | §11 | no research-test re-scoring |
-| 5. Lock manifest (draft, committed): checkpoint SHA-256s, thresholds, Platt, ensemble rule, combined-predictor coefficients (if included), preprocessing and cache hashes, cohort hash, subgroups, bootstrap seed, script and protocol commits | §11 | `configs/locks/external_eval_v1.manifest.json` |
-| 6. **After the lead's approval:** `lock_external_protocol` (write-once) from the manifest, then `require_external_lock`, then one inference run | not started | — |
+| 4a. Method C: 15 fold models retrained (`train_cnn_cv.py fold-model`, queue `e1fold_v1`); held-out logits reproduce the stored OOF; t_f matches; each `fold_model.pt` reloads and repeats identically | §11 | D-24.25 |
+| 4b. Rehearsal: `evaluate_external.py rehearse` (random scores through every path, metrics withheld) | §11 | — |
+| 5. Lock manifest (committed, from a clean tree): final and fold-model checkpoint SHA-256s, thresholds (refit and t_f), Platt, ensemble and method C aggregation rules, statistical procedures, preprocessing and cache hashes, cohort hashes, subgroups, bootstrap seed, script, engine and protocol hashes | §11 | `configs/locks/external_eval_v1.manifest.json` |
+| 6. `evaluate_external.py lock --approval D-24.25` (write-once: manifest + 6 refits + 15 fold models), then `run` once (it re-verifies every lock, the script and cache hashes) | approved (D-24.25); runs after 4a, 4b and 5 pass | — |
 | 7. Report and stop for review | — | — |
 
 ## 11. Preparation status

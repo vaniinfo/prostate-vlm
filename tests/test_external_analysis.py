@@ -86,3 +86,28 @@ def test_calibration_perfect_model_has_zero_citl_and_unit_slope():
     c = X.calibration(y, lp, {"coef": 1.0, "intercept": 0.0})
     assert abs(c["calibration_in_the_large"]) < 0.05
     assert abs(c["calibration_slope"] - 1) < 0.05
+
+
+def test_method_c_block_strict_flag_and_descriptive_differences():
+    y, logits, vol = _synthetic(seed=7)
+    thr = {k: [0.0] * 3 for k in logits}
+    platt = {k: [{"coef": 1.0, "intercept": 0.0}] * 3 for k in logits}
+    # C score exactly 0 for some exams: they must NOT be flagged (C flags score > 0)
+    c = [np.where(np.arange(len(y)) % 5 == 0, 0.0, s - 0.3) for s in logits["hbv"]]
+    r = X.analyse(y, logits, vol, thr, platt, n_boot=100, method_c=c)
+    mc = r["method_c"]
+    want = [np.mean((s > 0)[y == 1]) for s in c]
+    got = [op["sensitivity"]["estimate"] for op in mc["operating_point_C_per_seed"]]
+    assert got == pytest.approx(want, abs=1e-4)
+    rates = mc["sens_spec_mean_over_seeds"]
+    a_sens = np.mean([np.mean((s >= 0)[y == 1]) for s in logits["hbv"]])
+    assert rates["A"]["sensitivity"]["mean"] == pytest.approx(a_sens, abs=1e-4)
+    d = mc["descriptive_differences_C_minus_A"]
+    assert set(d) == {"status", "auroc", "sensitivity", "specificity"}
+    assert "distinct predictor" in mc["note"]
+    assert "full_bpmri_note" in r["threshold_metrics"]
+    # the primary analysis is unchanged by adding method C
+    r0 = X.analyse(y, logits, vol, thr, platt, n_boot=100)
+    assert r0["primary"] == r["primary"]
+    assert r0["pre_declared_comparisons"] == r["pre_declared_comparisons"]
+    json.dumps(r)
