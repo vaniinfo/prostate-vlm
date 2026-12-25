@@ -1,0 +1,48 @@
+{
+ "criteria_commit": "30c7aca",
+ "picai_dev_pool_eval": {
+  "n_with_mask_volume": 1031,
+  "n_pairs": 1014,
+  "spearman": 0.888,
+  "median_ratio_mask_over_reported": 0.9285,
+  "iqr_log_ratio": 0.313,
+  "median_abs_log_ratio": 0.1622,
+  "fraction_within_5pct": 0.1509,
+  "mask_volume_median_iqr": [
+   50.8,
+   36.5,
+   72.1
+  ],
+  "reported_volume_median_iqr": [
+   56.0,
+   40.0,
+   79.0
+  ]
+ },
+ "ucla_all_t2w_exams": {
+  "n_with_mask_volume": 1016,
+  "n_pairs": 952,
+  "spearman": 0.9991,
+  "median_ratio_mask_over_reported": 0.9999,
+  "iqr_log_ratio": 0.0017,
+  "median_abs_log_ratio": 0.0008,
+  "fraction_within_5pct": 0.9937,
+  "mask_volume_median_iqr": [
+   41.0,
+   31.7,
+   59.7
+  ],
+  "reported_volume_median_iqr": [
+   41.0,
+   31.7,
+   59.8
+  ]
+ },
+ "C1_spearman_both_ge_0.80": true,
+ "C2_scale_ratio": 1.0769,
+ "C2_pass": true,
+ "C3_spread_ratio": 0.0054,
+ "C3_pass": true,
+ "C4_anchor_not_independent": true,
+ "comparability_established": false
+}

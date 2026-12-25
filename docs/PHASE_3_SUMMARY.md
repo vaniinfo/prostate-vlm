@@ -350,3 +350,28 @@ The lead approved checkpoint 3 (D-24.20).
 
 **Stop point:** waiting for approval of the external protocol.
 
+
+## 9. Checkpoint 4 (2026-12-25): threshold correction and external preparation
+
+The lead's preparation decisions are D-24.22. Report:
+[checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md](checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md).
+
+- **Threshold-correction nested CV** (36 jobs, development only; integrity 6/6
+  bitwise identical):
+  - HBV → **method C** (threshold-centred fold ensemble). Mean |Δsens| 0.038
+    vs 0.077; sensitivity range 0.86–0.98 vs 0.71–1.00.
+  - Full bpMRI → **A kept**: the |Δsens| gain of 0.018 is below the 0.03 rule.
+  - D-24.24. C is not applied anywhere until approved.
+- **Combined volume + CNN predictor omitted.** Development feasibility was
+  met, but measurement comparability between the mask sources could not be
+  established (D-24.23).
+- **External protocol v0.2 complete.** Primary: mean ± SD of the per-seed HBV
+  AUROCs, with a CI from shared resamples. The ensemble is secondary. 2
+  Holm-adjusted comparisons. Scenario PPV/NPV at 0.28 and 0.51. All
+  preparation checks passed (§11). Draft manifest committed. **No external
+  inference; the lock is not written.**
+- **Encoder/VLM:** full-text review gives "insufficient disclosure", not
+  "confirmed absent", for all four Google models. MedSigLIP and the 3E pilot
+  are prepared; both wait for HF access.
+
+**Stop point:** waiting for checkpoint 4 approval before external inference.

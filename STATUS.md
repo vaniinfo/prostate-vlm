@@ -1,16 +1,19 @@
 # Project status
 
-**Last updated:** 2026-12-24 (CST), by the coding agent.
-**Branch:** `phase-3-checkpoint`. Latest commit: see `git log -1`. GitHub is at
-`a58fbd9`; later commits are local until the next approved push. `main` is at
+**Last updated:** 2026-12-25 (CST), by the coding agent.
+**Branch:** `phase-3-checkpoint`. Latest commit: see `git log -1`. Pushed with
+checkpoint 4 (see `git log origin/phase-3-checkpoint -1`). `main` is at
 `7b29e62` (not merged, by decision).
-**Current phase:** Phase 3, after checkpoint 3. Checkpoint 3 was **approved**
-(D-24.20).
+**Current phase:** Phase 3, checkpoint 4 (consolidated; waiting for approval).
+Checkpoint 3 was approved (D-24.20); the lead's preparation decisions are D-24.22.
 
-The external evaluation protocol, the threshold-correction protocol and the
-encoder/VLM preparation are written. **Stopped for approval of the external
-evaluation protocol.** No external image has been passed through any model.
-Phase 4 is not authorized.
+Threshold-correction nested CV done (HBV → method C, full bpMRI → A kept;
+D-24.24). External protocol v0.2 complete, with every preparation check passed
+(§11). The combined volume + CNN predictor is omitted (D-24.23). **Stopped for
+approval before external inference:** the write-once lock is not written, and
+no external image has been passed through any model. Phase 4 is not
+authorized. Report:
+[docs/checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md](docs/checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md).
 
 Aggregate numbers only. Patient-level files stay local and git-ignored.
 
@@ -25,9 +28,9 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | 3B-1 First CNN baseline (E1, protocol v1) | Done; reproducibility verified bitwise |
 | 3B-2 Multi-seed CNN, protocol v2 | **Done**: CV with 12 runs; HBV selected; configurations locked; 12 final refits each evaluated once on test; 6 official-fold runs |
 | 3C Frozen pretrained encoders | OpenCLIP and BiomedCLIP done. ProViCNet prepared but **not run** (training overlap with PI-CAI/UCLA unresolved). ProFound deferred. MedSigLIP blocked (access). |
-| 3D Gemma / MedGemma pilot | Blocked (Hugging Face access) |
+| 3D Gemma / MedGemma pilot | Blocked (Hugging Face access). Spec and 50-patient development sample prepared; full-text overlap review done ("insufficient disclosure") |
 | Track B review | Done; Option B (revise) provisionally approved; Phase 4 not authorized |
-| External evaluation | Protocol drafted ([docs/EXTERNAL_EVALUATION_PROTOCOL.md](docs/EXTERNAL_EVALUATION_PROTOCOL.md)); **waiting for approval**; nothing run |
+| External evaluation | Protocol v0.2 complete, all preparation checks done, draft manifest committed ([docs/EXTERNAL_EVALUATION_PROTOCOL.md](docs/EXTERNAL_EVALUATION_PROTOCOL.md)); **lock and inference waiting for approval** |
 | Phase 4 | Not started; not authorized |
 
 ## Experiments
@@ -42,9 +45,11 @@ Aggregate numbers only. Patient-level files stay local and git-ignored.
 | Final refits and one test evaluation per configuration | Done 2026-12-24 (queue `e1final_v2`); every lock check passed | registry, "E1-final protocol v2" |
 | Official PI-CAI folds (full bpMRI epoch 25, HBV epoch 22) | Done 2026-12-24 (queue `e1off_v2`); separate from the research split | registry, "E1-official protocol v2" |
 | Gland-volume development analysis | Done | `outputs/reports/gland_volume_dev_v2.json` (local); summary in the registry |
+| Threshold-correction nested CV (queue `e1nest_v1`, 36 jobs) | Done 2026-12-25; integrity 6/6 bitwise identical; HBV → C, full bpMRI → A | [docs/THRESHOLD_CORRECTION_PROTOCOL.md](docs/THRESHOLD_CORRECTION_PROTOCOL.md) §9 |
+| External evaluation preparation (no inference) | Done: mask comparability, development ensemble check, cache built twice, checkpoint reproducibility, dry run, rehearsal with random scores | registry, "External evaluation v1: preparation" |
 | ProViCNet frozen encoder | Prepared (licence, code review, pinned revisions, checksums all verified). **Not run:** the overlap check is blocked. | [docs/PROVICNET_PREPARATION.md](docs/PROVICNET_PREPARATION.md) |
 
-**Queues:** `e1cv_v2`, `e1final_v2` and `e1off_v2` are all complete. Check one with
+**Queues:** `e1cv_v2`, `e1final_v2`, `e1off_v2` and `e1nest_v1` are all complete. Check one with
 `python scripts/run_queue.py status --spec configs/queues/<name>.json`.
 
 ## Latest verified aggregate results
@@ -107,8 +112,9 @@ bpMRI 0.725 ± 0.015, HBV 0.731 ± 0.013.
 
 ## Blockers
 
-- **External evaluation:** waiting for the lead's approval of the protocol,
-  including the 4 decisions in its §11.
+- **External evaluation:** waiting for the lead's approval of protocol v0.2,
+  the write-once lock, and whether HBV method C becomes a secondary operating
+  point (checkpoint 4 report, "Decisions needed").
 
 - Hugging Face token invalid. MedSigLIP, Gemma 3 4B and MedGemma 1.5 4B need
   the lead to log in and accept the terms personally.

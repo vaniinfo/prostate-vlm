@@ -1,31 +1,34 @@
 # Handoff: how to resume
 
-**Last updated:** 2026-12-24 (CST). Read [STATUS.md](STATUS.md) first,
+**Last updated:** 2026-12-25 (CST). Read [STATUS.md](STATUS.md) first,
 [DECISIONS.md](DECISIONS.md) for what is approved, and
 [NEXT_STEPS.md](NEXT_STEPS.md) for the ordered task list.
 
 ## Exact resume point
 
-Phase 3, after checkpoint 3. Checkpoint 3 was **approved** (D-24.20).
-**Stopped for approval of the external evaluation protocol**
-([docs/EXTERNAL_EVALUATION_PROTOCOL.md](docs/EXTERNAL_EVALUATION_PROTOCOL.md)).
-No external image has been passed through any model.
+Phase 3, **checkpoint 4 delivered; stopped for the lead's approval before
+external inference**
+([docs/checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md](docs/checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md)).
+No external image has been passed through any model. The write-once external
+lock is **not** written.
 
-Prepared, not run:
-- `docs/THRESHOLD_CORRECTION_PROTOCOL.md` (development only, about 9 GPU-h);
-- `docs/ENCODER_VLM_BENCHMARK_PREPARATION.md` (waiting for HF access);
-- `docs/RESEARCH_LIMITATIONS.md`.
+Done since checkpoint 3 (D-24.20 → D-24.24):
+- Threshold-correction nested CV (queue `e1nest_v1`, 36 jobs): HBV → method C,
+  full bpMRI → A kept (D-24.24). C is not applied anywhere yet.
+- External protocol v0.2 (D-24.22), complete, with §11 preparation status.
+  The combined volume + CNN predictor is omitted (D-24.23).
+- Draft manifest `configs/locks/external_eval_v1.manifest.json` (committed).
+- Encoder/VLM preparation: full-text overlap review, MedSigLIP development-only
+  config and adapter, 3E pilot spec and sample (waiting for HF access).
 
-Done and committed earlier:
-- the locked configurations (`configs/locks/e1cv_v2_final.lock.json`, D-24.16);
-- 12 final refits, each evaluated once on the research test
-  (`e1final_v2`, D-24.18);
-- 6 official-fold runs (`e1off_v2`, D-24.17, deviation D-24.19).
+**Next, only after approval:**
+1. If C is approved: retrain the 15 HBV CV fold models with saved weights and
+   integrity-check them (NEXT_STEPS 11f).
+2. `evaluate_external.py lock --approval <id>`, then `evaluate_external.py
+   run`, once.
 
-Report: [docs/checkpoints/PHASE_3_CHECKPOINT_3_REPORT.md](docs/checkpoints/PHASE_3_CHECKPOINT_3_REPORT.md).
-
-**Do not start without approval:** external evaluation, Phase 4, ProViCNet
-runs, any threshold or calibration change, or late-fusion promotion.
+**Do not start without approval:** the external lock or inference, Phase 4,
+ProViCNet runs, any threshold or calibration change, or late-fusion promotion.
 
 All reports are deterministic and can be regenerated from local artifacts:
 ```bash
@@ -34,19 +37,18 @@ All reports are deterministic and can be regenerated from local artifacts:
 .venv/Scripts/python -X utf8 scripts/lock_final_configs.py --check
 .venv/Scripts/python -X utf8 scripts/evaluate_final_test.py      # -> outputs/reports/e1final_v2_test.json
 .venv/Scripts/python -X utf8 scripts/official_folds_report.py    # -> outputs/reports/e1off_v2_official_folds.json
+.venv/Scripts/python -X utf8 scripts/threshold_correction_report.py  # -> outputs/reports/threshold_correction_v1.json
+.venv/Scripts/python -X utf8 scripts/volume_mask_comparability.py   # -> outputs/reports/volume_mask_comparability_v1.json
+.venv/Scripts/python -X utf8 scripts/evaluate_external.py manifest  # -> configs/locks/external_eval_v1.manifest.json
 ```
 
 ## Last completed task
 
-- 2026-12-24:
-  - Final refits (queue `e1final_v2`, 12 of 12 done, 1.31 GPU-h) and the test
-    report.
-  - Official folds (queue `e1off_v2`, 6 of 6 done, 3.46 GPU-h) and their report.
-  - Registry sections "E1-final protocol v2" and "E1-official protocol v2";
-    checkpoint 3 report; evidence in `docs/checkpoints/phase3_cp3_evidence/`.
-- Also done: `REFERENCE_STANDARD.md`, `FUTURE_SEQUENCE_FUSION.md` (proposal),
-  `TRACK_B_OPTION_B_SUMMARY.md` §13, and `PROVICNET_PROVENANCE_EVIDENCE.md`
-  with a draft author email (**not sent**).
+- 2026-12-25: the threshold-correction queue `e1nest_v1` (36 of 36 jobs; about
+  18 GPU job-hours) and its report; external preparation; checkpoint 4 report,
+  with evidence in `docs/checkpoints/phase3_cp4_evidence/`.
+- 2026-12-24: final refits (`e1final_v2`), official folds (`e1off_v2`), and
+  checkpoint 3 (approved, D-24.20).
 
 ## Interrupted tasks
 
@@ -64,7 +66,7 @@ old and new attempts share has identical loss and held-out AUROC.
 | What | Where |
 |---|---|
 | Run folders (config, metadata, OOF predictions, logs) | `outputs/runs/<UTC time>_<name>_<config hash>/` |
-| Queue status and events | `outputs/queue/<e1cv_v2\|e1final_v2\|e1off_v2>.status.json`, `.events.jsonl`, `.runner.log` |
+| Queue status and events | `outputs/queue/<e1cv_v2\|e1final_v2\|e1off_v2\|e1nest_v1>.status.json`, `.events.jsonl`, `.runner.log` |
 | Final-config lock (committed) | `configs/locks/e1cv_v2_final.lock.json` |
 | Queue spec (committed) | `configs/queues/e1cv_v2.json` |
 | CV config (committed) | `configs/cv_cnn3d.yaml` (based on `baseline_cnn3d.yaml`) |
@@ -76,16 +78,18 @@ old and new attempts share has identical loss and held-out AUROC.
 
 ## Decisions requiring approval
 
-1. **External evaluation protocol** (v0.1), including its §11 decisions: seed
-   aggregation, volume + CNN, whether the threshold-correction protocol runs
-   first, and the reference prevalences.
-2. Run the threshold-correction protocol (development only, about 9 GPU-h).
+1. **Checkpoint 4:** approve external protocol v0.2 and the draft manifest, so
+   the write-once lock can be written and inference run once.
+2. Whether **HBV method C** becomes a pre-declared secondary operating point
+   externally. This needs retraining the fold models (about 1.5–2.5 GPU
+   job-hours). If it is not approved, threshold metrics are A only, labelled
+   "not reliably transferable".
 3. ProViCNet: whether to send the drafted author email
    (`docs/PROVICNET_PROVENANCE_EVIDENCE.md`). The agent does not send email.
 4. Restore Hugging Face access (the lead's own account) for MedSigLIP and
-   Gemma / MedGemma.
-5. Track B Option B / `TRACK_B_FEASIBILITY_REVIEW.md`, before any Phase 4 work,
-   after the lead has talked with the radiologist (D-24.20).
+   Gemma / MedGemma. Pin the model revisions on first access.
+5. Track B Option B, before any Phase 4 work, after the lead has talked with
+   the radiologist (D-24.20).
 6. Sequence-fusion study (`docs/FUTURE_SEQUENCE_FUSION.md`), proposal only.
 7. Merge to `main` (not authorized; pushing `phase-3-checkpoint` is authorized
    after checks).

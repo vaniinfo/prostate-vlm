@@ -1,7 +1,8 @@
-# Threshold-correction protocol (development only): PROPOSAL
+# Threshold-correction protocol (development only)
 
 **Status:** **approved** by the lead (2026-12-24), with amendment 1 below
-(D-24.21). Amendment 1 was committed before any nested run started.
+(D-24.21), committed before any nested run started. **Completed 2026-12-25:**
+HBV → method C, full bpMRI → A kept (§9, D-24.24).
 
 **Scope:** the operating-point problem recorded in D-24.18. Locked models,
 thresholds and results are **not** changed.
@@ -185,3 +186,62 @@ been chosen with every fold, including the outer one. To meet the condition:
 - analysis: `scripts/threshold_correction_report.py`;
 - queue: `configs/queues/e1nest_v1.json`.
 
+
+## 9. Results (2026-12-25; development only; D-24.24)
+
+Queue `e1nest_v1`: 36 jobs (6 integrity checks, 30 nested outer folds) all
+completed. Job time: 7.5 h (HBV nested), 9.8 h (full-bpMRI nested), 1.1 h
+(checks), with up to 3 in parallel. The analysis is
+`scripts/threshold_correction_report.py`, committed in `cbe9eaf` before any
+run. No research-test or external data was used.
+
+**Integrity.** For each configuration and seed, CV fold 0 was retrained, and
+its per-epoch held-out logits are **bitwise identical** to the stored OOF
+logits (6/6, max |diff| 0.0). The method comparison is therefore valid for
+both configurations.
+
+**15 replicates per configuration (3 seeds × 5 outer folds); target
+sensitivity 0.90**
+
+| Config | Method | mean \|Δsens\| | SD sens | Sens range | Mean sens | Mean spec | Mean outer AUROC |
+|---|---|---|---|---|---|---|---|
+| HBV | A | 0.077 | 0.088 | 0.71–1.00 | 0.871 | 0.319 | 0.709 |
+| HBV | B | 0.045 | 0.041 | 0.86–1.00 | 0.935 | 0.256 | 0.734 |
+| HBV | **C** | **0.038** | **0.035** | 0.86–0.98 | 0.933 | 0.261 | 0.734 |
+| Full bpMRI | **A** | 0.066 | 0.082 | 0.67–1.00 | 0.924 | 0.248 | 0.693 |
+| Full bpMRI | B | 0.048 | 0.032 | 0.88–0.98 | 0.945 | 0.204 | 0.708 |
+| Full bpMRI | C | 0.049 | 0.035 | 0.88–1.00 | 0.945 | 0.202 | 0.708 |
+
+**Decision rule (§4, applied per configuration).**
+- **HBV:** B and C both qualify. Gain in |Δsens|: B 0.032, C 0.039 (≥ 0.03).
+  SD reduction: 54% and 61% (≥ 25%). AUROC is higher, not lower. C has the
+  lower |Δsens|, by 0.007, which is more than the 0.005 tie margin.
+  **C is selected.**
+- **Full bpMRI:** B and C cut the SD by about 60%, but the |Δsens| gain is only
+  0.018 (B) and 0.017 (C), below 0.03. **A is kept.** Its threshold metrics
+  are reported as "operating point not reliably transferable".
+
+**Interpretation (descriptive).**
+- B and C overshoot the target: their mean sensitivity is about 0.93–0.95,
+  bought with lower specificity (0.20–0.26). They hold the operating point
+  more **consistently**, not more **exactly**.
+- The higher outer AUROC of B and C is an ensembling effect: 4 inner models
+  each trained on 60% of the pool, against one model on 80%. It is not a
+  reason to change the primary model, which stays locked (D-24.16).
+- The development simulation uses 60% → 80% of the pool. The real step is
+  80% → 100%, and the external cohort adds a scanner and prevalence shift
+  (§7). The selected method may still miss the target externally.
+
+**Volume + CNN (secondary, amendment 1 §5).** Pooled across replicates, HBV:
+volume AUROC 0.647, CNN (A) 0.709, combined (A) 0.723, combined (B) 0.736.
+Combined (A) minus volume: mean +0.076, positive in 15/15 replicates.
+Development feasibility is met. The predictor is still **omitted** from the
+external evaluation, because mask-source comparability was not established
+(D-24.23). Feasibility on development data does not remove that problem.
+
+**What has not been done.** Using C on the external cohort needs:
+1. the lead's approval (§8 item 2);
+2. retraining the 15 HBV CV fold models with saved weights, which reproduce
+   the stored OOF logits (about 1.5–2.5 GPU job-hours).
+
+Neither step has been taken. The research test is not re-scored (§5).

@@ -1,0 +1,9 @@
+subgroup,level,n_or_counts,note
+S2,volume tertiles,362 / 227 / 161,primary cohort; cut points 41.0 / 63.8 mL
+S3,1.5 T,25,flagged exams
+S4,non-Siemens,15,
+S5,2D T2W,18,
+S6,SysBx+FusionBx / FusionBx / SysBx,649 / 86 / 15,
+S7,91–180 d gap,48,
+context,UCLA score available,748,
+flags,any acquisition flag (S3–S5),43,excluded in a sensitivity analysis

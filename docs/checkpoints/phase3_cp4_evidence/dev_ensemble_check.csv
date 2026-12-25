@@ -1,0 +1,3 @@
+config,seed42,seed43,seed44,per_seed_mean,ensemble_3seed
+hbv,0.719,0.7269,0.6998,0.7152,0.7445
+t2w-hbv-adc,,,,0.6949,0.7202

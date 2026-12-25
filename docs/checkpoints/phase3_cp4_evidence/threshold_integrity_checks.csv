@@ -1,0 +1,7 @@
+config,seed,fold,bitwise_identical,max_abs_diff,within_1e-5
+hbv,42,0,True,0.0,True
+hbv,43,0,True,0.0,True
+hbv,44,0,True,0.0,True
+t2w-hbv-adc,42,0,True,0.0,True
+t2w-hbv-adc,43,0,True,0.0,True
+t2w-hbv-adc,44,0,True,0.0,True

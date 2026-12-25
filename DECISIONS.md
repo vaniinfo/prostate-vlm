@@ -8,6 +8,12 @@ in the linked documents; this file is the index. No patient-level information.
 the coding agent" = an operational detail written down **before** the results
 it affects existed, so it could not be tuned on them.
 
+## 2026-12-25
+
+| # | Decision | By | Rationale |
+|---|---|---|---|
+| D-24.24 | **Threshold-correction result (pre-declared rule, development only).** <br>• **HBV: method C selected.** Mean \|Δsens\| 0.038 vs 0.077 for A; SD of sensitivity 0.035 vs 0.088; outer AUROC 0.734 vs 0.709. B also qualified (0.045), and C won by more than the 0.005 tie margin. <br>• **Full bpMRI: A kept.** B and C reduced the SD (≈ 60%) but improved mean \|Δsens\| by only 0.017–0.018, below the 0.03 requirement. Threshold metrics are therefore reported as "operating point not reliably transferable". <br>• Integrity: all 6 fold-0 retrains are bitwise identical to the stored OOF. <br>• Volume + CNN development feasibility was met (HBV: +0.076 over volume, 15/15 replicates), but the predictor stays **omitted** under D-24.23 (measurement comparability). <br>• **Not acted on:** using C externally needs the lead's approval and a retraining of the HBV fold models with saved weights (15 models; about 1.5–2.5 GPU job-hours, under 1 h wall time). Neither has been done. The research test is not re-scored. | Coding agent, applying the rule committed in `cbe9eaf` before any run | `docs/THRESHOLD_CORRECTION_PROTOCOL.md` §9; `outputs/reports/threshold_correction_v1.json` (local). |
+
 ## 2026-12-24
 
 | # | Decision | By | Rationale |

@@ -1,7 +1,7 @@
 # External evaluation protocol (Prostate-MRI-US-Biopsy)
 
-**Version:** v0.2, 2026-12-24. It revises v0.1 with the lead's decisions
-(D-24.22).
+**Version:** v0.2, 2026-12-24 (§5.4 and §11 completed 2026-12-25). It
+revises v0.1 with the lead's decisions (D-24.22).
 
 **Status:** **not locked. No model has been run on any external image.**
 Nothing in this document was computed from external outcomes.
@@ -234,6 +234,28 @@ fitted on external data.
   experiment selects B or C under its pre-declared rule and the lead approves
   it before the lock. It is then reported per seed with the same
   qualification.
+  - **Result (2026-12-25, development only; D-24.24):** the pre-declared rule
+    selected **C for HBV** and kept **A for full bpMRI** (see
+    [THRESHOLD_CORRECTION_PROTOCOL.md](THRESHOLD_CORRECTION_PROTOCOL.md) §9).
+  - **Proposed, needs the lead's approval before the lock:** an HBV
+    secondary operating point by method C.
+    - Per seed, the 5 CV fold models are retrained to e* with weights
+      saved. Their held-out logits must reproduce the stored OOF logits
+      (bitwise, or max |diff| ≤ 1e-5), or C is withdrawn.
+    - t_k is each fold model's own sensitivity-0.90 threshold on its
+      held-out fold (development data only).
+    - External flag: mean_k(logit_k − t_k) > 0. Reported per seed
+      (mean ± SD, CI): sensitivity, specificity, PPV, NPV and the scenario
+      PPV/NPV, with the same printed qualification.
+    - The primary AUROC analysis is unchanged and still uses the locked
+      final refits. C is an operating-point analysis only. It is not
+      compared with A or chosen over A on external data, and both are
+      reported.
+    - Full bpMRI keeps only the locked A threshold.
+  - If the lead does not approve, threshold metrics are reported for A only,
+    labelled "operating point not reliably transferable" (development
+    sensitivity across nested replicates: HBV 0.71–1.00, full bpMRI
+    0.67–1.00).
 - **Calibration** (per seed, locked Platt): Brier score, ECE (10 quantile
   bins), calibration intercept and slope, and a reliability table. No
   recalibration is done. Calibration-in-the-large is expected to be off
@@ -308,4 +330,19 @@ is never pooled with PI-RADS.
 
 ## 11. Preparation status
 
-To be filled in when steps 1–5 are complete.
+Status on 2026-12-25. Everything here was computed without running any model
+on an external image, and without external labels except the cohort counts
+already locked on 2026-12-22.
+
+| Step | Status | Evidence |
+|---|---|---|
+| 1. Script and engine | done | `tests/test_external_analysis.py` (6 tests). An end-to-end rehearsal of `analyse_scores` with **random** scores on the external cohort structure completed with 0 unscored exams. No metric from it was printed or saved. |
+| 2. Development ensemble check | done | Pooled OOF. HBV: per-seed 0.719 / 0.727 / 0.700 (mean 0.715); 3-seed ensemble 0.745. Full bpMRI: per-seed mean 0.695; ensemble 0.720. The ensemble stays secondary (§3.1). |
+| 3. External cache | done | Built twice with identical hashes: `images.npy` `fb0a1ec5…`, `index.json` `29f7b616…`. 1,016 exams. All 4 cohorts are fully covered. |
+| 4. Checkpoint reproducibility | done | All 6 `final.pt` give identical repeat predictions on 64 development exams. Channels, threshold and Platt equal the CV runs. Epochs 22/27/22 (HBV) and 27/25/25 (full bpMRI). The research test was not re-scored. |
+| 5. Draft manifest | done | `configs/locks/external_eval_v1.manifest.json`, generated from a clean tree. It records the protocol and code hashes, `combined_volume_cnn: omitted`, and `threshold_correction_selected: {hbv: C, t2w-hbv-adc: A}`. |
+| Dry run on development data | done | HBV per-seed mean 0.7152, SD 0.0139, CI of the mean 0.6845–0.7455 (pooled OOF, development only). |
+| Mask comparability (§4.1) | done | C1–C3 pass. C4 triggered, so the combined predictor is omitted (D-24.23). |
+| Threshold correction | done | HBV → C, full bpMRI → A (D-24.24). The integrity checks pass for all 6 models (bitwise identical). |
+| Subgroup sizes (counts only) | done | S3 1.5 T: 25, S4 non-Siemens: 15, S5 2D: 18, S6 SysBx-only: 15, S7 91–180 d: 48. Groups below 20 per class report counts only. |
+| 6. Write-once lock and inference | **not started; waiting for the lead's approval** | — |

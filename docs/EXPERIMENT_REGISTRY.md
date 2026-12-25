@@ -402,7 +402,7 @@ Aggregate evidence: `docs/checkpoints/phase3_cp3_evidence/official_folds_*.csv`.
 accepted. All locked configurations and results are preserved, and ADC is
 **not** selected over HBV on research-test results.
 
-## External evaluation v1: preparation (2026-12-24; no inference)
+## External evaluation v1: preparation (2026-12-24/25; no inference)
 
 Protocol: [EXTERNAL_EVALUATION_PROTOCOL.md](EXTERNAL_EVALUATION_PROTOCOL.md)
 v0.2 (lead decisions recorded as D-24.22). **No model has been run on any
@@ -417,6 +417,7 @@ external image, and no external outcome has been analysed.**
 | Statistics engine | `src/prostate_vlm/evaluation/external_analysis.py`: 6 unit tests on synthetic data, plus a full dry run on development OOF logits (HBV mean per-seed pooled OOF AUROC 0.715, CI of mean 0.685–0.746). |
 | Pipeline rehearsal | Post-inference analysis run end to end on the external cohort structure with **random scores** (no model output; no metric printed or saved). 0 unscored exams. |
 | Subgroup sizes (primary cohort, counts only) | S3 1.5 T: 25; S4 non-Siemens: 15; S5 2D T2W: 18; S6 systematic only: 15 (fusion + systematic 649, fusion only 86); S7 91–180 days: 48; S2 volume tertiles 362 / 227 / 161. Several will fall under the ≥ 20-per-class rule (counts only). |
+| Threshold correction (nested CV, D-24.21; rule committed in `cbe9eaf`) | 36 jobs, about 18 GPU job-hours. Integrity 6/6 bitwise identical. HBV: mean \|Δsens\| A 0.077 / B 0.045 / C 0.038; SD of sensitivity 0.088 / 0.041 / 0.035 → **C selected**. Full bpMRI: 0.066 / 0.048 / 0.049 → gain < 0.03 → **A kept** (D-24.24). C is not used externally until the lead approves it and the fold models are retrained. See [THRESHOLD_CORRECTION_PROTOCOL.md](THRESHOLD_CORRECTION_PROTOCOL.md) §9. |
 | Write-once lock | **Not written.** Waiting for the lead's approval (`evaluate_external.py lock --approval <id>`). |
 
 ## External evaluations
