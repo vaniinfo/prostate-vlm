@@ -177,6 +177,8 @@ Exercise **P1** in [HANDS_ON_EXERCISES.md](HANDS_ON_EXERCISES.md#p1--your-first-
 
 ### 5.4 Public prostate MRI datasets
 
+> **Current source of truth (2026-12-25):** the project-wide [dataset registry](../DATASET_REGISTRY.md) lists every dataset we know about, with access, licence, overlap and project role. It adds newer entries (e.g. UCSF ProstateMR, kept *unopened* as a candidate) and corrections. Use it when the table below disagrees. See also [why datasets are not directly comparable](../DATASET_COMPARABILITY.md).
+>
 > **Verified on 2026-12-21** against the dataset pages linked below, the Phase 1 survey ([DATASETS.md](../DATASETS.md)) and, for PI-CAI, the downloaded `picai_labels` files. **Re-check before use:** datasets get new versions, new labels and new license terms.
 
 | | **PI-CAI** (public training & development set) | **PROSTATEx** | **PROSTATEx-2** | **PROMISE12** | **Prostate158** |

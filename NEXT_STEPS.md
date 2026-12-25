@@ -26,6 +26,9 @@
 | 14 ⛔ | External evaluation, run once, per `docs/EXTERNAL_EVALUATION_PROTOCOL.md` (script → development check → cache → lock → run) | D-24.25 | minutes | **done once** (D-24.26): HBV 0.579; do not re-run |
 | 14a | Checkpoint 5 report (external validation, student explainer, physician summary) | 14 | — | **delivered; waiting for review** |
 | 14b ⛔ | Domain-shift study (development data only; e.g. normalization or b-value harmonization), with a new pre-registered external look | lead decision | to be estimated | proposal |
+| 14c | Dataset registry, UCSF feasibility, comparability, utilization strategy; clinical workflow, figures, research portfolio (documentation only) | lead instructions | — | **delivered; waiting for review** (D-24.27, D-24.28) |
+| 14d ⛔ | UCSF ProstateMR: role decision, then a locked protocol **before** any access request or download | lead decision | storage on D: (≥ 3.5 TB transient) | proposal; UCSF unopened |
+| 14e ⛔ | Start one review (R01–R05) and one study (S01–S06) from the [research portfolio](docs/RESEARCH_PORTFOLIO.md) | lead choice | — | proposal |
 | 15 | Coordinate `origin/codex-dev` with its student, using [docs/STUDENT_HANDOFF_PROTOCOL_V2.md](docs/STUDENT_HANDOFF_PROTOCOL_V2.md) | — | — | for the lead |
 | 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized | — | — | pushed at checkpoint 5 |
 

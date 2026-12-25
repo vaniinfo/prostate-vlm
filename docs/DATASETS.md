@@ -1,5 +1,7 @@
 # Prostate MRI datasets
 
+> **Superseded as the dataset inventory (2026-12-25).** The authoritative, up-to-date list is [DATASET_REGISTRY.md](DATASET_REGISTRY.md) ([CSV](DATASET_REGISTRY.csv)). This document is kept unchanged as the Phase 1 dataset survey (historical record); where they disagree, the registry wins.
+
 Status: Phase 1 survey, 2026-12-21. Phase 2 update (same day): PI-CAI public and
 the MR part of Prostate-MRI-US-Biopsy were downloaded and inspected; measured
 characteristics are in [DATASETS_PHASE2.md](DATASETS_PHASE2.md) and

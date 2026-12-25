@@ -1,5 +1,7 @@
 # Dataset feasibility matrix
 
+> **Superseded as the dataset inventory (2026-12-25).** The authoritative, up-to-date list is [DATASET_REGISTRY.md](DATASET_REGISTRY.md) ([CSV](DATASET_REGISTRY.csv)). This document is kept unchanged as the Phase 1 feasibility judgement (historical record); where they disagree, the registry wins.
+
 Which datasets can realistically support which task and research question.
 Based on [DATASETS.md](DATASETS.md) and [`evidence/datasets.json`](evidence/datasets.json).
 Ratings are judgements from the documented annotations, not measured results.

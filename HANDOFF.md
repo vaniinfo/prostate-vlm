@@ -26,7 +26,20 @@ Done at checkpoint 4 (D-24.20 → D-24.24):
 - Encoder/VLM preparation: full-text overlap review, MedSigLIP development-only
   config and adapter, 3E pilot spec and sample (waiting for HF access).
 
-**Next:** the lead's decision on the checkpoint 5 report.
+**Also delivered (documentation only, D-24.27, D-24.28):**
+- the dataset registry: [docs/DATASET_REGISTRY.md](docs/DATASET_REGISTRY.md),
+  edited through the CSV + `scripts/build_dataset_registry.py`;
+- UCSF feasibility (UCSF kept **unopened**), dataset comparability and a
+  utilization strategy;
+- the clinical workflow doc, published figures with credits, and the research
+  portfolio;
+- [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) with the standing
+  registry-update rule.
+
+Report: [docs/checkpoints/DATASET_FEASIBILITY_REPORT.md](docs/checkpoints/DATASET_FEASIBILITY_REPORT.md).
+
+**Next:** the lead's decisions on the checkpoint 5 report and on the dataset /
+workflow report.
 
 **Do not start without approval:** any further UCLA look, Phase 4,
 ProViCNet runs, any threshold or calibration change, or late-fusion promotion.
@@ -44,6 +57,10 @@ All reports are deterministic and can be regenerated from local artifacts:
 ```
 
 ## Last completed task
+
+- 2026-12-25 (latest): dataset registry, UCSF feasibility, comparability,
+  utilization strategy, clinical workflow, figures and credits, research
+  portfolio, README restructure (documentation only).
 
 - 2026-12-25 (later): method C fold models (`e1fold_v1`, 15/15 bitwise
   identical), final manifest, 22 locks, external evaluation v1 (one run),
@@ -83,6 +100,9 @@ old and new attempts share has identical loss and held-out AUROC.
 ## Decisions requiring approval
 
 1. **Checkpoint 5:** accept the external result as final for the locked CNNs.
+1a. **Dataset/workflow report:** accept the registry; UCSF role (unopened);
+    PROMIS application; segmentation set; which review + study to start;
+    image credits.
 2. Next direction: a development-only domain-shift study, the encoder/VLM
    benchmarks, or Phase 4 after the radiologist discussion.
    Physician-discussion summary in report §8.
@@ -110,3 +130,6 @@ old and new attempts share has identical loss and held-out AUROC.
 - Do not stop Ollama or unidentified processes. Check the GPU before GPU jobs.
   No paid cloud and no cloud upload of imaging.
 - Do not modify other students' branches (e.g. `origin/codex-dev`).
+- UCSF ProstateMR stays unopened (no access request or download) until its
+  role and protocol are approved. Keep the dataset registry current
+  (AGENTS.md).

@@ -7,6 +7,12 @@ checkpoint 5 (see `git log origin/phase-3-checkpoint -1`). `main` is at
 **Current phase:** Phase 3, checkpoint 5 (external validation), **stopped for
 review**. Checkpoint 4 was approved (D-24.25).
 
+**Also waiting for review (2026-12-25, documentation only):** the dataset
+registry and UCSF feasibility investigation (D-24.27), and the clinical
+workflow / research portfolio documentation (D-24.28). Report:
+[docs/checkpoints/DATASET_FEASIBILITY_REPORT.md](docs/checkpoints/DATASET_FEASIBILITY_REPORT.md).
+No dataset was downloaded and no experiment was run.
+
 **External evaluation v1 done, once** (protocol v0.3, 22 write-once locks).
 - HBV AUROC **0.579 ± 0.033** [0.542, 0.613], against 0.713 on the PI-CAI
   research test.
@@ -119,6 +125,9 @@ bpMRI 0.725 ± 0.015, HBV 0.731 ± 0.013.
 [docs/RESEARCH_LIMITATIONS.md](docs/RESEARCH_LIMITATIONS.md).
 
 ## Blockers
+
+- **Dataset/workflow review:** the lead decides on the registry, UCSF's
+  role (kept unopened), and which review + study to start (report §2).
 
 - **Checkpoint 5 review:** the lead decides the next direction (checkpoint 5
   report, "Decisions needed").

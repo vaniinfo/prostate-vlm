@@ -74,7 +74,7 @@ A model's code license and its weights license can differ; both are recorded.
 No dataset content is committed (see `.gitignore`, `data/README.md`). Each
 user obtains data from the official source and agrees to its terms personally.
 Per-dataset license, access route and redistribution terms are recorded and
-sourced in [DATASETS.md](DATASETS.md) and `docs/evidence/datasets.csv`.
+sourced in the authoritative [DATASET_REGISTRY.md](DATASET_REGISTRY.md) (machine-readable: [DATASET_REGISTRY.csv](DATASET_REGISTRY.csv)). The Phase 1 records in [DATASETS.md](DATASETS.md) and `docs/evidence/datasets.csv` are kept as history.
 
 Rules that follow from typical dataset terms:
 

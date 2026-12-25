@@ -1,5 +1,7 @@
 # External dataset verification: Prostate-MRI-US-Biopsy (UCLA)
 
+> Dataset roles, licences and overlap for all datasets are now tracked in the central [DATASET_REGISTRY.md](DATASET_REGISTRY.md). This page remains the detailed verification record for Prostate-MRI-US-Biopsy (2026-12-21).
+
 **Purpose.** Check the claims about Prostate-MRI-US-Biopsy in `DATASETS.md` before
 we download it. The planned role is an **external test set** for models developed
 on PI-CAI public.
