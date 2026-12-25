@@ -78,7 +78,8 @@ columns.
   - Do not stop Ollama or processes you did not start.
   - C: is nearly full, so large files go on D:.
 - **Git:**
-  - Work on `phase-3-checkpoint`. **Do not merge into `main`.**
+  - Work on `phase-3-checkpoint`. **Merge into `main` only when the lead
+    explicitly asks** (the last merge: D-24.29).
   - Do not modify other students' branches (e.g. `origin/codex-dev`).
   - Do not edit the repository while a queue is launching jobs (D-24.19).
 

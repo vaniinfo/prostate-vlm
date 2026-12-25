@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-25 (CST), by the coding agent.
 **Branch:** `phase-3-checkpoint`. Latest commit: see `git log -1`. Pushed with
-checkpoint 5 (see `git log origin/phase-3-checkpoint -1`). `main` is at
-`7b29e62` (not merged, by decision).
+checkpoint 5 (see `git log origin/phase-3-checkpoint -1`). `main` was
+fast-forwarded to this branch on 2026-12-25 at the lead's request (D-24.29).
 **Current phase:** Phase 3, checkpoint 5 (external validation), **stopped for
 review**. Checkpoint 4 was approved (D-24.25).
 

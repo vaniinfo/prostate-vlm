@@ -113,8 +113,9 @@ old and new attempts share has identical loss and held-out AUROC.
 5. Track B Option B, before any Phase 4 work, after the lead has talked with
    the radiologist (D-24.20).
 6. Sequence-fusion study (`docs/FUTURE_SEQUENCE_FUSION.md`), proposal only.
-7. Merge to `main` (not authorized; pushing `phase-3-checkpoint` is authorized
-   after checks).
+7. Merge to `main`: done once on 2026-12-25 at the lead's request (D-24.29).
+   Each future merge needs the lead's explicit approval; pushing
+   `phase-3-checkpoint` is authorized after checks.
 
 ## Research safeguards (always)
 
