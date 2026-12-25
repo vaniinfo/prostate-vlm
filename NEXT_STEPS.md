@@ -35,6 +35,8 @@
 | 14i ⛔ | S01 gates G1–G7: licence checks, HF access, development-CV runs and locks, research-test looks, UCLA look for new arms, UCSF steps, ProViCNet | G0 approval | ~1–3 GPU-h; UCSF ~2–3.5 TB on D: | proposal |
 | 14j | S02 benchmark protocol draft v0.1 (benchmark, reference requirements, samples, matrix, statistics, governance, annotation plan, literature) | lead instruction | — | **delivered; waiting for approval** (D-24.32) |
 | 14k ⛔ | S02 gates G1–G6: HF access and provenance, generator on synthetic data, radiologists and permissions, G4 pilot (replaces 3E), freeze, benchmark run | G0 approval | ~12–25 GPU-h (primary pair); ~25 h per reader | proposal |
+| 14l | S03–S06 proposals (verification framework; semantic supervision; failure modes; reader study) | lead instructions | — | **delivered; waiting for review** (D-24.33) |
+| 14m ⛔ | S03–S06 next steps: clinical questions answered; partner approaches (S04, S06) by the lead only; UCLA case-review decision (S05); Phase 4 (S04) | review | — | proposal |
 | 15 | Coordinate `origin/codex-dev` with its student, using [docs/STUDENT_HANDOFF_PROTOCOL_V2.md](docs/STUDENT_HANDOFF_PROTOCOL_V2.md) | — | — | for the lead |
 | 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized | — | — | pushed at checkpoint 5 |
 

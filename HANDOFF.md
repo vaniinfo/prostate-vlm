@@ -43,7 +43,7 @@ Report: [docs/checkpoints/DATASET_FEASIBILITY_REPORT.md](docs/checkpoints/DATASE
 in each `evidence/` folder). Stopped for the lead's review. Registry +6 records.
 
 **Next:** the lead's decisions on the checkpoint 5 report, the dataset /
-workflow report, the R01–R05 recommendations (scope, merges), the S01 protocol (G0) and the S02 protocol (G0).
+workflow report, the R01–R05 recommendations (scope, merges), the S01 protocol (G0), the S02 protocol (G0) and the S03–S06 proposals.
 
 **Do not start without approval:** any further UCLA look, Phase 4,
 ProViCNet runs, any threshold or calibration change, or late-fusion promotion.
@@ -62,7 +62,9 @@ All reports are deterministic and can be regenerated from local artifacts:
 
 ## Last completed task
 
-- 2026-12-25 (latest): S02 benchmark protocol draft v0.1 (D-24.32),
+- 2026-12-25 (latest): S03–S06 proposals (D-24.33), documentation only;
+  stopped for review.
+- 2026-12-25: S02 benchmark protocol draft v0.1 (D-24.32),
   documentation only; stopped for approval (gate G0). No inference run.
 - 2026-12-25: S01 protocol draft v0.1 (D-24.31), documentation only;
   stopped for protocol review (gate G0).
