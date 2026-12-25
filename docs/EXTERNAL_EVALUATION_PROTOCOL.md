@@ -132,7 +132,27 @@ fitted on external data.
   within the cohort, so a uniform scale difference between mask sources does
   not change its AUROC.
 
-### 4.2 Combined volume + HBV predictor (secondary; included only if feasible)
+**Result (2026-12-24, computed after the criteria were committed):**
+
+| | PI-CAI (AI mask) | UCLA (semi-automatic mask) |
+|---|---|---|
+| Pairs | 1,014 | 952 |
+| Spearman (mask vs reported) | 0.888 | 0.999 |
+| Median mask / reported | 0.93 | 1.000 |
+| IQR of log ratio | 0.31 | 0.002 |
+| Within 5% | 15% | 99.4% |
+
+- C1–C3 pass numerically.
+- **C4 is triggered.** UCLA's "reported" volume is the segmentation volume
+  itself, so it is not an independent anchor. Comparability of the two mask
+  sources is therefore **not established**.
+- **The combined predictor is omitted (D-24.23).**
+- **Implication for the volume-alone baseline.** It is scored rank-wise within
+  the UCLA cohort, so it is unaffected by a uniform scale difference. However,
+  "volume" means a different measurement in each dataset. This is reported as
+  a limitation.
+
+### 4.2 Combined volume + HBV predictor (secondary; included only if feasible) — **OMITTED (D-24.23)**
 
 **Feasible only if both hold:**
 - (a) the comparability criteria in §4.1 pass;
