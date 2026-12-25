@@ -38,14 +38,23 @@ novelty claim.
 |---|---|---|---|
 | RadFact (MAIRA-2) | PP | Text + boxes | Sentence-level entailment with spatial grounding. **The metric is not validated against radiologists.** |
 | GREEN | CONF | No | Error-type counts; τ 0.63 with radiologists on chest X-ray only |
-| RadMatch | PP | No | Matching on 10 attributes; reaches inter-expert agreement on CT. **An image-blind "normal template" beats many CT generators**, so an image-blind baseline is required. |
+| RadMatch (arXiv 2609.01470; **10 attributes in v2, 7 in v1**; cite the version) | PP | No | Attribute matching; reaches inter-expert agreement on CT. **An image-blind "normal template" beats many CT generators**, so an image-blind baseline is required. |
 | FactCheXcker | CONF (CVPR 2025) | Yes (measurement modules) | Re-measures values instead of trusting the generator. The model for S03 size and volume claims. |
 | Phrase-grounded fact-checking | CONF (MICCAI 2025) | Yes | Checks finding–location pairs; trained on synthetic perturbations. The model for laterality and zone perturbation tests. |
 | EviGround-CT | PP | Yes, 3D | Sentence-to-volume grounding; "unsupported positive finding rate". The closest 3D analogue. |
-| AutoRG-Brain | PR (*IEEE JBHI* 2026) | Yes (pixel) | Segmentation-anchored brain MRI reports. The closest MRI analogue. |
+| AutoRG-Brain (arXiv 2407.16684; journal version: "Interpretable Brain MRI Report Generation Anchored by Lesion Topography", *IEEE JBHI*, year and volume to confirm) | PR | Yes (pixel) | Segmentation-anchored brain MRI reports. The closest MRI analogue. |
 | ReXErr; Salam; Sun (error injection) | PP / PR | No | Error categories built with radiologists; synthetic error sets |
 | CERA-Bench | PP | No | 489 adjudicated errors: a template for an evaluation set |
 | ReXTrust | CONF workshop | Model internals | Uses the generator's own internals. **This is circular by S03's rules** (§4 below); listed as a contrast. |
+
+**Full-text check (2026-12-25):**
+- **RadFact** (arXiv 2406.04449): it checks sentences against the *reference report text*, not the image. It has no radiologist validation of the metric (confirmed).
+- **EviGround-CT** (arXiv 2610.33038): a sentence-*conditioned* 3D verifier with binary verdicts. Negatives are excluded, and there is no radiologist review.
+- **Phrase-grounded fact-checking** (arXiv 2509.21356): claim-conditioned; no measurement checks; no radiologist study.
+- **New: CheXPoT** (arXiv 2611.00785, abstract only): checks presence only, against a Grad-CAM evidence table.
+- **FactCheXcker:** its headline numbers differ between sources. Do not cite them until the full text is read.
+
+**Every verifier found is claim-conditioned.** S03's distinguishing feature is claim-blinded evidence collection with an INSUFFICIENT verdict. Grounded verification as such is **not** new.
 
 **Gap** (R05 evidence matrix §3): no image-grounded verification of prostate
 MRI report statements was found.
@@ -60,7 +69,7 @@ MRI report statements was found.
 | Lesion size reproducibility | Inter-reader ICC 0.84 for ADC size; agreement with histology only fair (Diaz de Leon 2018) | PR | Size is verified against the image (not pathology), with a wide tolerance |
 | ADC reproducibility | Whole-prostate wCV 0.033; focal lesion wCV 0.074–0.148 (ACRIN 6701; Boss 2022) | PR | Region ADC is usable as evidence for "low ADC" claims, but not with sharp cut-offs |
 | AI zonal segmentation | Dice TZ 0.87, PZ 0.74, about the same as between radiologists (Kuanar 2024, in R04) | PR | Zone assignment from AI masks is usable but imperfect, especially at PZ/TZ borders |
-| Generated prostate rationales | 7.5% unsupported statements in a 40-rationale audit (Hu, *npj Digit Med* 2026) | PR | The only prostate statement-level audit found |
+| Generated prostate rationales | 7.5% unsupported statements (12/160; 95% CI 4.0–12.8; two raters, κ 0.78) in a 40-rationale audit of **multimodal rationales** (MRI, ultrasound, pathology), not MRI reports. It is a human audit of the generator's own output (Hu, *npj Digit Med* 2026; full text checked) | PR | The only prostate statement-level audit found |
 | Zero-shot VLMs on prostate MRI | Near chance for image-only decisions (Wang QIMS 2026; A4-MR; Cheng 2026) | PR / PP | VLMs cannot be a decisive evidence source in v1 |
 
 ## 3. Evidence about error mechanisms named in the S03 request
@@ -100,3 +109,5 @@ verified before use:
   FactCheXcker were not re-read for S03. Their descriptions come from R05.
 - The two LLM self-correction and self-preference leads (§4) are unverified.
 - Read the full texts before any manuscript.
+
+**Also missing before 2026-12-25 (abstract only, none prostate):** RadFlag (arXiv 2411.00299), process-reward sentence verification (2510.23217), counter-evidence verification (2606.18609), counterfactual visual-grounding uncertainty (2606.28520), RadXAI (2612.14150). Listed in the [R05 inventory](../../reviews/R05_reporting_and_verification/LITERATURE_INVENTORY.md).

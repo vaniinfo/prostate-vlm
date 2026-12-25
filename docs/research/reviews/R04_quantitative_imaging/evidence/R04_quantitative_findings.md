@@ -267,7 +267,7 @@ These are not AI, but they show how much the "simple" arm achieves:
 | Item | Status | Reason / next step |
 |---|---|---|
 | Full texts of all §3 studies | Abstract-level only (ABS) | Table numbers (arm AUCs missing from abstracts, e.g. Schrader, Zheng, Chen; calibration details) need full-text extraction |
-| Shafaie 2026 full text | FT-partial (keyword passages only) | Read in full; extract Table 2/Table 4 study lists to avoid duplicating work |
+| Shafaie 2026 full text | **FT (read in full, 2026-12-25)**. 74 publications (25 measurement/PSAD, 33 AI assessment, 16 biopsy pathways); per-study comparator and reference-standard columns; no formal risk-of-bias grading or pooling | Reuse its Table 2/Table 4 study lists rather than duplicating them. Broad R04 is **substantially covered**; only a formally appraised three-arm, same-patient tally remains |
 | Yilmaz 2025 (AI tumour volume underestimation) | Seen only as cited in Shafaie 2026 | Retrieve the primary paper |
 | Hectors 2021 sample size (n=240) | From a web-search summary; abstract excerpt did not show n | Confirm in the abstract or full text |
 | Kinnaird (UCLA) RC, Wang (Stanford) RC, PBCG-MRI development papers | Not retrieved (citation lookup failed) | Look up by DOI |

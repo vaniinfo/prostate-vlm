@@ -42,7 +42,17 @@ Report: [docs/checkpoints/DATASET_FEASIBILITY_REPORT.md](docs/checkpoints/DATASE
 (scoping-stage packages in `docs/research/reviews/R0*/`; full agent search logs
 in each `evidence/` folder). Stopped for the lead's review. Registry +6 records.
 
-**Next:** the lead's decisions on the checkpoint 5 report, the dataset /
+**Lead decisions D-24.35 (documentation only):**
+- S03–S06 are preliminary proposals.
+- The central novelty matrix is at
+  [docs/research/NOVELTY_VERIFICATION_MATRIX.md](docs/research/NOVELTY_VERIFICATION_MATRIX.md).
+- The `.wt/ext` worktree was removed. Its local branch `phase-3-ext-prep` is
+  kept; it has no unique commits.
+- `main` lags `phase-3-checkpoint` and must not be merged without the lead's
+  request.
+
+**Next:** the lead's decisions on the novelty matrix's recommendations to
+combine proposals, the checkpoint 5 report, the dataset /
 workflow report, the R01–R05 recommendations (scope, merges), the S01 protocol (G0), the S02 protocol (G0) and the S03–S06 proposals.
 
 **Do not start without approval:** any further UCLA look, Phase 4,
@@ -62,7 +72,10 @@ All reports are deterministic and can be regenerated from local artifacts:
 
 ## Last completed task
 
-- 2026-12-25 (latest): S03–S06 proposals (D-24.33), documentation only;
+- 2026-12-25 (latest): lead decisions on S03–S06 recorded (D-24.35); full-text
+  novelty checks and the central novelty matrix; recovery-document cleanup;
+  `.wt/ext` worktree removed. Documentation only; stopped.
+- 2026-12-25: S03–S06 proposals (D-24.33), documentation only;
   stopped for review.
 - 2026-12-25: S02 benchmark protocol draft v0.1 (D-24.32),
   documentation only; stopped for approval (gate G0). No inference run.
@@ -107,7 +120,7 @@ old and new attempts share has identical loss and held-out AUROC.
 | Tensor cache | `data/processed/picai/v1_ds2/` (sha256 recorded in `outputs/queue/preflight_e1cv_v2_resume.json`) |
 | External lock (committed) | `configs/locks/external_cohorts_v1.lock.json` |
 | Aggregate reports | `outputs/reports/*.json` |
-| Third-party code and weights (outside the repo) | `D:\hari\_workarea_\vani\third_party\` |
+| Third-party code and weights (outside the repo) | `<third_party>/`: a sibling folder next to the repository on the data drive (exact location is machine-specific and kept out of the repo) |
 
 ## Decisions requiring approval
 
@@ -125,7 +138,11 @@ old and new attempts share has identical loss and held-out AUROC.
 5. Track B Option B, before any Phase 4 work, after the lead has talked with
    the radiologist (D-24.20).
 6. Sequence-fusion study (`docs/FUTURE_SEQUENCE_FUSION.md`), proposal only.
-7. Merge to `main`: done once on 2026-12-25 at the lead's request (D-24.29).
+6a. Combining proposals (novelty matrix, D-24.35): two reviews (R01 + R05;
+    R02 + R03 + R04 comparator question); shared S01/S04 probe harness;
+    shared S02/S03 radiologist panel; order S05 → S03 → S06.
+7. Merge to `main`: done on 2026-12-25 at the lead's request (D-24.29, D-24.34);
+   D-24.35 says do not merge now.
    Each future merge needs the lead's explicit approval; pushing
    `phase-3-checkpoint` is authorized after checks.
 

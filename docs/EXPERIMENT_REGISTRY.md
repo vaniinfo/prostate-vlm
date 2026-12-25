@@ -452,3 +452,20 @@ external image, and no external outcome has been analysed.**
 | Exploratory: sensitivity analyses | 90 d 0.586; 365 d 0.579; coverage exclusion 0.580; acquisition flags excluded 0.592; secondary cohort with usable HBV 0.578. None changes the conclusions. |
 | Context (exploratory) | UCLA lesion score (max per exam; n = 748): AUROC 0.696 [0.660, 0.731]. Not a model comparison: the reference standard partly depends on it. |
 | Post-hoc diagnostic (label-free) | Median external logits are 1–2.5 logits above the research-test medians of the same refits. So the locked thresholds flag far more patients externally. |
+
+## Proposed experiments: not run, not authorized (recorded 2026-12-25, D-24.35)
+
+**Nothing in this section is a result.**
+- These are planned experiments from the study proposals, listed so that
+  every future run can be traced back to its proposal and approval.
+- An entry moves to the sections above only after it has been approved and
+  run.
+
+| ID (proposed) | Study | What | Status (D-24.35) |
+|---|---|---|---|
+| S01-P | [S01](research/studies/S01_cross_institutional_generalization/README.md) | Frozen-encoder probes (DINOv2, OpenCLIP, BiomedCLIP, MedSigLIP) vs gland volume; development CV → locked → external | Protocol draft v0.1; awaiting gate G0. No run. |
+| S02-G4 | [S02](research/studies/S02_visual_understanding/README.md) | VLM grounding pilot (MedGemma 1.5 4B vs Gemma 3 4B), 50 development patients | Protocol draft v0.1; awaiting G0, HF access and data-permission review. No inference. |
+| S03-EV | [S03](research/studies/S03_report_verification/README.md) | Claim-verification benchmark (synthetic true and false claims; S02 VLM claims) | Preliminary proposal; conceptual development only |
+| S04-CTRL | [S04](research/studies/S04_image_text_learning/README.md) | Public-data matched control study (E2, E3, E4 and controls), about 40–160 GPU-h | **Training not authorized.** Preserved for possible future consideration. Phase 4 on hold. |
+| S05-RDEV | [S05](research/studies/S05_failure_modes/README.md) | Radiologist case review of development OOF errors; exploratory stratified analyses | Preliminary proposal. PI-CAI development data is the proposed initial cohort. No cases selected. No UCLA review or re-scoring. |
+| S06-S0 | [S06](research/studies/S06_clinical_reader_study/README.md) | Exploratory clinical consultation (planning only) | Planning approved. No recruitment, case selection or image distribution. |

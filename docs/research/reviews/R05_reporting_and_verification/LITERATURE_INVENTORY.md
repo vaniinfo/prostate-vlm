@@ -136,3 +136,20 @@ Listed in the evidence file §5. In particular:
 - truncated abstracts;
 - Embase, Scopus, IEEE, the ACL Anthology and Google Scholar were not searched;
 - **every review-overlap rating is based on abstracts only.**
+
+## Added after the full-text check (2026-12-25)
+
+Six primary methods for image-grounded, sentence- or claim-level hallucination detection were missing from this inventory. All are arXiv preprints, read at **abstract level only**, mostly chest X-ray, and **none is prostate**:
+
+| arXiv ID | Short description |
+|---|---|
+| 2611.00785 (CheXPoT) | Presence checks against a Grad-CAM evidence table |
+| 2411.00299 (RadFlag) | Hallucination flagging in generated reports (details to confirm from the full text) |
+| 2510.23217 | Process-reward sentence-level verification |
+| 2606.18609 | Counter-evidence verification |
+| 2606.28520 | Counterfactual visual-grounding uncertainty |
+| 2612.14150 (RadXAI) | Report verification (details to confirm from the full text) |
+
+- Cavallo 2026 is still **abstract only**. Its abstract does not mention checking against the images. Every overlap rating in R05 still rests on abstracts.
+- A cited "Survey of Medical Hallucination…" (ACL Findings 2025) **could not be verified**. Do not cite it until located.
+- Recommendation (proposed): the verification-methods part of R05 becomes S03's background; see the [novelty verification matrix](../../NOVELTY_VERIFICATION_MATRIX.md).

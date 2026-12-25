@@ -39,7 +39,7 @@ unless marked **preprint**. Numbers are author-reported.
 | Study | Ver. | Finding | Bearing |
 |---|---|---|---|
 | Saha 2024, *Lancet Oncol* (PI-CAI; 10.1016/S1470-2045(24)00220-1) | V2 | AI 0.91 vs readers 0.86; 4-centre test | Per-centre results are in the appendix (not read) |
-| Pooch 2026, *Eur Radiol* (10.1007/s00330-026-12324-x; R03) | R03 | A PI-CAI-trained model: internal 0.89 → PROMIS (1.5 T) 0.68, but Prostate158 0.87 | Drops occur in some external cohorts and not others |
+| Pooch 2026, *Eur Radiol* (10.1007/s00330-026-12324-x; PMC13212706) | FT (2026-12-25) | A **semi-supervised learning paper, not a failure analysis.** AUC 0.89 (PI-CAI hidden test) → PROMIS 0.68 → Prostate158 0.87. The authors attribute the PROMIS drop to **both** a stricter reference (template biopsy) and older 1.5 T scans, so **the cause is confounded** | Drops occur in some external cohorts and not others |
 | Karagoz 2023, *Insights Imaging* (R03) | R03 | Hidden test 0.889 vs 9-institution in-house 0.886 | **Counter-example:** no drop |
 | **Jiang 2023, *JMRI*** (10.1002/jmri.28427) | V2 | Gleason, zone, PI-RADS and lesion size affected AI accuracy; **data source, device and parameters did not** | Phenotype may matter more than scanner |
 | Sun 2024, *QIMS* (10.21037/qims-23-791) | V2 | Correctly classified cases had larger tumours and lower ADC | Size and ADC |
@@ -55,8 +55,15 @@ unless marked **preprint**. Numbers are author-reported.
 |---|---|---|
 | Lin 2024, *Radiology* (10.1148/radiol.230750) | V2 | AI flagged 84% of GG1 patients; lesion PPV 57% |
 | Mehralivand 2022, *Acad Radiol* | V2 (BPH detail V3) | Early false positives were BPH nodules, so a BPH classifier was added |
-| Shu 2026, arXiv 2606.29977 (**preprint**) | V1 | False positives matched cancer contrast on T2W and ADC (35/35) |
+| Shu 2026, arXiv 2606.29977 (**preprint**) | FT (2026-12-25) | A post-hoc specificity refinement on PI-CAI. A contrast ordering in which false positives resembled cancer repeated in **35/35 backbone × fold × seed runs**; this is not 35 false-positive cases (paired Wilcoxon p = 0.063, n = 5). "Mimic" here means contrast similarity only. **Corrected:** an earlier version of this row misread 35/35. |
 | Żurowska 2023, *Cancers*; Chatterjee 2020, *Abdom Radiol* | V2 | Pitfall lists: anterior fibromuscular stroma, central zone, venous plexus, BPH, haemorrhage, prostatitis, atrophy; technical pitfalls |
+
+**Added after the full-text check (2026-12-25):**
+
+| Study | Ver. | Finding |
+|---|---|---|
+| Saha 2024, *Lancet Oncol* (PMC11587881) | FT | Post-hoc expert review of 14 of 400 patients that were false positives for the AI and all readers in a block. They were attributed to indolent cancer and benign mimics (e.g. granulomatous prostatitis). **The existing, small precedent for S05's case review.** |
+| Ferreira 2026, *Acta Radiol* (10.1177/02841851261470455; PMC13530345) | FT | Commercial AI, 959 patients. Prostatectomy-subgroup false negatives: AI 8.4% vs radiologists 4.1%. **14 exams could not be processed by the AI** because of segmentation errors. Causes of misses were catalogued for radiologists only. |
 
 ## 4. Transition zone
 

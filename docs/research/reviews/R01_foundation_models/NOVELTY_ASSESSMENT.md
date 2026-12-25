@@ -11,7 +11,7 @@ differentiation is made. In line with the lead's instruction, novelty is
 |---|---|---|
 | Is there a prostate-specific review of foundation models and VLMs? | None found (PubMed searches P5, P10, P19; web/arXiv searches W1–W3) | Moderate. Embase, Scopus, WoS and IEEE were not searched |
 | Does any review chart image-reading and report-only models together for prostate? | None found. Existing reviews either exclude text-only LLMs or cover text only | Moderate |
-| Does any review use a capability ladder from anatomy to verification? | Not found in this form. Possible precedents exist (Belue & Turkbey 2022, **not yet read**; Kalinzi 2026 for chest X-ray) | **Low** until Belue & Turkbey is read |
+| Does any review use a capability ladder from anatomy to verification? | Not found in this form. Belue & Turkbey 2022 was **read in full (2026-12-25)**: a CNN-era task list (segmentation, detection, classification, workflow uses) with nothing on language, grounding or verification. Credit it as a precursor for the lower rungs only. Kalinzi 2026 (chest X-ray) remains a possible precedent | **Moderate**: the upper rungs (language, grounding, verification) have no prostate precedent found; the lower rungs do |
 | Does any review audit prostate pretraining/test overlap model by model? | Not found. The principle appears in Tordjman 2026 and the PI-RADS Steering Committee 2025 | Moderate |
 | Is the evidence base big enough? | About 25 image-reading records plus 14 or more report-only records. The image-reading evidence for language, grounding and verification is very thin | Moderate |
 

@@ -23,7 +23,7 @@ All numbers are **author-reported**. Most 2026 counterfactual work is in
 | Study | Status | Design | Main finding (author-reported) | What it means for S02 |
 |---|---|---|---|---|
 | Wang Y, *Quant Imaging Med Surg* 2026 (PMID 43146190) | Peer-reviewed, V1 | A hosted chat model; 9 radiologist-selected bpMRI slices per PI-RADS 3–4 lesion; 158 patients; 6 input conditions | Image only: AUC 0.568 (0.475–0.660). The radiologist's description alone: 0.738. Images were not associated with correctness (OR 0.89). | The only prostate study with an input ablation. Text, not the image, drove performance. Lesion-centred input (our mode L). |
-| Cheng Z, Research Square 2026 (10.21203/rs.3.rs-11731416/v1) | Preprint, V2 | 9 VLMs; 1,439 PI-CAI cases; 28 input combinations | Mean AUROC of the top 4: 0.570 (one sequence) → 0.618 (all sequences) → 0.682 (+ PSA, volume). With conflicting signals, models lean on clinical measures. | Multisequence helps a little. Uses PI-CAI, so overlap with S02 data is a context, not a conflict. |
+| Cheng Z, Research Square 2026 (10.21203/rs.3.rs-11731416/v1) | Preprint, **FT (2026-12-25)** | 9 VLMs; 1,439 PI-CAI cases; 28 input combinations | Mean AUROC of the top 4: 0.570 (one sequence) → 0.618 (all sequences) → 0.682 (+ PSA, volume). With conflicting signals, models lean on clinical measures. **Full text:** best single model (Gemini-3.5-Flash) 0.607 → 0.729 → 0.768. No text-only arm. **Caveat:** positive exams use the largest-lesion slice (chosen with the lesion mask), negatives the central slice, so slice choice depends on the label (our reading). | Multisequence helps a little. Uses PI-CAI, so overlap with S02 data is a context, not a conflict. |
 | A4-MR, arXiv 2610.13056 | Preprint, V1 | Zero-shot Qwen2.5-VL and MedGemma-1.5-4B on 60 private prostate studies | PI-RADS ≥4 balanced accuracy 43.8–50.0, against a constant-answer baseline of 50.0. Volume rarely answered. | Zero-shot whole-exam interpretation at chance. |
 | EmbeddingProstate, arXiv 2611.35785 | Preprint, V1 | Released medical CLIPs, prostate image→report retrieval | R@10 0.016–0.043 (≈ chance) | Encoders, not VQA; supports a low prior. |
 | Hu J, *npj Digit Med* 2026 (PMID 43073293) | Peer-reviewed, V1 | Fine-tuned MedGemma with a rationale decoder | 7.5% unsupported statements in a 40-rationale audit | The only prostate statement-level audit found. Its PI-CAI segmentation numbers need appraisal (R01). |
@@ -58,10 +58,10 @@ zones, the core of S02 families F3–F6, have no public prostate reference.**
 | Study | Status | Design | Main finding |
 |---|---|---|---|
 | Zafar 2026a, arXiv 2603.03437 | Preprint, V1 | Real vs blank vs mismatched image on 4 medical VQA sets | One model kept 81% of its VQA-RAD accuracy with a blank image. 38–43% of visual claims were ungrounded. |
-| Zafar 2026b (CORAL), arXiv 2607.03647 | Preprint, V1 | Blank, shuffled, absent and hard-negative images | Swapping the image cost ≤6.5 points on medical sets vs 48–61 on general sets |
+| Zafar 2026b (CORAL), arXiv 2607.03647 | Preprint, V1 | Blank, shuffled, absent and hard-negative images | The abstract reports that swapping the image cost ≤6.5 points on medical sets vs 48–61 on general sets. **Full text (2026-12-25):** Table 3 shows a 13-point blank-image drop on the medical sets, which does not match the abstract. **Do not cite the ≤6.5 figure** |
 | Wu 2026, arXiv 2611.29592 | Preprint, V1 | Text-only, black and mismatched images; 7 VLMs | "Counterfactual answer sensitivity" detects errors better than confidence (+0.150 macro AUROC) |
 | Felizzi 2025, arXiv 2511.19220 (EurIPS 2025 workshop) | Workshop, V1 | Blank placeholder instead of the image; 60 items | Accuracy drops ranged from 27.9 to 2.4 points across models. All described findings that were not there. |
-| Gurram 2026, arXiv 2611.13006 | Preprint, V1 | Lesion erased by inpainting, plus a **matched control edit**; specialist readers; pre-registered replication | VLMs still reported the erased lesion in 41–62% of images (40.5% on reader-accepted erasures). The editing tool changed the rate (+10.4 points). |
+| Gurram 2026, arXiv 2611.13006 | Preprint, V1 | Lesion erased by inpainting, plus a **matched control edit**; specialist readers; pre-registered replication | VLMs still reported the erased lesion in 41–62% of images (40.5% on reader-accepted erasures). The editing tool changed the rate: their trained model reported 17.6% of erased lesions with Stable Diffusion vs 7.2% with LaMa (p = 0.006), v4. **Corrected:** an earlier "+10.4 points" was a confidence bound of a different effect. |
 | Qu 2026, medRxiv 10.64898/2026.09.10.26361944 | Preprint, V1 | Mammography; lesion removed vs matched control removal; 16 VLMs | Best counterfactual specificity 35%; best joint reliability 6.5% |
 
 ### 3b. Conflicting or misleading text
@@ -126,3 +126,12 @@ zones, the core of S02 families F3–F6, have no public prostate reference.**
 - RadGenome was not searched.
 - Before any of these is cited in a manuscript, its full text must be read
   and the verification level raised.
+
+## Full-text check (2026-12-25)
+
+- **Wang QIMS** (PMC13840583): all numbers verified. Its images had **no lesion markers**; our mode L adds a box.
+- **A4-MR** (arXiv 2610.13056v2): its own encoder scored 60.0 ± 5.7 balanced accuracy on PI-RADS ≥ 4 (n = 60), vs 50.0 for a constant answer. No blank, mismatched-image or text-only controls.
+- **NeuroQA** (arXiv 2605.20525v2): verified. Its shortcut audit is prior art for S02's controls.
+- **New: OmniMRExam** (arXiv 2612.24124, preprint): a multi-sequence MRI VQA set (4,177 exams) with an anatomical-mismatch set. No prostate content stated; no blank or text-only controls. Watch for a prostate extension.
+
+**Novelty status (qualified):** distinct contribution after the full-text check. No published prostate MRI VQA or grounding benchmark was found. The counterfactual methods (NeuroQA, CORAL, Gurram, Qu) are **prior art**. The claim must be about applying them to prostate MRI with a lesion-independent whole-exam mode, not about the methods.

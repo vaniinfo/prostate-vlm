@@ -31,6 +31,14 @@
 | **S-mechanism** | The same exams with controlled input faults: ADC replaced by T2W but labelled ADC; ADC shifted by 3, 5 and 10 mm; lesion region outside every candidate (simulated miss) | ≈ 150 exams | Known by construction |
 
 **Rules:**
+- **Falsified claims are a controlled benchmark, not a stand-in for real
+  reports (D-24.35).**
+  - S-false tests whether the verifier catches *known, injected* errors.
+  - It cannot show how the verifier performs on the errors that real
+    generators make, which may be subtler, combined or of other types.
+  - Results on S-true and S-false are reported separately from S-VLM (real
+    generated text), and from any future real-report set. They are never
+    pooled into one headline number.
 - **Mode separation (from S02):** claims about lesion attributes use the
   lesion's region. Presence claims (K1) are evaluated on whole exams, where
   evidence was collected without lesion information.

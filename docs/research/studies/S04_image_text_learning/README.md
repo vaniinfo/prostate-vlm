@@ -1,6 +1,12 @@
 # S04. Image–text representation learning (Track B)
 
-**Status:** On hold (Phase 4 not authorized). **Study proposal draft v0.1 written 2026-12-25 and waiting for review.** No model trained; no report reconstructed. See the
+**Status:** On hold (Phase 4 not authorized). **Preliminary research proposal (D-24.35).** No model trained; no report reconstructed.
+
+**Lead decision D-24.35 (2026-12-25):**
+- The 40–160 GPU-h of training is **not authorized**.
+- The public-data control experiment is **preserved for possible future consideration**.
+- Clinical collaboration requirements for genuine paired MRI–report data are to be prepared ([CLINICAL_DATA_REQUIREMENTS.md](CLINICAL_DATA_REQUIREMENTS.md)).
+- Phase 4 stays on hold. See the
 [research portfolio](../../../RESEARCH_PORTFOLIO.md).
 
 ## Research question

@@ -35,6 +35,7 @@
 | | E3 | Cohort prevalence and selection (screening vs biopsy-referred) | Cohort documentation | Prevalence differences change the operating points | No |
 | **F. Model behaviour** | F1 | Model disagreement: HBV vs full bpMRI vs volume; CNN vs PI-RADS | Stored predictions | — | No |
 | | F2 | Overconfident errors (extreme scores on wrong cases) | Stored predictions | — | No |
+| | F4 | **Processing failure** (exam could not be scored: segmentation or crop failure, missing sequence) | Pipeline logs | Ferreira 2026: 14 unprocessable exams | No |
 | | F3 | Score shift across cohorts (label-free) | Score distributions (already done post hoc at UCLA) | — | No |
 
 ## Rules for using the taxonomy

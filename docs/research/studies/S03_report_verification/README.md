@@ -1,6 +1,6 @@
 # S03. Verifying report statements against image evidence
 
-**Status:** **Proposed framework draft v0.1 written 2026-12-25 and waiting for review** (not approved).
+**Status:** **Preliminary research proposal (D-24.35)**: framework draft v0.1 (2026-12-25). Not an approved protocol.
 Nothing is implemented. This is not a clinical decision-support system. No patient images are shared. See the
 [research portfolio](../../../RESEARCH_PORTFOLIO.md).
 
@@ -11,6 +11,19 @@ Can statements in a prostate MRI report (location, size, PI-RADS category, seque
 ## Progress so far
 
 - None beyond the literature and data-availability assessment.
+
+## Lead decision D-24.35 (2026-12-25)
+
+- Continue literature verification and conceptual protocol development.
+- Clinical measurement tolerances and error-severity definitions stay
+  **provisional** until radiologist consultation.
+- **Absence of detector evidence is not evidence of lesion absence**
+  ([CLAIM_TAXONOMY.md](CLAIM_TAXONOMY.md) §3a).
+- Evidence collection stays independent and claim-blinded.
+- Deliberately falsified claims are a **controlled verification benchmark**,
+  not a substitute for evaluating real generated reports
+  ([EVALUATION_PLAN.md](EVALUATION_PLAN.md) §2).
+- Await the approved chest X-ray framework documentation.
 
 ## Protocol package (draft v0.1, 2026-12-25)
 

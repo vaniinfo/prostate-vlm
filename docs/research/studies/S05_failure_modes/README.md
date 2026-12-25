@@ -1,6 +1,12 @@
 # S05. Failure modes: sequence contribution, shortcuts and operating-point instability
 
-**Status:** Partly done; **failure-mode study proposal draft v0.1 written 2026-12-25 and waiting for review** (not approved). No cases selected; UCLA not re-run. See the
+**Status:** Partly done; **preliminary research proposal (D-24.35)**. No cases selected; UCLA not re-run.
+
+**Lead decision D-24.35 (2026-12-25):**
+- PI-CAI development data (R-dev) is the **proposed initial case-review cohort**.
+- **No UCLA patients are reviewed or re-scored at this stage.**
+- Any future UCLA failure analysis stays explicitly exploratory.
+- UCSF stays a candidate independent validation dataset (unopened). See the
 [research portfolio](../../../RESEARCH_PORTFOLIO.md).
 
 ## Research question

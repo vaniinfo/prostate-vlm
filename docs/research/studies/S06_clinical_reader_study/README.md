@@ -1,6 +1,14 @@
 # S06. Clinical reader study
 
-**Status:** **Candidate design draft v0.1 written 2026-12-25 for clinical and methodological review. NOT APPROVED.**
+**Status:** **Preliminary research proposal (D-24.35). NOT AN APPROVED STUDY.** Only *planning* for an exploratory clinical consultation is approved.
+
+**Lead decision D-24.35 (2026-12-25):**
+- Approve planning for exploratory clinical consultation only.
+- A controlled usability evaluation comes before any formal reader study.
+- Case sources, reader numbers, sample sizes and the rate of deliberately incorrect outputs stay **provisional**.
+- Do not recruit physicians, select cases or distribute images.
+
+**Earlier status:** candidate design draft v0.1 written 2026-12-25 for clinical and methodological review.
 No physician has been recruited, and no case has been selected or distributed. This must not be represented as an approved study. See the
 [research portfolio](../../../RESEARCH_PORTFOLIO.md).
 

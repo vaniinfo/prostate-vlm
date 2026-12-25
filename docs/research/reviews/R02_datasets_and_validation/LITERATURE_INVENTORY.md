@@ -40,7 +40,7 @@ challenges.* Eur Radiol Exp 2022;6:35. doi:10.1186/s41747-022-00288-8. **FT.**
 | Record | Read | Relevance |
 |---|---|---|
 | Hulsen 2019, *Transl Androl Urol*. doi:10.21037/tau.2019.03.01 | AB | Prostate cancer datasets in general (clinical, genomic, imaging), before PI-CAI |
-| **Dishner et al. 2024**, *J Magn Reson Imaging*. doi:10.1002/jmri.29101 | FT (prostate table) | Survey of all public MRI datasets. Table 8 lists 13 prostate datasets and "3,787 subjects", **adding PI-CAI and PROSTATEx separately even though PI-CAI contains PROSTATEx** |
+| **Dishner et al. 2024**, *J Magn Reson Imaging*. doi:10.1002/jmri.29101 | FT (prostate table). *Not re-located by the 2026-12-25 check; re-verify the citation* | Survey of all public MRI datasets. Table 8 lists 13 prostate datasets and "3,787 subjects", **adding PI-CAI and PROSTATEx separately even though PI-CAI contains PROSTATEx** |
 | Murugesan et al. 2024, *Sci Data*. doi:10.1038/s41597-024-03977-8 | FT | Removed all PROSTATEx patients from PI-CAI to prevent leakage, leaving 1,172 of 1,500 |
 | picai_labels README (DIAGNijmegen; grey literature) | FT | 328 PI-CAI cases come from PROSTATEx: "use this dataset exclusively, and not in addition to the ProstateX dataset" |
 | Fassia et al. 2024, *Radiol AI*. doi:10.1148/ryai.230138 | AB | Systematic review of 48 segmentation studies |

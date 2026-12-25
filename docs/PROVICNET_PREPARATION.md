@@ -9,11 +9,11 @@ does not repeat it.
 
 **What was done**
 - Cloned the GitHub repository into a new directory outside the project
-  repository (`D:\hari\_workarea_\vani\third_party\ProViCNet`).
+  repository (`<third_party>\ProViCNet`).
 - Read the model-definition, loading, data-generator and inference code as text.
 - Queried the Hugging Face API anonymously, with no token.
 - Downloaded the four MRI weight files at a pinned revision into a second new
-  directory (`D:\hari\_workarea_\vani\third_party\ProViCNet_weights`) and
+  directory (`<third_party>\ProViCNet_weights`) and
   checked their SHA-256 hashes.
 - Ran a **static** scan of the pickle inside each weight file. This uses
   `pickletools.genops`, which lists the pickle's instructions without running
@@ -90,7 +90,7 @@ options:
 | Item | Value |
 |---|---|
 | Repository | https://github.com/pimed/ProViCNet |
-| Local path | `D:\hari\_workarea_\vani\third_party\ProViCNet` (new, empty directory before the clone; outside the project repository) |
+| Local path | `<third_party>\ProViCNet` (new, empty directory before the clone; outside the project repository) |
 | **Pinned commit** | **`1b016ac90e4eb57f34114b33914f21ff079894f9`** (2025-06-17, "Update requirements.txt"). This is the HEAD of `main`. GitHub API `pushed_at` 2025-06-17. |
 | History | 21 commits. The first code upload was on 2025-02-10. Later commits change only the README and requirements. |
 | Tracked files | 361 |
@@ -261,7 +261,7 @@ B12).
 | `README.md` (model card) | 1,013 | git blob `b1d783a3f8ac350c82844760ec910633cce3e34a` (not LFS) | same git blob hash | **MATCH** |
 | `TRUS_best.pth` | 179,810,165 | `e4b54c558350824ff8cee5f5c279392580420df1676bf0286e4c90b01b8467f4` | not downloaded (ultrasound, not used) | — |
 
-- **Location:** `D:\hari\_workarea_\vani\third_party\ProViCNet_weights\`. This
+- **Location:** `<third_party>\ProViCNet_weights\`. This
   was a new, empty directory before the download. It also contains the
   `huggingface_hub` `.cache/` metadata folder.
 - **Download:** `hf_hub_download(…, revision="f9702f7…", local_dir=…,

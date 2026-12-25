@@ -23,8 +23,8 @@ author-reported.
 
 | Study | Status | Design | Main result | Lesson for S06 |
 |---|---|---|---|---|
-| Saha, *Lancet Oncol* 2024 (PI-CAI; 10.1016/S1470-2045(24)00220-1) | PR, V2 | 62 radiologists × 400 cases; **AI alone vs readers** (not assisted reading); histopathology + ≥3-year follow-up; pre-registered | AI AUROC 0.91 vs readers 0.86. Non-inferiority vs routine practice (n=1,000) **not** confirmed. | Standalone comparison. A model for pre-registration and the reference standard. |
-| Twilt, *JAMA Netw Open* 2025 (PI-CAI reader component; 10.1001/jamanetworkopen.2025.15672) | PR, V2 | 61 readers × 360 bpMRI; unassisted vs AI-assisted (lesion map + 1–10 score) | AUROC 0.882 → 0.916 (Δ 0.033, 95% CI 0.018–0.049). Non-experts gained more. | The largest anchor. **Score + map only.** |
+| Saha, *Lancet Oncol* 2024 (PI-CAI; 10.1016/S1470-2045(24)00220-1) | PR, **FT (2026-12-25)** | 62 radiologists in **4 blocks of 100 cases per reader** (not all 400 each). Biparametric then multiparametric reading in sequence, with no washout; only the multiparametric reads were analysed. Pre-registered (NCT05489341). **AI alone vs readers** (not assisted reading); histopathology + ≥3-year follow-up; pre-registered | AI AUROC 0.91 vs readers 0.86. Non-inferiority vs routine practice (n=1,000) **not** confirmed. | Standalone comparison. A model for pre-registration and the reference standard. |
+| Twilt, *JAMA Netw Open* 2025 (PI-CAI reader component; 10.1001/jamanetworkopen.2025.15672) | PR, **FT (2026-12-25)** | 61 readers in 6 sub-studies of **60 exams each, 8–11 readers per sub-study** (each reader read 60 exams twice; 3,660 reads). Crossover with a **4-week washout**. Both arms received PSA, volume and PSA density as metadata. Scores changed in 33% of reads. Standalone AI 0.947 beat assisted readers. unassisted vs AI-assisted (lesion map + 1–10 score) | AUROC 0.882 → 0.916 (Δ 0.033, 95% CI 0.018–0.049). Non-experts gained more. | The largest anchor. **Score + map only.** |
 | Gelikman, *AJR* 2025 (10.2214/AJR.24.32399) | PR, V2 | 6 readers × 180; balanced incomplete-block design | Lesion PPV 67 → 77%, but lesion sensitivity 48 → 44%. Patient AUC unchanged. κ 0.34 → 0.75. Lesion-size agreement improved. | Assistance can change agreement and measurement without changing AUROC. Precedent for an incomplete-block design. |
 | Winkel, *Invest Radiol* 2021 (10.1097/RLI.0000000000000780) | PR, V2 | 7 readers × 100; ≥2-week washout | AUC 0.84 → 0.88. κ 0.22 → 0.36. Time 103 → 81 s. | A small design that still detected about 0.04 |
 | Labus, *Eur Radiol* 2023 (10.1007/s00330-022-08978-y) | PR, V2 | 4 readers × 172 | Less experienced 0.68 → 0.80. Experienced 0.81 → 0.84 (not significant). | The effect depends on experience |
@@ -36,6 +36,14 @@ author-reported.
 | Hamm, *Radiology* 2023 (10.1148/radiol.222276) | PR, V2 | Explainable AI with **visual + text explanations based on PI-RADS features** | 80% of explanations judged accurate. Non-expert confidence on PI-RADS 3 rose. Time −58 s. | **The closest precedent for "AI-generated evidence"**, but there was no score-only arm |
 | Xie, *Prostate Cancer Prostatic Dis* 2026 (meta-analysis; 10.1038/s41391-025-01053-9) | PR, V2 | 29 studies, 7,398 patients | Assisted vs unassisted: sensitivity 86.5 vs 82.6%; specificity 57.8 vs 50.0% | Pooled anchor |
 | ProViCNet (arXiv 2502.00366) | PP, V3 | Reader-study numbers from a snippet | Not used | The model is blocked in this project |
+
+**Corrections after the full-text check (2026-12-25):**
+- The Saha and Twilt reader loads above were corrected.
+- "No prostate study of AI volume/PSAD assistance" stays true for AI-*generated* measurements. However, Twilt's readers received volume and PSAD as metadata in both arms.
+- The Gaube 2026 washout length is unverified (it comes from a blog). Its full text was blocked.
+- The Dratsch figures compare correct with incorrect AI suggestions, not before with after.
+- New: Li 2026, *JMRI* (10.1002/jmri.70411): 4 readers × 646 cases, counterbalanced, 4-week washout.
+- New: a registered prospective trial (NCT07875491) of concurrent AI that includes volume, a map, a score and a preliminary report. It is not yet recruiting, and it does not compare forms of assistance.
 
 **Not found:**
 - any prostate MRI study comparing **forms** of assistance (map/score vs

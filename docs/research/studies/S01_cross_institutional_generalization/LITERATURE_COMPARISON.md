@@ -21,7 +21,7 @@
 
 | Theme | Study (status) | Finding (author-reported) | Relevance to S01 |
 |---|---|---|---|
-| Internal → external drop | Pooch 2026, *Eur Radiol* (PR) | PI-CAI-trained nnU-Net: 0.89 internal, **0.68 PROMIS**, 0.87 Prostate158 | The drop depends on the cohort. A PI-CAI-trained model can fall sharply |
+| Internal → external drop | Pooch 2026, *Eur Radiol* (PR) | PI-CAI-trained, **fully supervised** nnU-Net: 0.89 internal, **0.68 PROMIS**, 0.87 Prostate158 (the semi-supervised model scored 0.66 / 0.86). The authors attribute the PROMIS drop to its stricter biopsy reference **and** 1.5 T scans, so the cause is confounded. No volume or PSA-density baseline (full text checked 2026-12-25) | The drop depends on the cohort. A PI-CAI-trained model can fall sharply |
 | Local vs external training data | Carere 2026, *Can Assoc Radiol J* (PR, abstract) | Trained on PI-CAI: PI-CAI score 58 locally, vs 66 when trained on local data | Domain shift persists even at PI-CAI scale |
 | Reference standard changes apparent accuracy | Johnson 2026, *Eur Radiol* (PR, abstract) | 0.86–0.91 against PI-RADS, but **0.78 against histopathology** | S01 uses histopathology labels. Radiologist scores are context only |
 | Threshold transfer | Giganti 2025 (PR); Netzer 2023 (PR) | A pre-set threshold held (96/68 → 95/67) in one study. Operating points drifted widely (74–97% for a 90% target) in another | S01 pre-sets thresholds and reports both sensitivity and specificity |
@@ -31,7 +31,7 @@
 | Prostate FM, external | ProViCNet, *npj Digit Med* 2026 (PR) | 0.875–0.966 across cohorts, including PI-CAI and UCLA as external tests | Provenance unresolved for us. Not an independent comparator yet |
 | Prostate FM, external | U-Found, *Cancer Imaging* 2026 (PR, abstract) | UCLA public set AUC 0.79 without lesion training | Same external cohort as ours; different design and population definition |
 | Prostate FM, multi-task | ProFound (PP) | Linear and fine-tuned tasks; PI-CAI in pretraining | Shows the PI-CAI pretraining overlap problem |
-| General FM probe on prostate | EmbeddingProstate Table 2 (PP) | DINOv2 linear probe csPCa AUROC 0.66–0.74 | DINOv2 is a reasonable general-FM arm |
+| General FM probe on prostate | EmbeddingProstate Table 2 (PP) | Linear-probe csPCa AUROC (PI-CAI / Site C / PROMIS): DINOv2 0.692 / 0.742 / 0.660; Triad 0.726 / 0.681 / 0.710; ProFound 0.697 / 0.735 / 0.705. **Each probe is trained and tested within the same cohort**, so there is no unchanged transfer. No volume or PSA-density baseline, and no calibration (full text checked 2026-12-25) | DINOv2 is a reasonable general-FM arm. S01's difference is the unchanged PI-CAI → external transfer with pre-set thresholds and a clinical baseline |
 | General and medical VLMs zero-shot | R01 matrix §4 (several; mostly PP) | At or near chance on prostate MRI images | S01's zero-shot arm expects about 0.5 |
 | Global supervised scale | SCARLET-1, *Radiology* 2026 (PR, abstract) | External AUC 0.84–0.89; trained on 20,471 exams, including UCLA and UCSF data | Upper reference; excluded as a comparator (overlap) |
 | Pooled external performance | Chung 2026 (PR, abstract) | Pooled external AUC 0.83 (7 studies) | Context for "typical" external results |
@@ -65,3 +65,13 @@ Web of Science (see R01 and R03). They must be re-checked before any claim.
    This is itself a finding to report.
 3. Because PI-RADS-referenced evaluation inflates apparent accuracy (Johnson
    2026), S01 keeps histopathology labels as the only reference.
+
+## Full-text check (2026-12-25): new closest studies
+
+| Study | Access | What it already did | What it means for S01 |
+|---|---|---|---|
+| CIFM/RTLM, Chen et al., *Front Oncol* 2026 (10.3389/fonc.2026.1844810), peer-reviewed | FT | A DINOv2-assisted ResNet18 trained on PI-CAI and **tested externally on a UCLA (Prostate-MRI-US-Biopsy) subset, n = 510**: image AUC 0.815, fusion 0.828, clinical model 0.726–0.758. Calibration curves reported. The prostate region was drawn by radiologists, and PI-RADS was re-read | **Its 0.815 at UCLA contrasts with our locked CNN's 0.579.** S01 must explain the difference: patient subset, region of interest, label definition and inputs. This is not evidence about mechanism. It is also not a frozen probe, and it has no volume-only or PSA-density-only arm |
+| VESALIUS, arXiv 2612.04833 (preprint) | FT (prostate sections) | PI-CAI held-out 300: image 0.795; image + PSA density 0.822 vs PSA density alone 0.711. The test set was also used to develop the readouts. No external csPCa test | Internal only. Its pretraining data (547 datasets) may include UCLA, a provenance flag if it is ever considered as an arm |
+| *Sci Rep* 2026, continual learning (s41598-026-84401-6) | **NA** (HTTP 503) | A search summary reports a PI-CAI-trained baseline of 0.514 on Prostate-MRI-US-Biopsy | **Unverified.** Read the full text before citing |
+
+**Novelty status (qualified):** partly overlapping. No study read applies a probe fit on PI-CAI **unchanged** to an external cohort, with pre-set thresholds, calibration and a volume/PSA-density baseline, across model classes on the same patients. EmbeddingProstate (multi-cohort probes) and CIFM (UCLA external test with clinical comparators) cover parts of this. Embase and Scopus were not searched.

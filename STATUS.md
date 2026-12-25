@@ -3,7 +3,8 @@
 **Last updated:** 2026-12-25 (CST), by the coding agent.
 **Branch:** `phase-3-checkpoint`. Latest commit: see `git log -1`. Pushed with
 checkpoint 5 (see `git log origin/phase-3-checkpoint -1`). `main` was
-fast-forwarded to this branch on 2026-12-25 at the lead's request (D-24.29).
+fast-forwarded on 2026-12-25 at the lead's request (D-24.29, D-24.34); it
+now lags this branch (D-24.35: do not merge).
 **Current phase:** Phase 3, checkpoint 5 (external validation), **stopped for
 review**. Checkpoint 4 was approved (D-24.25).
 
@@ -33,6 +34,18 @@ No inference on clinical images.
 **Also waiting for review (2026-12-25, documentation only):** S03, S04, S05
 and S06 proposals (D-24.33). Nothing implemented, trained, selected or
 recruited.
+
+**Lead decisions recorded (2026-12-25, D-24.35):**
+- S03–S06 are **preliminary research proposals, not approved protocols**.
+- S04 training is not authorized; Phase 4 stays on hold.
+- S05 uses PI-CAI development data first; there is no UCLA case review.
+- S06 is limited to planning an exploratory clinical consultation.
+- Full-text novelty checks for R01–R05 and S01–S06 are in
+  [docs/research/NOVELTY_VERIFICATION_MATRIX.md](docs/research/NOVELTY_VERIFICATION_MATRIX.md),
+  with recommendations (proposed) to combine overlapping proposals.
+- `phase-3-checkpoint` is pushed; **`main` is not updated** and now lags the
+  branch.
+- Nothing was run.
 
 **External evaluation v1 done, once** (protocol v0.3, 22 write-once locks).
 - HBV AUROC **0.579 ± 0.033** [0.542, 0.613], against 0.713 on the PI-CAI

@@ -126,8 +126,7 @@ These must be read in full before they are charted:
 - **Cheng 2026 (Research Square):** per-model numbers come from a search snippet.
 - **Hu 2026:** no data or code statement found; the segmentation result needs appraisal.
 - **Belue & Turkbey 2022**, "Tasks for AI in prostate MRI" (PMC9339059).
-  - Open access, but **not yet read**.
-  - **Must be read before any claim about the capability taxonomy.**
+  - **Full text read (2026-12-25).** A CNN-era narrative review of AI tasks; it scores sampled papers with CLAIM. Nothing on language, grounding or verification. A precursor for the lower rungs of our capability ladder only.
 - **Reviews rated medium overlap but read as abstract only:** Fujiwara 2026 and Cavallo 2026 (see [EXISTING_REVIEW_COMPARISON.md](EXISTING_REVIEW_COMPARISON.md)).
 - **Seen only by title or snippet** (not charted):
   - Z-SSMNet; Jain 2026; Liu X 2026; KOAL; TRACE-PCa;
@@ -156,3 +155,11 @@ These are kept for discussion only:
 | Benchmarks with any prostate MRI content | 4 (all with very few prostate items, or derived from segmentation datasets) |
 
 These counts will change after the formal search and dual screening.
+
+## Added after the full-text check (2026-12-25)
+
+- **MRMS 2026 narrative review**, *Magn Reson Med Sci*, doi:10.2463/mrms.rev.2025-0209 (PMC13539121). FT. A non-systematic review of AI in prostate MRI; it does not mention foundation models, language models or VLMs. Low overlap.
+- **Tordjman 2026**, *Cell Rep Med* (FT): its PRISMA review includes only 3 prostate studies and excludes arXiv preprints with fewer than 5 citations. R01's prostate depth and 2026 preprints remain the differentiators.
+- Fujiwara 2026 and Cavallo 2026 are still **abstract only** (publisher blocked). Novelty statements that depend on them stay qualified.
+
+See the central [novelty verification matrix](../../NOVELTY_VERIFICATION_MATRIX.md).

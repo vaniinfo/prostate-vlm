@@ -51,7 +51,9 @@ example, "There is a lesion in the left peripheral zone."
 
 ## 3. Decision rules per claim type (proposed placeholders)
 
-**The tolerance values are placeholders.**
+**The tolerance values are placeholders, and they stay provisional until radiologist consultation (D-24.35).** Error-severity definitions are provisional too.
+
+**About the placeholders:**
 - They will be set with radiologists from published measurement variability
   ([LITERATURE_EVIDENCE.md](LITERATURE_EVIDENCE.md) §2) before any run.
 - They are **verification tolerances, not clinical thresholds**, and they
@@ -71,6 +73,25 @@ example, "There is a lesion in the left peripheral zone."
 | K6 high-b, T2 direction | Relative signal in the region vs the reference tissue (same sequence, same slice) | As for ADC, with a margin set by readers | — | UNCERTAIN in v1 unless readers set a margin |
 | K6 shape and margin terms | None automatic | — | — | INSUFFICIENT EVIDENCE |
 | K7 certainty | The certainty stated in the claim vs the verdicts of its other attributes | — | "Definite" wording when the attribute verdicts are UNCERTAIN or INSUFFICIENT → flag **overconfident** | Hedged wording with SUPPORTS → flag **under-confident** (reported, not an error) |
+
+## 3a. Absence of evidence is not evidence of absence (D-24.35)
+
+A detector that finds **no candidate** has produced *no evidence*. It has
+**not** shown that there is no lesion.
+- **A "no candidate" result never SUPPORTS a "no lesion" claim** on its own.
+  Such a claim gets INSUFFICIENT EVIDENCE (or at most UNCERTAIN).
+- The only exception would be a detector whose sensitivity has been
+  validated locally, for the relevant lesion type and size, at a pre-set
+  level, with that sensitivity stated in the verdict. No such detector
+  exists in this project.
+- Likewise, a lesion claim with no detector candidate is **not** REFUTED for
+  that reason alone. Detectors miss lesions.
+- **Missing evidence and negative evidence are recorded in different
+  fields**, so reports can show how often a verdict rested on absence.
+
+The K1 rows in §3 are read with this rule. The REFUTES condition for "lesion
+present" requires a validated, documented high sensitivity, and **none
+qualifies at present**.
 
 ## 4. Error mechanisms the verifier must expose (not hide)
 

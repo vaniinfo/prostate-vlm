@@ -30,15 +30,20 @@
 | 14d ⛔ | UCSF ProstateMR: role decision, then a locked protocol **before** any access request or download | lead decision | storage on D: (≥ 3.5 TB transient) | proposal; UCSF unopened |
 | 14e ⛔ | Start one review (R01–R05) and one study (S01–S06) from the [research portfolio](docs/RESEARCH_PORTFOLIO.md) | lead choice | — | proposal |
 | 14f | Reviews R01–R05 initialized: scoping-stage packages, recommendations (R03 → R02; R04 not standalone) | lead instructions | — | **delivered; waiting for review** (D-24.30) |
-| 14g ⛔ | Formal searches (Embase, Scopus, WoS, IEEE, ACL), full texts (Belue & Turkbey 2022; Rouvière 2023; Cavallo 2026; Shafaie 2026), dual screening, OSF registration | lead's choice of reviews; institutional access | — | proposal |
+| 14g ⛔ | Formal searches (Embase, Scopus, WoS, IEEE, ACL), full texts (Rouvière 2023; Cavallo 2026; Belue & Turkbey and Shafaie now read), dual screening, OSF registration | lead's choice of reviews; institutional access | — | proposal |
 | 14h | S01 protocol draft v0.1 (research questions, literature comparison, protocol, matrix, dataset requirements, statistics, compute, outline) | lead instruction | — | **delivered; waiting for protocol review** (D-24.31) |
 | 14i ⛔ | S01 gates G1–G7: licence checks, HF access, development-CV runs and locks, research-test looks, UCLA look for new arms, UCSF steps, ProViCNet | G0 approval | ~1–3 GPU-h; UCSF ~2–3.5 TB on D: | proposal |
 | 14j | S02 benchmark protocol draft v0.1 (benchmark, reference requirements, samples, matrix, statistics, governance, annotation plan, literature) | lead instruction | — | **delivered; waiting for approval** (D-24.32) |
 | 14k ⛔ | S02 gates G1–G6: HF access and provenance, generator on synthetic data, radiologists and permissions, G4 pilot (replaces 3E), freeze, benchmark run | G0 approval | ~12–25 GPU-h (primary pair); ~25 h per reader | proposal |
 | 14l | S03–S06 proposals (verification framework; semantic supervision; failure modes; reader study) | lead instructions | — | **delivered; waiting for review** (D-24.33) |
-| 14m ⛔ | S03–S06 next steps: clinical questions answered; partner approaches (S04, S06) by the lead only; UCLA case-review decision (S05); Phase 4 (S04) | review | — | proposal |
+| 14m ⛔ | S03–S06 next steps: clinical questions answered; partner approaches (S04, S06) by the lead only; Phase 4 (S04) | review | — | **preliminary proposals (D-24.35)**: S04 training not authorized; S05 → PI-CAI development first, no UCLA review; S06 consultation planning only |
+| 14n | Full-text novelty checks for R01–R05 and S01–S06; central [novelty verification matrix](docs/research/NOVELTY_VERIFICATION_MATRIX.md) | D-24.35 | — | **done** (exploratory) |
+| 14o ⛔ | Decide which proposals to combine (matrix recommendations) | lead decision | — | proposal |
+| 14p | S03: literature verification and conceptual protocol work (tolerances and severity stay provisional) | CXR framework documentation from the team; radiologist consultation | — | allowed (documentation only) |
+| 14q | S04: clinical collaboration requirements for genuine paired MRI + reports | — | — | allowed (documentation only); training not authorized |
+| 14r | Blocked full texts (Fujiwara, Cavallo, Rouvière, Gete, Pakpoor, Gaube, Pooch perspective; *Sci Rep* SSL and continual-learning papers); re-verify Dishner 2024; explain CIFM 2026's UCLA result in S01 | library access | — | open |
 | 15 | Coordinate `origin/codex-dev` with its student, using [docs/STUDENT_HANDOFF_PROTOCOL_V2.md](docs/STUDENT_HANDOFF_PROTOCOL_V2.md) | — | — | for the lead |
-| 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized | — | — | pushed at checkpoint 5 |
+| 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized (D-24.35) | — | — | pushed with D-24.35 |
 
 Deferred: ProFound (no weights licence, PI-CAI pretraining overlap).
 Hypotheses that need new training (sequence-specific encoders and late fusion:

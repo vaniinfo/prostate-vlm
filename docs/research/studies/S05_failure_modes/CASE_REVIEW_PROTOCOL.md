@@ -19,12 +19,12 @@
   **exploratory**. Any mechanism they suggest must be tested later on
   **untouched data** with a pre-specified protocol (§8).
 
-## 2. Which cohort (decision for the lead)
+## 2. Which cohort (lead decision D-24.35: R-dev is the proposed initial cohort; no UCLA review at this stage)
 
 | Option | Data | Allowed? | Note |
 |---|---|---|---|
 | **R-dev (recommended first)** | PI-CAI development pool, **out-of-fold** predictions from the locked CV runs | Yes (development data) | No look-budget cost. Expert lesion masks and PI-RADS available. |
-| R-ext | UCLA `external_primary`, **stored** locked predictions only (no re-scoring, no re-processing) | Needs **explicit lead approval** | UCLA is already observed by the locked CNNs. A case review does not change any model. But the review turns UCLA into an *exploratory* cohort for these mechanisms, so it cannot later confirm them. `scripts/evaluate_external.py run` is never re-run. |
+| R-ext | UCLA `external_primary`, **stored** locked predictions only (no re-scoring, no re-processing) | **Not at this stage (D-24.35).** Any later use needs explicit lead approval and stays exploratory. | UCLA is already observed by the locked CNNs. A case review does not change any model. But the review turns UCLA into an *exploratory* cohort for these mechanisms, so it cannot later confirm them. `scripts/evaluate_external.py run` is never re-run. |
 | Not allowed | PI-CAI research test (444) | Only locked, approved configurations; every look logged | Not for exploratory case review |
 | Not allowed | UCSF | Unopened | — |
 

@@ -34,7 +34,7 @@ not a decision.
 
 - **Assisted vs unassisted** in prostate MRI: ΔAUROC about 0.03–0.05.
   - Detected with 7–9 readers × 100–150 cases (Winkel 2021; Maki 2024).
-  - Precisely estimated with 61 × 360 (Twilt 2025).
+  - Precisely estimated with 61 readers × 60 cases each, from a pool of 360 (Twilt 2025; full text checked).
   - Not detected with 4–6 readers × 100–150 (Arslan 2023; Ponsiglione 2026).
 - **Two assisted forms** (A1 vs A4) will likely differ by less. An AUROC
   primary endpoint could need ≥ 12 readers × ≥ 200 cases.

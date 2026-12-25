@@ -7,6 +7,15 @@
   distributed, and no ethics application has been made.
 - This document must not be presented as an approved study.
 
+> **Lead decision D-24.35 (2026-12-25):**
+> - Only planning for an exploratory clinical consultation is approved.
+> - Usability comes before any formal reader study.
+> - **All of these numbers are provisional:**
+>   - case sources (§8);
+>   - reader numbers and sample sizes (§3, §6);
+>   - the rate of deliberately incorrect AI outputs (about 15–20% in §4).
+> - No recruitment, case selection or image distribution.
+
 ## 1. Question
 
 **Main question:** do radiologists read prostate MRI more accurately and rely
@@ -101,7 +110,7 @@ evidence (A4). Real-AI arms only after S02/S03 succeed.
   with CIs. Holm only if the lead pre-specifies several primary comparisons.
 - **Sample size:** from Stage 2 variance components with the Hillis–Schartz
   program. A 0.03 ΔAUROC between two assisted arms is likely to need large
-  numbers. Twilt 2025 used 61 readers × 360 cases to estimate a 0.033
+  numbers. Twilt 2025 used 61 readers, each reading 60 of 360 cases (6 sub-studies), to estimate a 0.033
   difference against **unassisted** reading.
 - **Pre-registration** of the protocol and the analysis plan before Stage 3
   (e.g. OSF or ClinicalTrials.gov, as appropriate).
