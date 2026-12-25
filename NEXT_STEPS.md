@@ -31,6 +31,8 @@
 | 14e ⛔ | Start one review (R01–R05) and one study (S01–S06) from the [research portfolio](docs/RESEARCH_PORTFOLIO.md) | lead choice | — | proposal |
 | 14f | Reviews R01–R05 initialized: scoping-stage packages, recommendations (R03 → R02; R04 not standalone) | lead instructions | — | **delivered; waiting for review** (D-24.30) |
 | 14g ⛔ | Formal searches (Embase, Scopus, WoS, IEEE, ACL), full texts (Belue & Turkbey 2022; Rouvière 2023; Cavallo 2026; Shafaie 2026), dual screening, OSF registration | lead's choice of reviews; institutional access | — | proposal |
+| 14h | S01 protocol draft v0.1 (research questions, literature comparison, protocol, matrix, dataset requirements, statistics, compute, outline) | lead instruction | — | **delivered; waiting for protocol review** (D-24.31) |
+| 14i ⛔ | S01 gates G1–G7: licence checks, HF access, development-CV runs and locks, research-test looks, UCLA look for new arms, UCSF steps, ProViCNet | G0 approval | ~1–3 GPU-h; UCSF ~2–3.5 TB on D: | proposal |
 | 15 | Coordinate `origin/codex-dev` with its student, using [docs/STUDENT_HANDOFF_PROTOCOL_V2.md](docs/STUDENT_HANDOFF_PROTOCOL_V2.md) | — | — | for the lead |
 | 16 | Push `phase-3-checkpoint` (authorized after privacy, licence and history checks); merging to `main` is **not** authorized | — | — | pushed at checkpoint 5 |
 

@@ -20,6 +20,11 @@ initialized (D-24.30). Each folder under
 into R02 (no meta-analysis); R04 not standalone. Registry now 33 records, 23
 independent.
 
+**Also waiting for review (2026-12-25, documentation only):** S01 protocol
+draft v0.1 (D-24.31) in
+[docs/research/studies/S01_cross_institutional_generalization/](docs/research/studies/S01_cross_institutional_generalization/).
+Nothing run; UCLA not re-scored; UCSF unopened.
+
 **External evaluation v1 done, once** (protocol v0.3, 22 write-once locks).
 - HBV AUROC **0.579 ± 0.033** [0.542, 0.613], against 0.713 on the PI-CAI
   research test.
