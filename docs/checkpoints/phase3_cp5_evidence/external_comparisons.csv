@@ -1,0 +1,8 @@
+comparison,level,difference,ci_low,ci_high,bootstrap_p,holm_p,claim_different,per_seed_delong_p
+hbv - t2w-hbv-adc,pre-declared (Holm),0.0051,-0.0277,0.0362,0.783,0.783,False,0.2321 / 0.6841 / 0.0266
+hbv - volume,pre-declared (Holm),-0.0341,-0.0822,0.0092,0.131,0.262,False,0.0106 / 0.2566 / 0.8644
+hbv_ensemble - volume,secondary (descriptive),-0.0222,-0.0732,0.0235,0.361,,,
+hbv_ensemble - t2w-hbv-adc_ensemble,secondary (descriptive),0.0068,-0.0318,0.0447,0.754,,,
+hbv method C - method A: auroc (mean over seeds),secondary (descriptive),0.0159,-0.0022,0.0333,0.087,,,
+hbv method C - method A: sensitivity (mean over seeds),secondary (descriptive),0.0428,0.0264,0.0597,0.0005,,,
+hbv method C - method A: specificity (mean over seeds),secondary (descriptive),-0.0643,-0.0829,-0.0456,0.0005,,,

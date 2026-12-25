@@ -1,0 +1,6063 @@
+{
+ "protocol": "docs/EXTERNAL_EVALUATION_PROTOCOL.md",
+ "E3_unscored_exams": 0,
+ "analysis_levels": {
+  "primary": "primary_cohort.primary",
+  "pre_declared_comparisons": "primary_cohort.pre_declared_comparisons (Holm)",
+  "secondary": "ensembles, AUPRC, threshold_metrics, calibration, method_c",
+  "exploratory": "subgroups, context_score_auroc, sensitivity analyses"
+ },
+ "primary_cohort": {
+  "n": 750,
+  "pos": 382,
+  "prevalence": 0.5093,
+  "bootstrap": {
+   "n_boot": 2000,
+   "seed": 20261224,
+   "redrawn": 0
+  },
+  "volume_baseline_auroc": {
+   "estimate": 0.6131,
+   "ci": [
+    0.5724,
+    0.6509
+   ]
+  },
+  "per_seed_auroc": {
+   "hbv": {
+    "per_seed": [
+     0.5431,
+     0.5849,
+     0.6091
+    ],
+    "mean": 0.579,
+    "sd_over_seeds": 0.0334,
+    "ci_of_mean": [
+     0.5424,
+     0.6128
+    ]
+   },
+   "t2w-hbv-adc": {
+    "per_seed": [
+     0.5693,
+     0.5944,
+     0.558
+    ],
+    "mean": 0.5739,
+    "sd_over_seeds": 0.0186,
+    "ci_of_mean": [
+     0.5388,
+     0.6063
+    ]
+   }
+  },
+  "primary": {
+   "config": "hbv",
+   "mean_per_seed_auroc": 0.579,
+   "sd_over_seeds": 0.0334,
+   "ci_of_mean": [
+    0.5424,
+    0.6128
+   ],
+   "above_chance": true
+  },
+  "pre_declared_comparisons": {
+   "hbv - t2w-hbv-adc": {
+    "difference": 0.0051,
+    "ci": [
+     -0.0277,
+     0.0362
+    ],
+    "bootstrap_p": 0.783,
+    "holm_p": 0.783,
+    "claim_different": false,
+    "per_seed_delong_p": [
+     0.2321,
+     0.6841,
+     0.0266
+    ]
+   },
+   "hbv - volume": {
+    "difference": -0.0341,
+    "ci": [
+     -0.0822,
+     0.0092
+    ],
+    "bootstrap_p": 0.131,
+    "holm_p": 0.262,
+    "claim_different": false,
+    "per_seed_delong_p": [
+     0.0106,
+     0.2566,
+     0.8644
+    ]
+   }
+  },
+  "ensembles": {
+   "aggregation": "arithmetic mean of the seeds' raw logits (before Platt)",
+   "auroc": {
+    "hbv": {
+     "estimate": 0.5909,
+     "ci": [
+      0.5507,
+      0.6291
+     ]
+    },
+    "t2w-hbv-adc": {
+     "estimate": 0.5841,
+     "ci": [
+      0.5412,
+      0.623
+     ]
+    }
+   },
+   "hbv_ensemble - volume": {
+    "difference": -0.0222,
+    "ci": [
+     -0.0732,
+     0.0235
+    ],
+    "bootstrap_p": 0.361
+   },
+   "hbv_ensemble - t2w-hbv-adc_ensemble": {
+    "difference": 0.0068,
+    "ci": [
+     -0.0318,
+     0.0447
+    ],
+    "bootstrap_p": 0.754
+   },
+   "status": "pre-specified secondary; not selected over per-seed results"
+  },
+  "auprc_per_seed": {
+   "hbv": {
+    "per_seed": [
+     0.5458,
+     0.5716,
+     0.6013
+    ],
+    "mean": 0.5729,
+    "sd_over_seeds": 0.0277,
+    "ci_of_mean": [
+     0.5253,
+     0.6242
+    ]
+   },
+   "t2w-hbv-adc": {
+    "per_seed": [
+     0.5806,
+     0.587,
+     0.5739
+    ],
+    "mean": 0.5805,
+    "sd_over_seeds": 0.0066,
+    "ci_of_mean": [
+     0.537,
+     0.6276
+    ]
+   }
+  },
+  "auprc_chance_level": 0.5093,
+  "threshold_metrics": {
+   "note": "The locked threshold did not hold its target sensitivity on the internal test (0.68-1.00, D-24.18). These numbers describe this operating point only.",
+   "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+   "full_bpmri_note": "Full bpMRI: the threshold-correction experiment kept method A, whose operating point is not reliably transferable (development sensitivity 0.67-1.00; D-24.24).",
+   "hbv": [
+    {
+     "sensitivity": {
+      "estimate": 0.8796,
+      "ci": [
+       0.8457,
+       0.9105
+      ]
+     },
+     "specificity": {
+      "estimate": 0.1522,
+      "ci": [
+       0.1156,
+       0.1895
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5185,
+      "ci": [
+       0.4796,
+       0.5557
+      ]
+     },
+     "npv": {
+      "estimate": 0.549,
+      "ci": [
+       0.4495,
+       0.6415
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2875,
+       0.7647
+      ],
+      "0.51": [
+       0.5192,
+       0.5484
+      ]
+     },
+     "fraction_flagged": 0.864
+    },
+    {
+     "sensitivity": {
+      "estimate": 0.9267,
+      "ci": [
+       0.8987,
+       0.9514
+      ]
+     },
+     "specificity": {
+      "estimate": 0.1277,
+      "ci": [
+       0.0948,
+       0.1637
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5244,
+      "ci": [
+       0.4853,
+       0.5629
+      ]
+     },
+     "npv": {
+      "estimate": 0.6267,
+      "ci": [
+       0.5125,
+       0.7356
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2924,
+       0.8175
+      ],
+      "0.51": [
+       0.5251,
+       0.626
+      ]
+     },
+     "fraction_flagged": 0.9
+    },
+    {
+     "sensitivity": {
+      "estimate": 0.9555,
+      "ci": [
+       0.9332,
+       0.9751
+      ]
+     },
+     "specificity": {
+      "estimate": 0.087,
+      "ci": [
+       0.0591,
+       0.1169
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5207,
+      "ci": [
+       0.4836,
+       0.5581
+      ]
+     },
+     "npv": {
+      "estimate": 0.6531,
+      "ci": [
+       0.5102,
+       0.7838
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2893,
+       0.8341
+      ],
+      "0.51": [
+       0.5214,
+       0.6526
+      ]
+     },
+     "fraction_flagged": 0.9347
+    }
+   ],
+   "t2w-hbv-adc": [
+    {
+     "sensitivity": {
+      "estimate": 0.9058,
+      "ci": [
+       0.875,
+       0.9326
+      ]
+     },
+     "specificity": {
+      "estimate": 0.1304,
+      "ci": [
+       0.0973,
+       0.165
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5195,
+      "ci": [
+       0.4805,
+       0.5562
+      ]
+     },
+     "npv": {
+      "estimate": 0.5714,
+      "ci": [
+       0.4605,
+       0.6667
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2883,
+       0.7807
+      ],
+      "0.51": [
+       0.5202,
+       0.5708
+      ]
+     },
+     "fraction_flagged": 0.888
+    },
+    {
+     "sensitivity": {
+      "estimate": 0.9686,
+      "ci": [
+       0.9504,
+       0.9845
+      ]
+     },
+     "specificity": {
+      "estimate": 0.0516,
+      "ci": [
+       0.0306,
+       0.0749
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5146,
+      "ci": [
+       0.4777,
+       0.551
+      ]
+     },
+     "npv": {
+      "estimate": 0.6129,
+      "ci": [
+       0.4347,
+       0.7858
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2843,
+       0.8086
+      ],
+      "0.51": [
+       0.5153,
+       0.6122
+      ]
+     },
+     "fraction_flagged": 0.9587
+    },
+    {
+     "sensitivity": {
+      "estimate": 0.7827,
+      "ci": [
+       0.7428,
+       0.8237
+      ]
+     },
+     "specificity": {
+      "estimate": 0.2582,
+      "ci": [
+       0.2151,
+       0.2995
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5227,
+      "ci": [
+       0.4813,
+       0.5637
+      ]
+     },
+     "npv": {
+      "estimate": 0.5337,
+      "ci": [
+       0.4586,
+       0.6069
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2909,
+       0.7534
+      ],
+      "0.51": [
+       0.5234,
+       0.5331
+      ]
+     },
+     "fraction_flagged": 0.7627
+    }
+   ]
+  },
+  "calibration": {
+   "hbv": [
+    {
+     "brier": 0.2921,
+     "ece": 0.1764,
+     "calibration_in_the_large": 0.7936,
+     "calibration_slope": 0.1798,
+     "bins": [
+      {
+       "lo": 0.02398107821462953,
+       "hi": 0.13076459930245965,
+       "n": 75,
+       "mean_predicted": 0.09406979635502284,
+       "observed_rate": 0.49333333333333335
+      },
+      {
+       "lo": 0.13076459930245965,
+       "hi": 0.17947378831480287,
+       "n": 73,
+       "mean_predicted": 0.15635487617898575,
+       "observed_rate": 0.3561643835616438
+      },
+      {
+       "lo": 0.17947378831480287,
+       "hi": 0.24053150473327936,
+       "n": 76,
+       "mean_predicted": 0.20904758762172915,
+       "observed_rate": 0.5263157894736842
+      },
+      {
+       "lo": 0.24053150473327936,
+       "hi": 0.2857025935486176,
+       "n": 76,
+       "mean_predicted": 0.26382597129947905,
+       "observed_rate": 0.5263157894736842
+      },
+      {
+       "lo": 0.2857025935486176,
+       "hi": 0.3275955029318294,
+       "n": 74,
+       "mean_predicted": 0.30559057532920864,
+       "observed_rate": 0.5
+      },
+      {
+       "lo": 0.3275955029318294,
+       "hi": 0.3783297161969929,
+       "n": 76,
+       "mean_predicted": 0.35525993447207527,
+       "observed_rate": 0.5263157894736842
+      },
+      {
+       "lo": 0.3783297161969929,
+       "hi": 0.4368884583245826,
+       "n": 74,
+       "mean_predicted": 0.4063315858006538,
+       "observed_rate": 0.5135135135135135
+      },
+      {
+       "lo": 0.4368884583245826,
+       "hi": 0.49881809263242644,
+       "n": 75,
+       "mean_predicted": 0.46518705109624664,
+       "observed_rate": 0.5333333333333333
+      },
+      {
+       "lo": 0.49881809263242644,
+       "hi": 0.5696247750964819,
+       "n": 76,
+       "mean_predicted": 0.5295244752630195,
+       "observed_rate": 0.5131578947368421
+      },
+      {
+       "lo": 0.5696247750964819,
+       "hi": 0.7493861547175715,
+       "n": 75,
+       "mean_predicted": 0.6270353444901153,
+       "observed_rate": 0.6
+      }
+     ]
+    },
+    {
+     "brier": 0.2725,
+     "ece": 0.1452,
+     "calibration_in_the_large": 0.623,
+     "calibration_slope": 0.3564,
+     "bins": [
+      {
+       "lo": 0.04615298341037043,
+       "hi": 0.14784550380876182,
+       "n": 75,
+       "mean_predicted": 0.10695701322178025,
+       "observed_rate": 0.37333333333333335
+      },
+      {
+       "lo": 0.14784550380876182,
+       "hi": 0.20469423493450736,
+       "n": 75,
+       "mean_predicted": 0.1781936627401135,
+       "observed_rate": 0.4
+      },
+      {
+       "lo": 0.20469423493450736,
+       "hi": 0.25708183156862374,
+       "n": 74,
+       "mean_predicted": 0.22852538776492762,
+       "observed_rate": 0.36486486486486486
+      },
+      {
+       "lo": 0.25708183156862374,
+       "hi": 0.31370245716173983,
+       "n": 76,
+       "mean_predicted": 0.2809130839529206,
+       "observed_rate": 0.5526315789473685
+      },
+      {
+       "lo": 0.31370245716173983,
+       "hi": 0.37464183107266447,
+       "n": 75,
+       "mean_predicted": 0.34369747309505533,
+       "observed_rate": 0.56
+      },
+      {
+       "lo": 0.37464183107266447,
+       "hi": 0.43457263428111137,
+       "n": 75,
+       "mean_predicted": 0.40220463675614154,
+       "observed_rate": 0.5466666666666666
+      },
+      {
+       "lo": 0.43457263428111137,
+       "hi": 0.48556630119625566,
+       "n": 75,
+       "mean_predicted": 0.4600091445106437,
+       "observed_rate": 0.5333333333333333
+      },
+      {
+       "lo": 0.48556630119625566,
+       "hi": 0.5557718873291266,
+       "n": 75,
+       "mean_predicted": 0.5203841246541422,
+       "observed_rate": 0.5733333333333334
+      },
+      {
+       "lo": 0.5557718873291266,
+       "hi": 0.6164569511123612,
+       "n": 75,
+       "mean_predicted": 0.5854185782291847,
+       "observed_rate": 0.5466666666666666
+      },
+      {
+       "lo": 0.6164569511123612,
+       "hi": 0.7501132750243024,
+       "n": 75,
+       "mean_predicted": 0.6685062814424879,
+       "observed_rate": 0.64
+      }
+     ]
+    },
+    {
+     "brier": 0.2594,
+     "ece": 0.1226,
+     "calibration_in_the_large": 0.5537,
+     "calibration_slope": 0.5297,
+     "bins": [
+      {
+       "lo": 0.06731644533699617,
+       "hi": 0.17816226084699663,
+       "n": 75,
+       "mean_predicted": 0.13624596551457555,
+       "observed_rate": 0.30666666666666664
+      },
+      {
+       "lo": 0.17816226084699663,
+       "hi": 0.2343409342822296,
+       "n": 75,
+       "mean_predicted": 0.207476127647462,
+       "observed_rate": 0.4666666666666667
+      },
+      {
+       "lo": 0.2343409342822296,
+       "hi": 0.29496920629254175,
+       "n": 74,
+       "mean_predicted": 0.2643296885168598,
+       "observed_rate": 0.44594594594594594
+      },
+      {
+       "lo": 0.29496920629254175,
+       "hi": 0.3380266633524712,
+       "n": 76,
+       "mean_predicted": 0.31527603237174523,
+       "observed_rate": 0.40789473684210525
+      },
+      {
+       "lo": 0.3380266633524712,
+       "hi": 0.3856632619509956,
+       "n": 75,
+       "mean_predicted": 0.3657746662409929,
+       "observed_rate": 0.52
+      },
+      {
+       "lo": 0.3856632619509956,
+       "hi": 0.4388964851961862,
+       "n": 75,
+       "mean_predicted": 0.41015049140446047,
+       "observed_rate": 0.52
+      },
+      {
+       "lo": 0.4388964851961862,
+       "hi": 0.48129836207492077,
+       "n": 74,
+       "mean_predicted": 0.4601118551901127,
+       "observed_rate": 0.5540540540540541
+      },
+      {
+       "lo": 0.48129836207492077,
+       "hi": 0.5371966146099469,
+       "n": 76,
+       "mean_predicted": 0.5079397306896789,
+       "observed_rate": 0.6447368421052632
+      },
+      {
+       "lo": 0.5371966146099469,
+       "hi": 0.5932328088413847,
+       "n": 75,
+       "mean_predicted": 0.5631085887683728,
+       "observed_rate": 0.56
+      },
+      {
+       "lo": 0.5932328088413847,
+       "hi": 0.7491245359841702,
+       "n": 75,
+       "mean_predicted": 0.6419848055892341,
+       "observed_rate": 0.6666666666666666
+      }
+     ]
+    }
+   ],
+   "t2w-hbv-adc": [
+    {
+     "brier": 0.2778,
+     "ece": 0.1557,
+     "calibration_in_the_large": 0.7117,
+     "calibration_slope": 0.2884,
+     "bins": [
+      {
+       "lo": 0.024099027006506533,
+       "hi": 0.15647385297247665,
+       "n": 75,
+       "mean_predicted": 0.10853575054290544,
+       "observed_rate": 0.38666666666666666
+      },
+      {
+       "lo": 0.15647385297247665,
+       "hi": 0.21417349346540335,
+       "n": 75,
+       "mean_predicted": 0.1854469906009297,
+       "observed_rate": 0.5466666666666666
+      },
+      {
+       "lo": 0.21417349346540335,
+       "hi": 0.2689582623952614,
+       "n": 75,
+       "mean_predicted": 0.2414612985745379,
+       "observed_rate": 0.41333333333333333
+      },
+      {
+       "lo": 0.2689582623952614,
+       "hi": 0.3084918625775416,
+       "n": 75,
+       "mean_predicted": 0.2865701505229804,
+       "observed_rate": 0.41333333333333333
+      },
+      {
+       "lo": 0.3084918625775416,
+       "hi": 0.36330839329883274,
+       "n": 74,
+       "mean_predicted": 0.33714430425369896,
+       "observed_rate": 0.527027027027027
+      },
+      {
+       "lo": 0.36330839329883274,
+       "hi": 0.4040806461224296,
+       "n": 76,
+       "mean_predicted": 0.38267787962056454,
+       "observed_rate": 0.5
+      },
+      {
+       "lo": 0.4040806461224296,
+       "hi": 0.45148270671769164,
+       "n": 75,
+       "mean_predicted": 0.42820268360812974,
+       "observed_rate": 0.5466666666666666
+      },
+      {
+       "lo": 0.45148270671769164,
+       "hi": 0.48759683875617227,
+       "n": 74,
+       "mean_predicted": 0.4703871871084739,
+       "observed_rate": 0.527027027027027
+      },
+      {
+       "lo": 0.48759683875617227,
+       "hi": 0.537707707611625,
+       "n": 75,
+       "mean_predicted": 0.5138179704216448,
+       "observed_rate": 0.5733333333333334
+      },
+      {
+       "lo": 0.537707707611625,
+       "hi": 0.6757309371812993,
+       "n": 76,
+       "mean_predicted": 0.5804353867079971,
+       "observed_rate": 0.6578947368421053
+      }
+     ]
+    },
+    {
+     "brier": 0.2796,
+     "ece": 0.1897,
+     "calibration_in_the_large": 0.8246,
+     "calibration_slope": 0.7316,
+     "bins": [
+      {
+       "lo": 0.030470225793136716,
+       "hi": 0.20636920472045714,
+       "n": 75,
+       "mean_predicted": 0.17240501590355886,
+       "observed_rate": 0.38666666666666666
+      },
+      {
+       "lo": 0.20636920472045714,
+       "hi": 0.24091807929333167,
+       "n": 75,
+       "mean_predicted": 0.22333804132683682,
+       "observed_rate": 0.4666666666666667
+      },
+      {
+       "lo": 0.24091807929333167,
+       "hi": 0.2707478253321335,
+       "n": 74,
+       "mean_predicted": 0.2550770873470979,
+       "observed_rate": 0.36486486486486486
+      },
+      {
+       "lo": 0.2707478253321335,
+       "hi": 0.2959344155969523,
+       "n": 76,
+       "mean_predicted": 0.28320490343376487,
+       "observed_rate": 0.5394736842105263
+      },
+      {
+       "lo": 0.2959344155969523,
+       "hi": 0.31822009776623894,
+       "n": 75,
+       "mean_predicted": 0.30753225716217597,
+       "observed_rate": 0.41333333333333333
+      },
+      {
+       "lo": 0.31822009776623894,
+       "hi": 0.34570955912711926,
+       "n": 75,
+       "mean_predicted": 0.3323013119513194,
+       "observed_rate": 0.5066666666666667
+      },
+      {
+       "lo": 0.34570955912711926,
+       "hi": 0.3718474361554748,
+       "n": 75,
+       "mean_predicted": 0.35833434589723717,
+       "observed_rate": 0.6
+      },
+      {
+       "lo": 0.3718474361554748,
+       "hi": 0.396982564927958,
+       "n": 75,
+       "mean_predicted": 0.38437300314487605,
+       "observed_rate": 0.5733333333333334
+      },
+      {
+       "lo": 0.396982564927958,
+       "hi": 0.4305436370588094,
+       "n": 73,
+       "mean_predicted": 0.4125435485675282,
+       "observed_rate": 0.6027397260273972
+      },
+      {
+       "lo": 0.4305436370588094,
+       "hi": 0.5617144752747724,
+       "n": 77,
+       "mean_predicted": 0.4655768658258121,
+       "observed_rate": 0.6363636363636364
+      }
+     ]
+    },
+    {
+     "brier": 0.2934,
+     "ece": 0.1926,
+     "calibration_in_the_large": 0.9086,
+     "calibration_slope": 0.2591,
+     "bins": [
+      {
+       "lo": 0.053482294572160596,
+       "hi": 0.13154738168599353,
+       "n": 75,
+       "mean_predicted": 0.10266727690184671,
+       "observed_rate": 0.4666666666666667
+      },
+      {
+       "lo": 0.13154738168599353,
+       "hi": 0.16583190120817123,
+       "n": 75,
+       "mean_predicted": 0.14879048924332824,
+       "observed_rate": 0.44
+      },
+      {
+       "lo": 0.16583190120817123,
+       "hi": 0.20798778995217096,
+       "n": 75,
+       "mean_predicted": 0.18603360896009488,
+       "observed_rate": 0.5066666666666667
+      },
+      {
+       "lo": 0.20798778995217096,
+       "hi": 0.25061776101788336,
+       "n": 75,
+       "mean_predicted": 0.22970425222994117,
+       "observed_rate": 0.4
+      },
+      {
+       "lo": 0.25061776101788336,
+       "hi": 0.30893815117782514,
+       "n": 75,
+       "mean_predicted": 0.2786976113688022,
+       "observed_rate": 0.52
+      },
+      {
+       "lo": 0.30893815117782514,
+       "hi": 0.36367853544826095,
+       "n": 75,
+       "mean_predicted": 0.3355214082259946,
+       "observed_rate": 0.5466666666666666
+      },
+      {
+       "lo": 0.36367853544826095,
+       "hi": 0.41038985643551956,
+       "n": 75,
+       "mean_predicted": 0.38519097370326844,
+       "observed_rate": 0.41333333333333333
+      },
+      {
+       "lo": 0.41038985643551956,
+       "hi": 0.46234246205416185,
+       "n": 75,
+       "mean_predicted": 0.4346690262573679,
+       "observed_rate": 0.5866666666666667
+      },
+      {
+       "lo": 0.46234246205416185,
+       "hi": 0.5238546462220868,
+       "n": 74,
+       "mean_predicted": 0.4913832584071627,
+       "observed_rate": 0.581081081081081
+      },
+      {
+       "lo": 0.5238546462220868,
+       "hi": 0.6888782489575279,
+       "n": 76,
+       "mean_predicted": 0.5740596419955611,
+       "observed_rate": 0.631578947368421
+      }
+     ]
+    }
+   ]
+  },
+  "method_c": {
+   "note": "Method C is a distinct predictor: an ensemble of the 5 CV fold models per seed, score = mean_f(logit_f - t_f), flag if > 0. It is not a recalibrated threshold for the final refit (method A). Pre-specified secondary analysis; A remains the original comparator. Higher sensitivity is bought with lower specificity; neither method is selected on external results.",
+   "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+   "auroc_C": {
+    "per_seed": [
+     0.6006,
+     0.583,
+     0.6011
+    ],
+    "mean": 0.5949,
+    "sd_over_seeds": 0.0103,
+    "ci_of_mean": [
+     0.5554,
+     0.6326
+    ]
+   },
+   "operating_point_C_per_seed": [
+    {
+     "sensitivity": {
+      "estimate": 0.9634,
+      "ci": [
+       0.9432,
+       0.9796
+      ]
+     },
+     "specificity": {
+      "estimate": 0.0598,
+      "ci": [
+       0.037,
+       0.0845
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5154,
+      "ci": [
+       0.4786,
+       0.5515
+      ]
+     },
+     "npv": {
+      "estimate": 0.6111,
+      "ci": [
+       0.4499,
+       0.7647
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2849,
+       0.8077
+      ],
+      "0.51": [
+       0.5161,
+       0.6109
+      ]
+     },
+     "fraction_flagged": 0.952
+    },
+    {
+     "sensitivity": {
+      "estimate": 0.9738,
+      "ci": [
+       0.9582,
+       0.9873
+      ]
+     },
+     "specificity": {
+      "estimate": 0.0625,
+      "ci": [
+       0.0384,
+       0.0874
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5188,
+      "ci": [
+       0.4827,
+       0.554
+      ]
+     },
+     "npv": {
+      "estimate": 0.697,
+      "ci": [
+       0.5312,
+       0.8462
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.2877,
+       0.8598
+      ],
+      "0.51": [
+       0.5195,
+       0.6962
+      ]
+     },
+     "fraction_flagged": 0.956
+    },
+    {
+     "sensitivity": {
+      "estimate": 0.9529,
+      "ci": [
+       0.9299,
+       0.9724
+      ]
+     },
+     "specificity": {
+      "estimate": 0.0516,
+      "ci": [
+       0.0298,
+       0.0746
+      ]
+     },
+     "ppv": {
+      "estimate": 0.5105,
+      "ci": [
+       0.4735,
+       0.5462
+      ]
+     },
+     "npv": {
+      "estimate": 0.5135,
+      "ci": [
+       0.3409,
+       0.675
+      ]
+     },
+     "scenario_ppv_npv": {
+      "0.28": [
+       0.281,
+       0.738
+      ],
+      "0.51": [
+       0.5112,
+       0.5128
+      ]
+     },
+     "fraction_flagged": 0.9507
+    }
+   ],
+   "sens_spec_mean_over_seeds": {
+    "C": {
+     "sensitivity": {
+      "per_seed": [
+       0.9634,
+       0.9738,
+       0.9529
+      ],
+      "mean": 0.9634,
+      "sd_over_seeds": 0.0105,
+      "ci_of_mean": [
+       0.9455,
+       0.9784
+      ]
+     },
+     "specificity": {
+      "per_seed": [
+       0.0598,
+       0.0625,
+       0.0516
+      ],
+      "mean": 0.058,
+      "sd_over_seeds": 0.0057,
+      "ci_of_mean": [
+       0.0384,
+       0.0785
+      ]
+     }
+    },
+    "A": {
+     "sensitivity": {
+      "per_seed": [
+       0.8796,
+       0.9267,
+       0.9555
+      ],
+      "mean": 0.9206,
+      "sd_over_seeds": 0.0383,
+      "ci_of_mean": [
+       0.8987,
+       0.9402
+      ]
+     },
+     "specificity": {
+      "per_seed": [
+       0.1522,
+       0.1277,
+       0.087
+      ],
+      "mean": 0.1223,
+      "sd_over_seeds": 0.0329,
+      "ci_of_mean": [
+       0.097,
+       0.1491
+      ]
+     }
+    }
+   },
+   "descriptive_differences_C_minus_A": {
+    "status": "descriptive; no hypothesis test, no selection",
+    "auroc": {
+     "difference": 0.0159,
+     "ci": [
+      -0.0022,
+      0.0333
+     ],
+     "bootstrap_p": 0.087
+    },
+    "sensitivity": {
+     "difference": 0.0428,
+     "ci": [
+      0.0264,
+      0.0597
+     ],
+     "bootstrap_p": 0.0005
+    },
+    "specificity": {
+     "difference": -0.0643,
+     "ci": [
+      -0.0829,
+      -0.0456
+     ],
+     "bootstrap_p": 0.0005
+    }
+   }
+  },
+  "subgroups": {
+   "status": "exploratory",
+   "S1": {
+    "pos_vs_GG0": {
+     "n_pos": 382,
+     "n_neg": 168,
+     "hbv": {
+      "per_seed": [
+       0.5512,
+       0.6107,
+       0.6478
+      ],
+      "mean": 0.6032,
+      "sd_over_seeds": 0.0487,
+      "ci_of_mean": [
+       0.5562,
+       0.6466
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5995,
+       0.6523,
+       0.5862
+      ],
+      "mean": 0.6127,
+      "sd_over_seeds": 0.035,
+      "ci_of_mean": [
+       0.5706,
+       0.6529
+      ]
+     },
+     "volume": {
+      "estimate": 0.6971,
+      "ci": [
+       0.6491,
+       0.7437
+      ]
+     }
+    },
+    "pos_vs_GG1": {
+     "n_pos": 382,
+     "n_neg": 200,
+     "hbv": {
+      "per_seed": [
+       0.5363,
+       0.5633,
+       0.5765
+      ],
+      "mean": 0.5587,
+      "sd_over_seeds": 0.0205,
+      "ci_of_mean": [
+       0.5127,
+       0.6011
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.544,
+       0.5457,
+       0.5344
+      ],
+      "mean": 0.5414,
+      "sd_over_seeds": 0.0061,
+      "ci_of_mean": [
+       0.5006,
+       0.5803
+      ]
+     },
+     "volume": {
+      "estimate": 0.5425,
+      "ci": [
+       0.4924,
+       0.592
+      ]
+     }
+    }
+   },
+   "S2": {
+    "low": {
+     "n_pos": 220,
+     "n_neg": 142,
+     "hbv": {
+      "per_seed": [
+       0.4955,
+       0.5143,
+       0.5552
+      ],
+      "mean": 0.5217,
+      "sd_over_seeds": 0.0305,
+      "ci_of_mean": [
+       0.4648,
+       0.5732
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5735,
+       0.5353,
+       0.5302
+      ],
+      "mean": 0.5464,
+      "sd_over_seeds": 0.0237,
+      "ci_of_mean": [
+       0.4967,
+       0.5933
+      ]
+     },
+     "volume": {
+      "estimate": 0.5137,
+      "ci": [
+       0.4538,
+       0.5761
+      ]
+     }
+    },
+    "mid": {
+     "n_pos": 101,
+     "n_neg": 126,
+     "hbv": {
+      "per_seed": [
+       0.5962,
+       0.6084,
+       0.6199
+      ],
+      "mean": 0.6082,
+      "sd_over_seeds": 0.0119,
+      "ci_of_mean": [
+       0.5412,
+       0.6722
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5871,
+       0.5866,
+       0.5448
+      ],
+      "mean": 0.5728,
+      "sd_over_seeds": 0.0243,
+      "ci_of_mean": [
+       0.5097,
+       0.6364
+      ]
+     },
+     "volume": {
+      "estimate": 0.5407,
+      "ci": [
+       0.4621,
+       0.6146
+      ]
+     }
+    },
+    "high": {
+     "n_pos": 61,
+     "n_neg": 100,
+     "hbv": {
+      "per_seed": [
+       0.497,
+       0.5879,
+       0.5691
+      ],
+      "mean": 0.5513,
+      "sd_over_seeds": 0.0479,
+      "ci_of_mean": [
+       0.4699,
+       0.6277
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.4805,
+       0.5942,
+       0.5461
+      ],
+      "mean": 0.5402,
+      "sd_over_seeds": 0.0571,
+      "ci_of_mean": [
+       0.4621,
+       0.6185
+      ]
+     },
+     "volume": {
+      "estimate": 0.563,
+      "ci": [
+       0.4701,
+       0.6478
+      ]
+     }
+    }
+   },
+   "S3": {
+    "3T": {
+     "n_pos": 365,
+     "n_neg": 360,
+     "hbv": {
+      "per_seed": [
+       0.5484,
+       0.5968,
+       0.6217
+      ],
+      "mean": 0.589,
+      "sd_over_seeds": 0.0373,
+      "ci_of_mean": [
+       0.5523,
+       0.6239
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5805,
+       0.6016,
+       0.5638
+      ],
+      "mean": 0.582,
+      "sd_over_seeds": 0.019,
+      "ci_of_mean": [
+       0.5463,
+       0.6144
+      ]
+     },
+     "volume": {
+      "estimate": 0.6144,
+      "ci": [
+       0.5735,
+       0.654
+      ]
+     }
+    },
+    "1.5T": {
+     "n_pos": 17,
+     "n_neg": 8,
+     "reported": "counts only (< 20 per class)"
+    }
+   },
+   "S4": {
+    "Siemens": {
+     "n_pos": 372,
+     "n_neg": 363,
+     "hbv": {
+      "per_seed": [
+       0.5481,
+       0.5844,
+       0.6111
+      ],
+      "mean": 0.5812,
+      "sd_over_seeds": 0.0316,
+      "ci_of_mean": [
+       0.5436,
+       0.6161
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5679,
+       0.5967,
+       0.5555
+      ],
+      "mean": 0.5734,
+      "sd_over_seeds": 0.0211,
+      "ci_of_mean": [
+       0.5378,
+       0.6058
+      ]
+     },
+     "volume": {
+      "estimate": 0.6109,
+      "ci": [
+       0.57,
+       0.6502
+      ]
+     }
+    },
+    "non-Siemens": {
+     "n_pos": 10,
+     "n_neg": 5,
+     "reported": "counts only (< 20 per class)"
+    }
+   },
+   "S5": {
+    "T2W_3D": {
+     "n_pos": 370,
+     "n_neg": 362,
+     "hbv": {
+      "per_seed": [
+       0.549,
+       0.586,
+       0.6134
+      ],
+      "mean": 0.5828,
+      "sd_over_seeds": 0.0323,
+      "ci_of_mean": [
+       0.545,
+       0.6177
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.572,
+       0.6011,
+       0.56
+      ],
+      "mean": 0.5777,
+      "sd_over_seeds": 0.0211,
+      "ci_of_mean": [
+       0.5416,
+       0.6106
+      ]
+     },
+     "volume": {
+      "estimate": 0.612,
+      "ci": [
+       0.5701,
+       0.6509
+      ]
+     }
+    },
+    "T2W_2D": {
+     "n_pos": 12,
+     "n_neg": 6,
+     "reported": "counts only (< 20 per class)"
+    }
+   },
+   "S6": {
+    "SysBx+FusionBx": {
+     "n_pos": 338,
+     "n_neg": 311,
+     "hbv": {
+      "per_seed": [
+       0.5509,
+       0.5805,
+       0.6081
+      ],
+      "mean": 0.5798,
+      "sd_over_seeds": 0.0286,
+      "ci_of_mean": [
+       0.5406,
+       0.6167
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5597,
+       0.5879,
+       0.5559
+      ],
+      "mean": 0.5678,
+      "sd_over_seeds": 0.0175,
+      "ci_of_mean": [
+       0.531,
+       0.6037
+      ]
+     },
+     "volume": {
+      "estimate": 0.6146,
+      "ci": [
+       0.5708,
+       0.6535
+      ]
+     }
+    },
+    "FusionBx": {
+     "n_pos": 35,
+     "n_neg": 51,
+     "hbv": {
+      "per_seed": [
+       0.4485,
+       0.5725,
+       0.6008
+      ],
+      "mean": 0.5406,
+      "sd_over_seeds": 0.0811,
+      "ci_of_mean": [
+       0.4318,
+       0.6522
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.6255,
+       0.6151,
+       0.5325
+      ],
+      "mean": 0.591,
+      "sd_over_seeds": 0.051,
+      "ci_of_mean": [
+       0.4774,
+       0.7011
+      ]
+     },
+     "volume": {
+      "estimate": 0.5815,
+      "ci": [
+       0.4545,
+       0.7097
+      ]
+     }
+    },
+    "SysBx": {
+     "n_pos": 9,
+     "n_neg": 6,
+     "reported": "counts only (< 20 per class)"
+    }
+   },
+   "S7": {
+    "le90d": {
+     "n_pos": 357,
+     "n_neg": 345,
+     "hbv": {
+      "per_seed": [
+       0.5469,
+       0.5903,
+       0.6134
+      ],
+      "mean": 0.5836,
+      "sd_over_seeds": 0.0338,
+      "ci_of_mean": [
+       0.5456,
+       0.6193
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.5805,
+       0.6033,
+       0.5633
+      ],
+      "mean": 0.5824,
+      "sd_over_seeds": 0.0201,
+      "ci_of_mean": [
+       0.5464,
+       0.6162
+      ]
+     },
+     "volume": {
+      "estimate": 0.616,
+      "ci": [
+       0.573,
+       0.6568
+      ]
+     }
+    },
+    "91_180d": {
+     "n_pos": 25,
+     "n_neg": 23,
+     "hbv": {
+      "per_seed": [
+       0.4791,
+       0.5035,
+       0.5617
+      ],
+      "mean": 0.5148,
+      "sd_over_seeds": 0.0424,
+      "ci_of_mean": [
+       0.3631,
+       0.6547
+      ]
+     },
+     "t2w-hbv-adc": {
+      "per_seed": [
+       0.44,
+       0.4783,
+       0.48
+      ],
+      "mean": 0.4661,
+      "sd_over_seeds": 0.0226,
+      "ci_of_mean": [
+       0.3255,
+       0.6055
+      ]
+     },
+     "volume": {
+      "estimate": 0.58,
+      "ci": [
+       0.4091,
+       0.7422
+      ]
+     }
+    }
+   }
+  },
+  "context_score_auroc": {
+   "n": 748,
+   "estimate": 0.696,
+   "ci": [
+    0.6603,
+    0.7309
+   ]
+  }
+ },
+ "sensitivity": {
+  "external_primary_90d": {
+   "n": 711,
+   "pos": 362,
+   "prevalence": 0.5091,
+   "bootstrap": {
+    "n_boot": 2000,
+    "seed": 20261224,
+    "redrawn": 0
+   },
+   "volume_baseline_auroc": {
+    "estimate": 0.6159,
+    "ci": [
+     0.5747,
+     0.6587
+    ]
+   },
+   "per_seed_auroc": {
+    "hbv": {
+     "per_seed": [
+      0.5472,
+      0.5935,
+      0.6167
+     ],
+     "mean": 0.5858,
+     "sd_over_seeds": 0.0354,
+     "ci_of_mean": [
+      0.5505,
+      0.624
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5821,
+      0.6021,
+      0.5649
+     ],
+     "mean": 0.583,
+     "sd_over_seeds": 0.0186,
+     "ci_of_mean": [
+      0.5494,
+      0.6188
+     ]
+    }
+   },
+   "primary": {
+    "config": "hbv",
+    "mean_per_seed_auroc": 0.5858,
+    "sd_over_seeds": 0.0354,
+    "ci_of_mean": [
+     0.5505,
+     0.624
+    ],
+    "above_chance": true
+   },
+   "pre_declared_comparisons": {
+    "hbv - t2w-hbv-adc": {
+     "difference": 0.0028,
+     "ci": [
+      -0.0301,
+      0.0367
+     ],
+     "bootstrap_p": 0.893,
+     "holm_p": 0.893,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.1232,
+      0.7199,
+      0.0287
+     ]
+    },
+    "hbv - volume": {
+     "difference": -0.0301,
+     "ci": [
+      -0.0754,
+      0.018
+     ],
+     "bootstrap_p": 0.215,
+     "holm_p": 0.43,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.0146,
+      0.3845,
+      0.9729
+     ]
+    }
+   },
+   "ensembles": {
+    "aggregation": "arithmetic mean of the seeds' raw logits (before Platt)",
+    "auroc": {
+     "hbv": {
+      "estimate": 0.5988,
+      "ci": [
+       0.5591,
+       0.6406
+      ]
+     },
+     "t2w-hbv-adc": {
+      "estimate": 0.5948,
+      "ci": [
+       0.5532,
+       0.6363
+      ]
+     }
+    },
+    "hbv_ensemble - volume": {
+     "difference": -0.0171,
+     "ci": [
+      -0.0648,
+      0.0338
+     ],
+     "bootstrap_p": 0.493
+    },
+    "hbv_ensemble - t2w-hbv-adc_ensemble": {
+     "difference": 0.004,
+     "ci": [
+      -0.0347,
+      0.0443
+     ],
+     "bootstrap_p": 0.874
+    },
+    "status": "pre-specified secondary; not selected over per-seed results"
+   },
+   "auprc_per_seed": {
+    "hbv": {
+     "per_seed": [
+      0.547,
+      0.5736,
+      0.6028
+     ],
+     "mean": 0.5744,
+     "sd_over_seeds": 0.0279,
+     "ci_of_mean": [
+      0.5282,
+      0.6303
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5886,
+      0.5931,
+      0.5787
+     ],
+     "mean": 0.5868,
+     "sd_over_seeds": 0.0074,
+     "ci_of_mean": [
+      0.5419,
+      0.6378
+     ]
+    }
+   },
+   "auprc_chance_level": 0.5091,
+   "threshold_metrics": {
+    "note": "The locked threshold did not hold its target sensitivity on the internal test (0.68-1.00, D-24.18). These numbers describe this operating point only.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "full_bpmri_note": "Full bpMRI: the threshold-correction experiment kept method A, whose operating point is not reliably transferable (development sensitivity 0.67-1.00; D-24.24).",
+    "hbv": [
+     {
+      "sensitivity": {
+       "estimate": 0.884,
+       "ci": [
+        0.8522,
+        0.9141
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1519,
+       "ci": [
+        0.1166,
+        0.1899
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5195,
+       "ci": [
+        0.4793,
+        0.5583
+       ]
+      },
+      "npv": {
+       "estimate": 0.5579,
+       "ci": [
+        0.4607,
+        0.6535
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2884,
+        0.771
+       ],
+       "0.51": [
+        0.5204,
+        0.5572
+       ]
+      },
+      "fraction_flagged": 0.8664
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9309,
+       "ci": [
+        0.9055,
+        0.9545
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1318,
+       "ci": [
+        0.0992,
+        0.1667
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5266,
+       "ci": [
+        0.4882,
+        0.5637
+       ]
+      },
+      "npv": {
+       "estimate": 0.6479,
+       "ci": [
+        0.5424,
+        0.7568
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2943,
+        0.8306
+       ],
+       "0.51": [
+        0.5274,
+        0.647
+       ]
+      },
+      "fraction_flagged": 0.9001
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9586,
+       "ci": [
+        0.9378,
+        0.9775
+       ]
+      },
+      "specificity": {
+       "estimate": 0.086,
+       "ci": [
+        0.0588,
+        0.116
+       ]
+      },
+      "ppv": {
+       "estimate": 0.521,
+       "ci": [
+        0.4831,
+        0.5589
+       ]
+      },
+      "npv": {
+       "estimate": 0.6667,
+       "ci": [
+        0.5238,
+        0.8
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2897,
+        0.8423
+       ],
+       "0.51": [
+        0.5219,
+        0.6662
+       ]
+      },
+      "fraction_flagged": 0.9367
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "sensitivity": {
+       "estimate": 0.9227,
+       "ci": [
+        0.8941,
+        0.949
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1261,
+       "ci": [
+        0.092,
+        0.1612
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5227,
+       "ci": [
+        0.4836,
+        0.5614
+       ]
+      },
+      "npv": {
+       "estimate": 0.6111,
+       "ci": [
+        0.5063,
+        0.7229
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2911,
+        0.8075
+       ],
+       "0.51": [
+        0.5236,
+        0.6105
+       ]
+      },
+      "fraction_flagged": 0.8987
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9696,
+       "ci": [
+        0.9506,
+        0.986
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0544,
+       "ci": [
+        0.0321,
+        0.0793
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5154,
+       "ci": [
+        0.4789,
+        0.5531
+       ]
+      },
+      "npv": {
+       "estimate": 0.6333,
+       "ci": [
+        0.4582,
+        0.8
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2851,
+        0.8215
+       ],
+       "0.51": [
+        0.5163,
+        0.6323
+       ]
+      },
+      "fraction_flagged": 0.9578
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.7901,
+       "ci": [
+        0.7479,
+        0.8306
+       ]
+      },
+      "specificity": {
+       "estimate": 0.2579,
+       "ci": [
+        0.2126,
+        0.3034
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5248,
+       "ci": [
+        0.4826,
+        0.5661
+       ]
+      },
+      "npv": {
+       "estimate": 0.5422,
+       "ci": [
+        0.4645,
+        0.6199
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2928,
+        0.7596
+       ],
+       "0.51": [
+        0.5256,
+        0.5414
+       ]
+      },
+      "fraction_flagged": 0.7665
+     }
+    ]
+   },
+   "calibration": {
+    "hbv": [
+     {
+      "brier": 0.2909,
+      "ece": 0.1747,
+      "calibration_in_the_large": 0.7885,
+      "calibration_slope": 0.1959,
+      "bins": [
+       {
+        "lo": 0.02398107821462953,
+        "hi": 0.13322165940179995,
+        "n": 71,
+        "mean_predicted": 0.09509714556755196,
+        "observed_rate": 0.4788732394366197
+       },
+       {
+        "lo": 0.13322165940179995,
+        "hi": 0.17947378831480287,
+        "n": 69,
+        "mean_predicted": 0.15702384423273616,
+        "observed_rate": 0.36231884057971014
+       },
+       {
+        "lo": 0.17947378831480287,
+        "hi": 0.24053150473327936,
+        "n": 73,
+        "mean_predicted": 0.20880591977265409,
+        "observed_rate": 0.5205479452054794
+       },
+       {
+        "lo": 0.24053150473327936,
+        "hi": 0.2869792396487797,
+        "n": 71,
+        "mean_predicted": 0.2651585575569762,
+        "observed_rate": 0.5211267605633803
+       },
+       {
+        "lo": 0.2869792396487797,
+        "hi": 0.3275955029318294,
+        "n": 71,
+        "mean_predicted": 0.30599448288487396,
+        "observed_rate": 0.49295774647887325
+       },
+       {
+        "lo": 0.3275955029318294,
+        "hi": 0.37930622707486394,
+        "n": 72,
+        "mean_predicted": 0.35569980688008573,
+        "observed_rate": 0.5416666666666666
+       },
+       {
+        "lo": 0.37930622707486394,
+        "hi": 0.43688845832458273,
+        "n": 71,
+        "mean_predicted": 0.4079595789856423,
+        "observed_rate": 0.5070422535211268
+       },
+       {
+        "lo": 0.43688845832458273,
+        "hi": 0.49881809263242644,
+        "n": 68,
+        "mean_predicted": 0.4661819811883923,
+        "observed_rate": 0.5441176470588235
+       },
+       {
+        "lo": 0.49881809263242644,
+        "hi": 0.5726754199732503,
+        "n": 73,
+        "mean_predicted": 0.5299104644824327,
+        "observed_rate": 0.5205479452054794
+       },
+       {
+        "lo": 0.5726754199732503,
+        "hi": 0.7493861547175715,
+        "n": 72,
+        "mean_predicted": 0.6274417460684167,
+        "observed_rate": 0.5972222222222222
+       }
+      ]
+     },
+     {
+      "brier": 0.2698,
+      "ece": 0.1457,
+      "calibration_in_the_large": 0.6188,
+      "calibration_slope": 0.3941,
+      "bins": [
+       {
+        "lo": 0.04615298341037043,
+        "hi": 0.14796102678971082,
+        "n": 71,
+        "mean_predicted": 0.10747761448392229,
+        "observed_rate": 0.352112676056338
+       },
+       {
+        "lo": 0.14796102678971082,
+        "hi": 0.20349890252375016,
+        "n": 69,
+        "mean_predicted": 0.17742436370995968,
+        "observed_rate": 0.36231884057971014
+       },
+       {
+        "lo": 0.20349890252375016,
+        "hi": 0.256643121409083,
+        "n": 73,
+        "mean_predicted": 0.2267844825780546,
+        "observed_rate": 0.3835616438356164
+       },
+       {
+        "lo": 0.256643121409083,
+        "hi": 0.3143955548510263,
+        "n": 71,
+        "mean_predicted": 0.281498427235307,
+        "observed_rate": 0.5492957746478874
+       },
+       {
+        "lo": 0.3143955548510263,
+        "hi": 0.37506259683581933,
+        "n": 71,
+        "mean_predicted": 0.34439110868036776,
+        "observed_rate": 0.5633802816901409
+       },
+       {
+        "lo": 0.37506259683581933,
+        "hi": 0.43728512440783474,
+        "n": 72,
+        "mean_predicted": 0.4044468469722717,
+        "observed_rate": 0.5694444444444444
+       },
+       {
+        "lo": 0.43728512440783474,
+        "hi": 0.4852218336126087,
+        "n": 71,
+        "mean_predicted": 0.4615772406387995,
+        "observed_rate": 0.5492957746478874
+       },
+       {
+        "lo": 0.4852218336126087,
+        "hi": 0.558494261337195,
+        "n": 69,
+        "mean_predicted": 0.5207718000102013,
+        "observed_rate": 0.5797101449275363
+       },
+       {
+        "lo": 0.558494261337195,
+        "hi": 0.6174346627358241,
+        "n": 72,
+        "mean_predicted": 0.5856648593882855,
+        "observed_rate": 0.5416666666666666
+       },
+       {
+        "lo": 0.6174346627358241,
+        "hi": 0.7501132750243024,
+        "n": 72,
+        "mean_predicted": 0.6681132315587544,
+        "observed_rate": 0.6388888888888888
+       }
+      ]
+     },
+     {
+      "brier": 0.2571,
+      "ece": 0.1203,
+      "calibration_in_the_large": 0.5455,
+      "calibration_slope": 0.5713,
+      "bins": [
+       {
+        "lo": 0.06731644533699617,
+        "hi": 0.18392462349821073,
+        "n": 70,
+        "mean_predicted": 0.1362745525824554,
+        "observed_rate": 0.2857142857142857
+       },
+       {
+        "lo": 0.18392462349821073,
+        "hi": 0.23789547332767558,
+        "n": 71,
+        "mean_predicted": 0.20962107330642962,
+        "observed_rate": 0.4647887323943662
+       },
+       {
+        "lo": 0.23789547332767558,
+        "hi": 0.29568125180957805,
+        "n": 72,
+        "mean_predicted": 0.2673667550796864,
+        "observed_rate": 0.4305555555555556
+       },
+       {
+        "lo": 0.29568125180957805,
+        "hi": 0.3412187244278702,
+        "n": 71,
+        "mean_predicted": 0.31771804986998714,
+        "observed_rate": 0.38028169014084506
+       },
+       {
+        "lo": 0.3412187244278702,
+        "hi": 0.38647421574466795,
+        "n": 71,
+        "mean_predicted": 0.3674628833121238,
+        "observed_rate": 0.5492957746478874
+       },
+       {
+        "lo": 0.38647421574466795,
+        "hi": 0.4378178103352139,
+        "n": 72,
+        "mean_predicted": 0.4102598992474404,
+        "observed_rate": 0.5138888888888888
+       },
+       {
+        "lo": 0.4378178103352139,
+        "hi": 0.48129836207492077,
+        "n": 69,
+        "mean_predicted": 0.459395983933473,
+        "observed_rate": 0.5797101449275363
+       },
+       {
+        "lo": 0.48129836207492077,
+        "hi": 0.5393737228708412,
+        "n": 71,
+        "mean_predicted": 0.5086985267542511,
+        "observed_rate": 0.6619718309859155
+       },
+       {
+        "lo": 0.5393737228708412,
+        "hi": 0.5944212402422566,
+        "n": 72,
+        "mean_predicted": 0.5635674369315178,
+        "observed_rate": 0.5694444444444444
+       },
+       {
+        "lo": 0.5944212402422566,
+        "hi": 0.7491245359841702,
+        "n": 72,
+        "mean_predicted": 0.641480539222694,
+        "observed_rate": 0.6527777777777778
+       }
+      ]
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "brier": 0.2742,
+      "ece": 0.1547,
+      "calibration_in_the_large": 0.7055,
+      "calibration_slope": 0.3528,
+      "bins": [
+       {
+        "lo": 0.024099027006506533,
+        "hi": 0.1616518623749407,
+        "n": 71,
+        "mean_predicted": 0.11047443090903597,
+        "observed_rate": 0.38028169014084506
+       },
+       {
+        "lo": 0.1616518623749407,
+        "hi": 0.21953042113999136,
+        "n": 71,
+        "mean_predicted": 0.19076928448030436,
+        "observed_rate": 0.5211267605633803
+       },
+       {
+        "lo": 0.21953042113999136,
+        "hi": 0.2694989487633188,
+        "n": 71,
+        "mean_predicted": 0.24340792637946265,
+        "observed_rate": 0.39436619718309857
+       },
+       {
+        "lo": 0.2694989487633188,
+        "hi": 0.3100552769375098,
+        "n": 71,
+        "mean_predicted": 0.2873820149051171,
+        "observed_rate": 0.4225352112676056
+       },
+       {
+        "lo": 0.3100552769375098,
+        "hi": 0.36330839329883274,
+        "n": 69,
+        "mean_predicted": 0.33709681801106683,
+        "observed_rate": 0.5072463768115942
+       },
+       {
+        "lo": 0.36330839329883274,
+        "hi": 0.4051166064136827,
+        "n": 74,
+        "mean_predicted": 0.382201995709838,
+        "observed_rate": 0.5135135135135135
+       },
+       {
+        "lo": 0.4051166064136827,
+        "hi": 0.45012187984901664,
+        "n": 69,
+        "mean_predicted": 0.4267536451630667,
+        "observed_rate": 0.5652173913043478
+       },
+       {
+        "lo": 0.45012187984901664,
+        "hi": 0.4864027626591696,
+        "n": 72,
+        "mean_predicted": 0.46821808185254304,
+        "observed_rate": 0.5277777777777778
+       },
+       {
+        "lo": 0.4864027626591696,
+        "hi": 0.537707707611625,
+        "n": 71,
+        "mean_predicted": 0.5128056910826587,
+        "observed_rate": 0.5915492957746479
+       },
+       {
+        "lo": 0.537707707611625,
+        "hi": 0.6757309371812993,
+        "n": 72,
+        "mean_predicted": 0.5804172069144998,
+        "observed_rate": 0.6666666666666666
+       }
+      ]
+     },
+     {
+      "brier": 0.2785,
+      "ece": 0.1897,
+      "calibration_in_the_large": 0.8249,
+      "calibration_slope": 0.7975,
+      "bins": [
+       {
+        "lo": 0.030470225793136716,
+        "hi": 0.20602819365717065,
+        "n": 71,
+        "mean_predicted": 0.17168998143593306,
+        "observed_rate": 0.352112676056338
+       },
+       {
+        "lo": 0.20602819365717065,
+        "hi": 0.23986114245404846,
+        "n": 71,
+        "mean_predicted": 0.2227376382605322,
+        "observed_rate": 0.4788732394366197
+       },
+       {
+        "lo": 0.23986114245404846,
+        "hi": 0.2707478253321335,
+        "n": 70,
+        "mean_predicted": 0.2544092106533959,
+        "observed_rate": 0.37142857142857144
+       },
+       {
+        "lo": 0.2707478253321335,
+        "hi": 0.2960308688431039,
+        "n": 72,
+        "mean_predicted": 0.28337490952745475,
+        "observed_rate": 0.5277777777777778
+       },
+       {
+        "lo": 0.2960308688431039,
+        "hi": 0.31828287188201165,
+        "n": 71,
+        "mean_predicted": 0.3075377279947818,
+        "observed_rate": 0.4084507042253521
+       },
+       {
+        "lo": 0.31828287188201165,
+        "hi": 0.34586663790284305,
+        "n": 72,
+        "mean_predicted": 0.3328943263572985,
+        "observed_rate": 0.5138888888888888
+       },
+       {
+        "lo": 0.34586663790284305,
+        "hi": 0.3716852172626285,
+        "n": 71,
+        "mean_predicted": 0.3586529868784644,
+        "observed_rate": 0.5915492957746479
+       },
+       {
+        "lo": 0.3716852172626285,
+        "hi": 0.3957641321101666,
+        "n": 69,
+        "mean_predicted": 0.38319907653429564,
+        "observed_rate": 0.5652173913043478
+       },
+       {
+        "lo": 0.3957641321101666,
+        "hi": 0.4305436370588094,
+        "n": 71,
+        "mean_predicted": 0.4109472520017838,
+        "observed_rate": 0.6338028169014085
+       },
+       {
+        "lo": 0.4305436370588094,
+        "hi": 0.5617144752747724,
+        "n": 73,
+        "mean_predicted": 0.46611529892058506,
+        "observed_rate": 0.6438356164383562
+       }
+      ]
+     },
+     {
+      "brier": 0.2915,
+      "ece": 0.1923,
+      "calibration_in_the_large": 0.9066,
+      "calibration_slope": 0.2914,
+      "bins": [
+       {
+        "lo": 0.053482294572160596,
+        "hi": 0.1316002234226831,
+        "n": 68,
+        "mean_predicted": 0.10107976191767655,
+        "observed_rate": 0.45588235294117646
+       },
+       {
+        "lo": 0.1316002234226831,
+        "hi": 0.16737469095235072,
+        "n": 74,
+        "mean_predicted": 0.1487696000488059,
+        "observed_rate": 0.43243243243243246
+       },
+       {
+        "lo": 0.16737469095235072,
+        "hi": 0.20821655915997717,
+        "n": 72,
+        "mean_predicted": 0.18737447462081858,
+        "observed_rate": 0.5277777777777778
+       },
+       {
+        "lo": 0.20821655915997717,
+        "hi": 0.25113950466212576,
+        "n": 70,
+        "mean_predicted": 0.2303733291480978,
+        "observed_rate": 0.34285714285714286
+       },
+       {
+        "lo": 0.25113950466212576,
+        "hi": 0.30887634805538594,
+        "n": 71,
+        "mean_predicted": 0.2793890863986376,
+        "observed_rate": 0.5633802816901409
+       },
+       {
+        "lo": 0.30887634805538594,
+        "hi": 0.36357134653181084,
+        "n": 71,
+        "mean_predicted": 0.33487009850170346,
+        "observed_rate": 0.5352112676056338
+       },
+       {
+        "lo": 0.36357134653181084,
+        "hi": 0.4107821466982496,
+        "n": 72,
+        "mean_predicted": 0.38594582383394094,
+        "observed_rate": 0.4305555555555556
+       },
+       {
+        "lo": 0.4107821466982496,
+        "hi": 0.4614214313030013,
+        "n": 70,
+        "mean_predicted": 0.43483993481005473,
+        "observed_rate": 0.5714285714285714
+       },
+       {
+        "lo": 0.4614214313030013,
+        "hi": 0.5215435652444794,
+        "n": 71,
+        "mean_predicted": 0.4883910767076635,
+        "observed_rate": 0.6056338028169014
+       },
+       {
+        "lo": 0.5215435652444794,
+        "hi": 0.6888782489575279,
+        "n": 72,
+        "mean_predicted": 0.5730326452520185,
+        "observed_rate": 0.625
+       }
+      ]
+     }
+    ]
+   },
+   "method_c": {
+    "note": "Method C is a distinct predictor: an ensemble of the 5 CV fold models per seed, score = mean_f(logit_f - t_f), flag if > 0. It is not a recalibrated threshold for the final refit (method A). Pre-specified secondary analysis; A remains the original comparator. Higher sensitivity is bought with lower specificity; neither method is selected on external results.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "auroc_C": {
+     "per_seed": [
+      0.6075,
+      0.5869,
+      0.6088
+     ],
+     "mean": 0.6011,
+     "sd_over_seeds": 0.0123,
+     "ci_of_mean": [
+      0.561,
+      0.6401
+     ]
+    },
+    "operating_point_C_per_seed": [
+     {
+      "sensitivity": {
+       "estimate": 0.9669,
+       "ci": [
+        0.9484,
+        0.9837
+       ]
+      },
+      "specificity": {
+       "estimate": 0.063,
+       "ci": [
+        0.0399,
+        0.0894
+       ]
+      },
+      "ppv": {
+       "estimate": 0.517,
+       "ci": [
+        0.4795,
+        0.5547
+       ]
+      },
+      "npv": {
+       "estimate": 0.6471,
+       "ci": [
+        0.4857,
+        0.8049
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2864,
+        0.8303
+       ],
+       "0.51": [
+        0.5178,
+        0.6465
+       ]
+      },
+      "fraction_flagged": 0.9522
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9724,
+       "ci": [
+        0.9555,
+        0.9872
+       ]
+      },
+      "specificity": {
+       "estimate": 0.063,
+       "ci": [
+        0.0387,
+        0.0896
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5184,
+       "ci": [
+        0.4814,
+        0.5564
+       ]
+      },
+      "npv": {
+       "estimate": 0.6875,
+       "ci": [
+        0.5312,
+        0.8387
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2875,
+        0.8544
+       ],
+       "0.51": [
+        0.5193,
+        0.6868
+       ]
+      },
+      "fraction_flagged": 0.955
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9558,
+       "ci": [
+        0.9342,
+        0.9753
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0544,
+       "ci": [
+        0.0316,
+        0.0792
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5118,
+       "ci": [
+        0.4746,
+        0.5491
+       ]
+      },
+      "npv": {
+       "estimate": 0.5429,
+       "ci": [
+        0.375,
+        0.7
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2822,
+        0.7599
+       ],
+       "0.51": [
+        0.5127,
+        0.5418
+       ]
+      },
+      "fraction_flagged": 0.9508
+     }
+    ],
+    "sens_spec_mean_over_seeds": {
+     "C": {
+      "sensitivity": {
+       "per_seed": [
+        0.9669,
+        0.9724,
+        0.9558
+       ],
+       "mean": 0.965,
+       "sd_over_seeds": 0.0084,
+       "ci_of_mean": [
+        0.9476,
+        0.9807
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.063,
+        0.063,
+        0.0544
+       ],
+       "mean": 0.0602,
+       "sd_over_seeds": 0.005,
+       "ci_of_mean": [
+        0.0405,
+        0.0824
+       ]
+      }
+     },
+     "A": {
+      "sensitivity": {
+       "per_seed": [
+        0.884,
+        0.9309,
+        0.9586
+       ],
+       "mean": 0.9245,
+       "sd_over_seeds": 0.0377,
+       "ci_of_mean": [
+        0.9036,
+        0.9435
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.1519,
+        0.1318,
+        0.086
+       ],
+       "mean": 0.1232,
+       "sd_over_seeds": 0.0338,
+       "ci_of_mean": [
+        0.0966,
+        0.1505
+       ]
+      }
+     }
+    },
+    "descriptive_differences_C_minus_A": {
+     "status": "descriptive; no hypothesis test, no selection",
+     "auroc": {
+      "difference": 0.0153,
+      "ci": [
+       -0.0036,
+       0.0329
+      ],
+      "bootstrap_p": 0.104
+     },
+     "sensitivity": {
+      "difference": 0.0405,
+      "ci": [
+       0.0228,
+       0.0586
+      ],
+      "bootstrap_p": 0.0005
+     },
+     "specificity": {
+      "difference": -0.063,
+      "ci": [
+       -0.0831,
+       -0.0446
+      ],
+      "bootstrap_p": 0.0005
+     }
+    }
+   },
+   "subgroups": {
+    "status": "exploratory"
+   }
+  },
+  "external_primary_365d": {
+   "n": 771,
+   "pos": 390,
+   "prevalence": 0.5058,
+   "bootstrap": {
+    "n_boot": 2000,
+    "seed": 20261224,
+    "redrawn": 0
+   },
+   "volume_baseline_auroc": {
+    "estimate": 0.6093,
+    "ci": [
+     0.5684,
+     0.6489
+    ]
+   },
+   "per_seed_auroc": {
+    "hbv": {
+     "per_seed": [
+      0.5447,
+      0.5806,
+      0.6111
+     ],
+     "mean": 0.5788,
+     "sd_over_seeds": 0.0332,
+     "ci_of_mean": [
+      0.5436,
+      0.614
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5639,
+      0.5985,
+      0.5565
+     ],
+     "mean": 0.573,
+     "sd_over_seeds": 0.0224,
+     "ci_of_mean": [
+      0.5386,
+      0.6047
+     ]
+    }
+   },
+   "primary": {
+    "config": "hbv",
+    "mean_per_seed_auroc": 0.5788,
+    "sd_over_seeds": 0.0332,
+    "ci_of_mean": [
+     0.5436,
+     0.614
+    ],
+    "above_chance": true
+   },
+   "pre_declared_comparisons": {
+    "hbv - t2w-hbv-adc": {
+     "difference": 0.0058,
+     "ci": [
+      -0.0259,
+      0.0382
+     ],
+     "bootstrap_p": 0.699,
+     "holm_p": 0.699,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.3797,
+      0.436,
+      0.0163
+     ]
+    },
+    "hbv - volume": {
+     "difference": -0.0305,
+     "ci": [
+      -0.0759,
+      0.0167
+     ],
+     "bootstrap_p": 0.181,
+     "holm_p": 0.362,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.0162,
+      0.2376,
+      0.9385
+     ]
+    }
+   },
+   "ensembles": {
+    "aggregation": "arithmetic mean of the seeds' raw logits (before Platt)",
+    "auroc": {
+     "hbv": {
+      "estimate": 0.5896,
+      "ci": [
+       0.5508,
+       0.6286
+      ]
+     },
+     "t2w-hbv-adc": {
+      "estimate": 0.5815,
+      "ci": [
+       0.5411,
+       0.6197
+      ]
+     }
+    },
+    "hbv_ensemble - volume": {
+     "difference": -0.0197,
+     "ci": [
+      -0.0673,
+      0.03
+     ],
+     "bootstrap_p": 0.391
+    },
+    "hbv_ensemble - t2w-hbv-adc_ensemble": {
+     "difference": 0.0081,
+     "ci": [
+      -0.0304,
+      0.0466
+     ],
+     "bootstrap_p": 0.651
+    },
+    "status": "pre-specified secondary; not selected over per-seed results"
+   },
+   "auprc_per_seed": {
+    "hbv": {
+     "per_seed": [
+      0.5457,
+      0.5619,
+      0.5977
+     ],
+     "mean": 0.5684,
+     "sd_over_seeds": 0.0266,
+     "ci_of_mean": [
+      0.523,
+      0.6222
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5735,
+      0.5901,
+      0.5717
+     ],
+     "mean": 0.5785,
+     "sd_over_seeds": 0.0101,
+     "ci_of_mean": [
+      0.5345,
+      0.6292
+     ]
+    }
+   },
+   "auprc_chance_level": 0.5058,
+   "threshold_metrics": {
+    "note": "The locked threshold did not hold its target sensitivity on the internal test (0.68-1.00, D-24.18). These numbers describe this operating point only.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "full_bpmri_note": "Full bpMRI: the threshold-correction experiment kept method A, whose operating point is not reliably transferable (development sensitivity 0.67-1.00; D-24.24).",
+    "hbv": [
+     {
+      "sensitivity": {
+       "estimate": 0.8795,
+       "ci": [
+        0.8462,
+        0.9113
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1549,
+       "ci": [
+        0.1201,
+        0.1919
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5158,
+       "ci": [
+        0.4777,
+        0.5537
+       ]
+      },
+      "npv": {
+       "estimate": 0.5566,
+       "ci": [
+        0.4622,
+        0.6519
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2881,
+        0.7677
+       ],
+       "0.51": [
+        0.52,
+        0.5526
+       ]
+      },
+      "fraction_flagged": 0.8625
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9256,
+       "ci": [
+        0.8989,
+        0.9506
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1286,
+       "ci": [
+        0.0959,
+        0.1648
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5209,
+       "ci": [
+        0.4834,
+        0.5599
+       ]
+      },
+      "npv": {
+       "estimate": 0.6282,
+       "ci": [
+        0.5181,
+        0.7361
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2923,
+        0.8163
+       ],
+       "0.51": [
+        0.5251,
+        0.6242
+       ]
+      },
+      "fraction_flagged": 0.8988
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.959,
+       "ci": [
+        0.9383,
+        0.9777
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0892,
+       "ci": [
+        0.0622,
+        0.1176
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5187,
+       "ci": [
+        0.4812,
+        0.5559
+       ]
+      },
+      "npv": {
+       "estimate": 0.68,
+       "ci": [
+        0.551,
+        0.8043
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2905,
+        0.8484
+       ],
+       "0.51": [
+        0.5229,
+        0.6764
+       ]
+      },
+      "fraction_flagged": 0.9351
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "sensitivity": {
+       "estimate": 0.8974,
+       "ci": [
+        0.865,
+        0.9276
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1312,
+       "ci": [
+        0.0981,
+        0.1662
+       ]
+      },
+      "ppv": {
+       "estimate": 0.514,
+       "ci": [
+        0.4747,
+        0.553
+       ]
+      },
+      "npv": {
+       "estimate": 0.5556,
+       "ci": [
+        0.4524,
+        0.6533
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2866,
+        0.7668
+       ],
+       "0.51": [
+        0.5181,
+        0.5513
+       ]
+      },
+      "fraction_flagged": 0.8833
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9692,
+       "ci": [
+        0.9509,
+        0.985
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0525,
+       "ci": [
+        0.0302,
+        0.0767
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5115,
+       "ci": [
+        0.4743,
+        0.5485
+       ]
+      },
+      "npv": {
+       "estimate": 0.625,
+       "ci": [
+        0.4524,
+        0.7931
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2846,
+        0.8142
+       ],
+       "0.51": [
+        0.5157,
+        0.6209
+       ]
+      },
+      "fraction_flagged": 0.9585
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.7821,
+       "ci": [
+        0.7383,
+        0.8226
+       ]
+      },
+      "specificity": {
+       "estimate": 0.2572,
+       "ci": [
+        0.2125,
+        0.2997
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5187,
+       "ci": [
+        0.4775,
+        0.5597
+       ]
+      },
+      "npv": {
+       "estimate": 0.5355,
+       "ci": [
+        0.461,
+        0.6069
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2905,
+        0.7522
+       ],
+       "0.51": [
+        0.5229,
+        0.5314
+       ]
+      },
+      "fraction_flagged": 0.7626
+     }
+    ]
+   },
+   "calibration": {
+    "hbv": [
+     {
+      "brier": 0.2903,
+      "ece": 0.1721,
+      "calibration_in_the_large": 0.7761,
+      "calibration_slope": 0.1889,
+      "bins": [
+       {
+        "lo": 0.02398107821462953,
+        "hi": 0.13005827421394542,
+        "n": 75,
+        "mean_predicted": 0.09310289386071899,
+        "observed_rate": 0.4666666666666667
+       },
+       {
+        "lo": 0.13005827421394542,
+        "hi": 0.17947378831480287,
+        "n": 78,
+        "mean_predicted": 0.15519130119399474,
+        "observed_rate": 0.38461538461538464
+       },
+       {
+        "lo": 0.17947378831480287,
+        "hi": 0.2405315047332794,
+        "n": 79,
+        "mean_predicted": 0.2099970411575011,
+        "observed_rate": 0.5316455696202531
+       },
+       {
+        "lo": 0.2405315047332794,
+        "hi": 0.2875990134447152,
+        "n": 76,
+        "mean_predicted": 0.2654390700400753,
+        "observed_rate": 0.5131578947368421
+       },
+       {
+        "lo": 0.2875990134447152,
+        "hi": 0.3277860340835138,
+        "n": 77,
+        "mean_predicted": 0.3071046399897088,
+        "observed_rate": 0.5064935064935064
+       },
+       {
+        "lo": 0.3277860340835138,
+        "hi": 0.3776787089450788,
+        "n": 78,
+        "mean_predicted": 0.3560290273806843,
+        "observed_rate": 0.48717948717948717
+       },
+       {
+        "lo": 0.3776787089450788,
+        "hi": 0.4368884583245826,
+        "n": 76,
+        "mean_predicted": 0.4058364368354565,
+        "observed_rate": 0.5131578947368421
+       },
+       {
+        "lo": 0.4368884583245826,
+        "hi": 0.49881809263242644,
+        "n": 76,
+        "mean_predicted": 0.46526584516939573,
+        "observed_rate": 0.5394736842105263
+       },
+       {
+        "lo": 0.49881809263242644,
+        "hi": 0.5726754199732503,
+        "n": 78,
+        "mean_predicted": 0.5290916764046342,
+        "observed_rate": 0.5128205128205128
+       },
+       {
+        "lo": 0.5726754199732503,
+        "hi": 0.7493861547175715,
+        "n": 78,
+        "mean_predicted": 0.6270159146076265,
+        "observed_rate": 0.6025641025641025
+       }
+      ]
+     },
+     {
+      "brier": 0.2726,
+      "ece": 0.1479,
+      "calibration_in_the_large": 0.5984,
+      "calibration_slope": 0.3358,
+      "bins": [
+       {
+        "lo": 0.04615298341037043,
+        "hi": 0.14680579698022078,
+        "n": 76,
+        "mean_predicted": 0.10490515132610921,
+        "observed_rate": 0.35526315789473684
+       },
+       {
+        "lo": 0.14680579698022078,
+        "hi": 0.20499306803719664,
+        "n": 78,
+        "mean_predicted": 0.1770311578818158,
+        "observed_rate": 0.41025641025641024
+       },
+       {
+        "lo": 0.20499306803719664,
+        "hi": 0.25752103186568087,
+        "n": 76,
+        "mean_predicted": 0.22909463727580484,
+        "observed_rate": 0.3684210526315789
+       },
+       {
+        "lo": 0.25752103186568087,
+        "hi": 0.31638053668935817,
+        "n": 78,
+        "mean_predicted": 0.2828700295867073,
+        "observed_rate": 0.5512820512820513
+       },
+       {
+        "lo": 0.31638053668935817,
+        "hi": 0.37526160606270176,
+        "n": 77,
+        "mean_predicted": 0.34741894441727295,
+        "observed_rate": 0.5584415584415584
+       },
+       {
+        "lo": 0.37526160606270176,
+        "hi": 0.43841652255330754,
+        "n": 77,
+        "mean_predicted": 0.4064077466390754,
+        "observed_rate": 0.5584415584415584
+       },
+       {
+        "lo": 0.43841652255330754,
+        "hi": 0.48866692899700936,
+        "n": 77,
+        "mean_predicted": 0.46341135161039393,
+        "observed_rate": 0.5324675324675324
+       },
+       {
+        "lo": 0.48866692899700936,
+        "hi": 0.5607598780511606,
+        "n": 77,
+        "mean_predicted": 0.5226836919260632,
+        "observed_rate": 0.5714285714285714
+       },
+       {
+        "lo": 0.5607598780511606,
+        "hi": 0.6196038291183794,
+        "n": 76,
+        "mean_predicted": 0.5863156016063936,
+        "observed_rate": 0.5526315789473685
+       },
+       {
+        "lo": 0.6196038291183794,
+        "hi": 0.7501132750243024,
+        "n": 79,
+        "mean_predicted": 0.6674247168276327,
+        "observed_rate": 0.5949367088607594
+       }
+      ]
+     },
+     {
+      "brier": 0.258,
+      "ece": 0.1185,
+      "calibration_in_the_large": 0.5381,
+      "calibration_slope": 0.5475,
+      "bins": [
+       {
+        "lo": 0.06731644533699617,
+        "hi": 0.17664425015559473,
+        "n": 75,
+        "mean_predicted": 0.1347993917448266,
+        "observed_rate": 0.28
+       },
+       {
+        "lo": 0.17664425015559473,
+        "hi": 0.23443911644470852,
+        "n": 79,
+        "mean_predicted": 0.2062753162178921,
+        "observed_rate": 0.45569620253164556
+       },
+       {
+        "lo": 0.23443911644470852,
+        "hi": 0.2952539048164319,
+        "n": 76,
+        "mean_predicted": 0.26473540575382487,
+        "observed_rate": 0.47368421052631576
+       },
+       {
+        "lo": 0.2952539048164319,
+        "hi": 0.3384553406106535,
+        "n": 78,
+        "mean_predicted": 0.316128287636596,
+        "observed_rate": 0.38461538461538464
+       },
+       {
+        "lo": 0.3384553406106535,
+        "hi": 0.3858253919488271,
+        "n": 77,
+        "mean_predicted": 0.3655940929765418,
+        "observed_rate": 0.5324675324675324
+       },
+       {
+        "lo": 0.3858253919488271,
+        "hi": 0.44118922453814063,
+        "n": 77,
+        "mean_predicted": 0.4105414964942021,
+        "observed_rate": 0.5064935064935064
+       },
+       {
+        "lo": 0.44118922453814063,
+        "hi": 0.48129836207492077,
+        "n": 77,
+        "mean_predicted": 0.4604051221818675,
+        "observed_rate": 0.5584415584415584
+       },
+       {
+        "lo": 0.48129836207492077,
+        "hi": 0.5352908154514713,
+        "n": 76,
+        "mean_predicted": 0.5064660877463844,
+        "observed_rate": 0.6447368421052632
+       },
+       {
+        "lo": 0.5352908154514713,
+        "hi": 0.5931007609079545,
+        "n": 78,
+        "mean_predicted": 0.5610077607350613,
+        "observed_rate": 0.5641025641025641
+       },
+       {
+        "lo": 0.5931007609079545,
+        "hi": 0.7491245359841702,
+        "n": 78,
+        "mean_predicted": 0.6404065184952148,
+        "observed_rate": 0.6538461538461539
+       }
+      ]
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "brier": 0.2785,
+      "ece": 0.1528,
+      "calibration_in_the_large": 0.7,
+      "calibration_slope": 0.2577,
+      "bins": [
+       {
+        "lo": 0.024099027006506533,
+        "hi": 0.15402916980330764,
+        "n": 77,
+        "mean_predicted": 0.10707855693551448,
+        "observed_rate": 0.37662337662337664
+       },
+       {
+        "lo": 0.15402916980330764,
+        "hi": 0.21224919224833655,
+        "n": 77,
+        "mean_predicted": 0.18268142847857016,
+        "observed_rate": 0.5714285714285714
+       },
+       {
+        "lo": 0.21224919224833655,
+        "hi": 0.2683243896520427,
+        "n": 77,
+        "mean_predicted": 0.2394454558829437,
+        "observed_rate": 0.4025974025974026
+       },
+       {
+        "lo": 0.2683243896520427,
+        "hi": 0.30861930441953406,
+        "n": 77,
+        "mean_predicted": 0.28601739775206003,
+        "observed_rate": 0.4155844155844156
+       },
+       {
+        "lo": 0.30861930441953406,
+        "hi": 0.36330839329883274,
+        "n": 77,
+        "mean_predicted": 0.33732804442761843,
+        "observed_rate": 0.5194805194805194
+       },
+       {
+        "lo": 0.36330839329883274,
+        "hi": 0.4051166064136827,
+        "n": 78,
+        "mean_predicted": 0.3827990321531447,
+        "observed_rate": 0.5
+       },
+       {
+        "lo": 0.4051166064136827,
+        "hi": 0.4518969976688873,
+        "n": 76,
+        "mean_predicted": 0.42831085927997536,
+        "observed_rate": 0.5394736842105263
+       },
+       {
+        "lo": 0.4518969976688873,
+        "hi": 0.4864027626591696,
+        "n": 76,
+        "mean_predicted": 0.4703534403221184,
+        "observed_rate": 0.5131578947368421
+       },
+       {
+        "lo": 0.4864027626591696,
+        "hi": 0.537707707611625,
+        "n": 78,
+        "mean_predicted": 0.5129779622753774,
+        "observed_rate": 0.5641025641025641
+       },
+       {
+        "lo": 0.537707707611625,
+        "hi": 0.6757309371812993,
+        "n": 78,
+        "mean_predicted": 0.5802754352822861,
+        "observed_rate": 0.6538461538461539
+       }
+      ]
+     },
+     {
+      "brier": 0.2776,
+      "ece": 0.1862,
+      "calibration_in_the_large": 0.8099,
+      "calibration_slope": 0.7742,
+      "bins": [
+       {
+        "lo": 0.030470225793136716,
+        "hi": 0.2064070948386001,
+        "n": 76,
+        "mean_predicted": 0.17147783559384383,
+        "observed_rate": 0.3815789473684211
+       },
+       {
+        "lo": 0.2064070948386001,
+        "hi": 0.24155335850644105,
+        "n": 78,
+        "mean_predicted": 0.22366025369263176,
+        "observed_rate": 0.46153846153846156
+       },
+       {
+        "lo": 0.24155335850644105,
+        "hi": 0.2715483642561308,
+        "n": 77,
+        "mean_predicted": 0.2563368501320554,
+        "observed_rate": 0.36363636363636365
+       },
+       {
+        "lo": 0.2715483642561308,
+        "hi": 0.2954131933962632,
+        "n": 77,
+        "mean_predicted": 0.28363390084635026,
+        "observed_rate": 0.5324675324675324
+       },
+       {
+        "lo": 0.2954131933962632,
+        "hi": 0.3181573236504663,
+        "n": 77,
+        "mean_predicted": 0.3071348334127103,
+        "observed_rate": 0.4155844155844156
+       },
+       {
+        "lo": 0.3181573236504663,
+        "hi": 0.3453431355288735,
+        "n": 77,
+        "mean_predicted": 0.331780083865771,
+        "observed_rate": 0.4935064935064935
+       },
+       {
+        "lo": 0.3453431355288735,
+        "hi": 0.3722259469054494,
+        "n": 77,
+        "mean_predicted": 0.3580769955868446,
+        "observed_rate": 0.5844155844155844
+       },
+       {
+        "lo": 0.3722259469054494,
+        "hi": 0.3968717260476975,
+        "n": 77,
+        "mean_predicted": 0.38426918499890855,
+        "observed_rate": 0.5714285714285714
+       },
+       {
+        "lo": 0.3968717260476975,
+        "hi": 0.4305436370588094,
+        "n": 76,
+        "mean_predicted": 0.41221172074893686,
+        "observed_rate": 0.5921052631578947
+       },
+       {
+        "lo": 0.4305436370588094,
+        "hi": 0.5617144752747724,
+        "n": 79,
+        "mean_predicted": 0.4645702114003669,
+        "observed_rate": 0.6582278481012658
+       }
+      ]
+     },
+     {
+      "brier": 0.2927,
+      "ece": 0.1901,
+      "calibration_in_the_large": 0.8976,
+      "calibration_slope": 0.2519,
+      "bins": [
+       {
+        "lo": 0.053482294572160596,
+        "hi": 0.12793903459711578,
+        "n": 76,
+        "mean_predicted": 0.10104940061155221,
+        "observed_rate": 0.4868421052631579
+       },
+       {
+        "lo": 0.12793903459711578,
+        "hi": 0.16608770998146666,
+        "n": 78,
+        "mean_predicted": 0.1481674641287372,
+        "observed_rate": 0.4230769230769231
+       },
+       {
+        "lo": 0.16608770998146666,
+        "hi": 0.2082165591599771,
+        "n": 77,
+        "mean_predicted": 0.18600841288116707,
+        "observed_rate": 0.4935064935064935
+       },
+       {
+        "lo": 0.2082165591599771,
+        "hi": 0.25113950466212576,
+        "n": 77,
+        "mean_predicted": 0.2295747830873373,
+        "observed_rate": 0.4025974025974026
+       },
+       {
+        "lo": 0.25113950466212576,
+        "hi": 0.30751848714313856,
+        "n": 77,
+        "mean_predicted": 0.27772992822609244,
+        "observed_rate": 0.5324675324675324
+       },
+       {
+        "lo": 0.30751848714313856,
+        "hi": 0.36330345889298893,
+        "n": 77,
+        "mean_predicted": 0.3324471350622611,
+        "observed_rate": 0.5324675324675324
+       },
+       {
+        "lo": 0.36330345889298893,
+        "hi": 0.40910160303288007,
+        "n": 76,
+        "mean_predicted": 0.38346435767823916,
+        "observed_rate": 0.39473684210526316
+       },
+       {
+        "lo": 0.40910160303288007,
+        "hi": 0.4614214313030013,
+        "n": 78,
+        "mean_predicted": 0.4332523013464205,
+        "observed_rate": 0.5769230769230769
+       },
+       {
+        "lo": 0.4614214313030013,
+        "hi": 0.5226992272224088,
+        "n": 76,
+        "mean_predicted": 0.48939948884451334,
+        "observed_rate": 0.5921052631578947
+       },
+       {
+        "lo": 0.5226992272224088,
+        "hi": 0.6888782489575279,
+        "n": 79,
+        "mean_predicted": 0.5710117486607226,
+        "observed_rate": 0.620253164556962
+       }
+      ]
+     }
+    ]
+   },
+   "method_c": {
+    "note": "Method C is a distinct predictor: an ensemble of the 5 CV fold models per seed, score = mean_f(logit_f - t_f), flag if > 0. It is not a recalibrated threshold for the final refit (method A). Pre-specified secondary analysis; A remains the original comparator. Higher sensitivity is bought with lower specificity; neither method is selected on external results.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "auroc_C": {
+     "per_seed": [
+      0.5951,
+      0.58,
+      0.5986
+     ],
+     "mean": 0.5912,
+     "sd_over_seeds": 0.0099,
+     "ci_of_mean": [
+      0.5545,
+      0.6296
+     ]
+    },
+    "operating_point_C_per_seed": [
+     {
+      "sensitivity": {
+       "estimate": 0.959,
+       "ci": [
+        0.9376,
+        0.9767
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0604,
+       "ci": [
+        0.0367,
+        0.0847
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5109,
+       "ci": [
+        0.4732,
+        0.5477
+       ]
+      },
+      "npv": {
+       "estimate": 0.5897,
+       "ci": [
+        0.4286,
+        0.7392
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2841,
+        0.7912
+       ],
+       "0.51": [
+        0.5151,
+        0.586
+       ]
+      },
+      "fraction_flagged": 0.9494
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9718,
+       "ci": [
+        0.953,
+        0.987
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0604,
+       "ci": [
+        0.0368,
+        0.0857
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5142,
+       "ci": [
+        0.4776,
+        0.5519
+       ]
+      },
+      "npv": {
+       "estimate": 0.6765,
+       "ci": [
+        0.5,
+        0.8286
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2868,
+        0.8463
+       ],
+       "0.51": [
+        0.5184,
+        0.673
+       ]
+      },
+      "fraction_flagged": 0.9559
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9513,
+       "ci": [
+        0.9293,
+        0.9714
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0551,
+       "ci": [
+        0.034,
+        0.0781
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5075,
+       "ci": [
+        0.4707,
+        0.5447
+       ]
+      },
+      "npv": {
+       "estimate": 0.525,
+       "ci": [
+        0.3714,
+        0.6757
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2814,
+        0.7442
+       ],
+       "0.51": [
+        0.5117,
+        0.5209
+       ]
+      },
+      "fraction_flagged": 0.9481
+     }
+    ],
+    "sens_spec_mean_over_seeds": {
+     "C": {
+      "sensitivity": {
+       "per_seed": [
+        0.959,
+        0.9718,
+        0.9513
+       ],
+       "mean": 0.9607,
+       "sd_over_seeds": 0.0104,
+       "ci_of_mean": [
+        0.9423,
+        0.9764
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.0604,
+        0.0604,
+        0.0551
+       ],
+       "mean": 0.0586,
+       "sd_over_seeds": 0.003,
+       "ci_of_mean": [
+        0.039,
+        0.0788
+       ]
+      }
+     },
+     "A": {
+      "sensitivity": {
+       "per_seed": [
+        0.8795,
+        0.9256,
+        0.959
+       ],
+       "mean": 0.9214,
+       "sd_over_seeds": 0.0399,
+       "ci_of_mean": [
+        0.9008,
+        0.9417
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.1549,
+        0.1286,
+        0.0892
+       ],
+       "mean": 0.1242,
+       "sd_over_seeds": 0.033,
+       "ci_of_mean": [
+        0.0994,
+        0.1513
+       ]
+      }
+     }
+    },
+    "descriptive_differences_C_minus_A": {
+     "status": "descriptive; no hypothesis test, no selection",
+     "auroc": {
+      "difference": 0.0124,
+      "ci": [
+       -0.0049,
+       0.0301
+      ],
+      "bootstrap_p": 0.166
+     },
+     "sensitivity": {
+      "difference": 0.0393,
+      "ci": [
+       0.0225,
+       0.0556
+      ],
+      "bootstrap_p": 0.0005
+     },
+     "specificity": {
+      "difference": -0.0656,
+      "ci": [
+       -0.0852,
+       -0.0471
+      ],
+      "bootstrap_p": 0.0005
+     }
+    }
+   },
+   "subgroups": {
+    "status": "exploratory"
+   }
+  },
+  "coverage_exclusion": {
+   "n": 747,
+   "pos": 381,
+   "prevalence": 0.51,
+   "bootstrap": {
+    "n_boot": 2000,
+    "seed": 20261224,
+    "redrawn": 0
+   },
+   "volume_baseline_auroc": {
+    "estimate": 0.6126,
+    "ci": [
+     0.574,
+     0.6505
+    ]
+   },
+   "per_seed_auroc": {
+    "hbv": {
+     "per_seed": [
+      0.5452,
+      0.5845,
+      0.61
+     ],
+     "mean": 0.5799,
+     "sd_over_seeds": 0.0326,
+     "ci_of_mean": [
+      0.5437,
+      0.6154
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5701,
+      0.5975,
+      0.5603
+     ],
+     "mean": 0.576,
+     "sd_over_seeds": 0.0193,
+     "ci_of_mean": [
+      0.5403,
+      0.6096
+     ]
+    }
+   },
+   "primary": {
+    "config": "hbv",
+    "mean_per_seed_auroc": 0.5799,
+    "sd_over_seeds": 0.0326,
+    "ci_of_mean": [
+     0.5437,
+     0.6154
+    ],
+    "above_chance": true
+   },
+   "pre_declared_comparisons": {
+    "hbv - t2w-hbv-adc": {
+     "difference": 0.0039,
+     "ci": [
+      -0.0287,
+      0.0388
+     ],
+     "bootstrap_p": 0.777,
+     "holm_p": 0.777,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.258,
+      0.5761,
+      0.0313
+     ]
+    },
+    "hbv - volume": {
+     "difference": -0.0327,
+     "ci": [
+      -0.0788,
+      0.0112
+     ],
+     "bootstrap_p": 0.159,
+     "holm_p": 0.318,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.014,
+      0.2576,
+      0.9109
+     ]
+    }
+   },
+   "ensembles": {
+    "aggregation": "arithmetic mean of the seeds' raw logits (before Platt)",
+    "auroc": {
+     "hbv": {
+      "estimate": 0.5916,
+      "ci": [
+       0.5507,
+       0.631
+      ]
+     },
+     "t2w-hbv-adc": {
+      "estimate": 0.5867,
+      "ci": [
+       0.5437,
+       0.6268
+      ]
+     }
+    },
+    "hbv_ensemble - volume": {
+     "difference": -0.021,
+     "ci": [
+      -0.0685,
+      0.0262
+     ],
+     "bootstrap_p": 0.395
+    },
+    "hbv_ensemble - t2w-hbv-adc_ensemble": {
+     "difference": 0.0049,
+     "ci": [
+      -0.0345,
+      0.0471
+     ],
+     "bootstrap_p": 0.738
+    },
+    "status": "pre-specified secondary; not selected over per-seed results"
+   },
+   "auprc_per_seed": {
+    "hbv": {
+     "per_seed": [
+      0.5474,
+      0.5716,
+      0.6022
+     ],
+     "mean": 0.5737,
+     "sd_over_seeds": 0.0274,
+     "ci_of_mean": [
+      0.5278,
+      0.6257
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5818,
+      0.5894,
+      0.5755
+     ],
+     "mean": 0.5823,
+     "sd_over_seeds": 0.007,
+     "ci_of_mean": [
+      0.5364,
+      0.6319
+     ]
+    }
+   },
+   "auprc_chance_level": 0.51,
+   "threshold_metrics": {
+    "note": "The locked threshold did not hold its target sensitivity on the internal test (0.68-1.00, D-24.18). These numbers describe this operating point only.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "full_bpmri_note": "Full bpMRI: the threshold-correction experiment kept method A, whose operating point is not reliably transferable (development sensitivity 0.67-1.00; D-24.24).",
+    "hbv": [
+     {
+      "sensitivity": {
+       "estimate": 0.8793,
+       "ci": [
+        0.8463,
+        0.9112
+       ]
+      },
+      "specificity": {
+       "estimate": 0.153,
+       "ci": [
+        0.1167,
+        0.1905
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5194,
+       "ci": [
+        0.4816,
+        0.558
+       ]
+      },
+      "npv": {
+       "estimate": 0.549,
+       "ci": [
+        0.4536,
+        0.65
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2876,
+        0.7652
+       ],
+       "0.51": [
+        0.5193,
+        0.5491
+       ]
+      },
+      "fraction_flagged": 0.8635
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9265,
+       "ci": [
+        0.9007,
+        0.9517
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1284,
+       "ci": [
+        0.0943,
+        0.1612
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5253,
+       "ci": [
+        0.488,
+        0.5627
+       ]
+      },
+      "npv": {
+       "estimate": 0.6267,
+       "ci": [
+        0.5072,
+        0.7369
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2925,
+        0.8179
+       ],
+       "0.51": [
+        0.5253,
+        0.6266
+       ]
+      },
+      "fraction_flagged": 0.8996
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9554,
+       "ci": [
+        0.9346,
+        0.9755
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0874,
+       "ci": [
+        0.0596,
+        0.1171
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5215,
+       "ci": [
+        0.4855,
+        0.5582
+       ]
+      },
+      "npv": {
+       "estimate": 0.6531,
+       "ci": [
+        0.52,
+        0.7857
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2893,
+        0.8344
+       ],
+       "0.51": [
+        0.5214,
+        0.6531
+       ]
+      },
+      "fraction_flagged": 0.9344
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "sensitivity": {
+       "estimate": 0.9055,
+       "ci": [
+        0.8737,
+        0.9315
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1311,
+       "ci": [
+        0.0963,
+        0.1662
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5204,
+       "ci": [
+        0.4824,
+        0.5593
+       ]
+      },
+      "npv": {
+       "estimate": 0.5714,
+       "ci": [
+        0.4681,
+        0.6742
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2884,
+        0.7811
+       ],
+       "0.51": [
+        0.5203,
+        0.5713
+       ]
+      },
+      "fraction_flagged": 0.8876
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9711,
+       "ci": [
+        0.9529,
+        0.9869
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0519,
+       "ci": [
+        0.0294,
+        0.0763
+       ]
+      },
+      "ppv": {
+       "estimate": 0.516,
+       "ci": [
+        0.4792,
+        0.5529
+       ]
+      },
+      "npv": {
+       "estimate": 0.6333,
+       "ci": [
+        0.4516,
+        0.8077
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2849,
+        0.822
+       ],
+       "0.51": [
+        0.516,
+        0.6331
+       ]
+      },
+      "fraction_flagged": 0.9598
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.7848,
+       "ci": [
+        0.7421,
+        0.8237
+       ]
+      },
+      "specificity": {
+       "estimate": 0.2596,
+       "ci": [
+        0.2137,
+        0.3051
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5246,
+       "ci": [
+        0.4835,
+        0.5668
+       ]
+      },
+      "npv": {
+       "estimate": 0.5367,
+       "ci": [
+        0.4602,
+        0.6084
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2919,
+        0.7562
+       ],
+       "0.51": [
+        0.5245,
+        0.5368
+       ]
+      },
+      "fraction_flagged": 0.7631
+     }
+    ]
+   },
+   "calibration": {
+    "hbv": [
+     {
+      "brier": 0.2918,
+      "ece": 0.1771,
+      "calibration_in_the_large": 0.7969,
+      "calibration_slope": 0.1875,
+      "bins": [
+       {
+        "lo": 0.02398107821462953,
+        "hi": 0.13052915760628825,
+        "n": 75,
+        "mean_predicted": 0.09406979635502284,
+        "observed_rate": 0.49333333333333335
+       },
+       {
+        "lo": 0.13052915760628825,
+        "hi": 0.17957578770587193,
+        "n": 75,
+        "mean_predicted": 0.1572311421817054,
+        "observed_rate": 0.3466666666666667
+       },
+       {
+        "lo": 0.17957578770587193,
+        "hi": 0.24053150473327936,
+        "n": 73,
+        "mean_predicted": 0.2102629492370823,
+        "observed_rate": 0.5342465753424658
+       },
+       {
+        "lo": 0.24053150473327936,
+        "hi": 0.28551731272904796,
+        "n": 76,
+        "mean_predicted": 0.26382597129947905,
+        "observed_rate": 0.5263157894736842
+       },
+       {
+        "lo": 0.28551731272904796,
+        "hi": 0.3275955029318294,
+        "n": 74,
+        "mean_predicted": 0.30559057532920864,
+        "observed_rate": 0.5
+       },
+       {
+        "lo": 0.3275955029318294,
+        "hi": 0.37751612865836787,
+        "n": 75,
+        "mean_predicted": 0.35496101747910186,
+        "observed_rate": 0.5333333333333333
+       },
+       {
+        "lo": 0.37751612865836787,
+        "hi": 0.4368884583245826,
+        "n": 74,
+        "mean_predicted": 0.4058172347699468,
+        "observed_rate": 0.5135135135135135
+       },
+       {
+        "lo": 0.4368884583245826,
+        "hi": 0.49881809263242644,
+        "n": 74,
+        "mean_predicted": 0.46547730346246385,
+        "observed_rate": 0.5405405405405406
+       },
+       {
+        "lo": 0.49881809263242644,
+        "hi": 0.5706416567220712,
+        "n": 76,
+        "mean_predicted": 0.5295244752630195,
+        "observed_rate": 0.5131578947368421
+       },
+       {
+        "lo": 0.5706416567220712,
+        "hi": 0.7493861547175715,
+        "n": 75,
+        "mean_predicted": 0.6270353444901153,
+        "observed_rate": 0.6
+       }
+      ]
+     },
+     {
+      "brier": 0.2729,
+      "ece": 0.1462,
+      "calibration_in_the_large": 0.628,
+      "calibration_slope": 0.3547,
+      "bins": [
+       {
+        "lo": 0.04615298341037043,
+        "hi": 0.1474989348659148,
+        "n": 75,
+        "mean_predicted": 0.10695701322178025,
+        "observed_rate": 0.37333333333333335
+       },
+       {
+        "lo": 0.1474989348659148,
+        "hi": 0.2037977356264395,
+        "n": 75,
+        "mean_predicted": 0.1781936627401135,
+        "observed_rate": 0.4
+       },
+       {
+        "lo": 0.2037977356264395,
+        "hi": 0.2569940895367156,
+        "n": 74,
+        "mean_predicted": 0.22852538776492762,
+        "observed_rate": 0.36486486486486486
+       },
+       {
+        "lo": 0.2569940895367156,
+        "hi": 0.3136035036945166,
+        "n": 75,
+        "mean_predicted": 0.28072306622508064,
+        "observed_rate": 0.56
+       },
+       {
+        "lo": 0.3136035036945166,
+        "hi": 0.37461869414273036,
+        "n": 74,
+        "mean_predicted": 0.3432796187565732,
+        "observed_rate": 0.5540540540540541
+       },
+       {
+        "lo": 0.37461869414273036,
+        "hi": 0.43378199009315765,
+        "n": 75,
+        "mean_predicted": 0.40141428750264796,
+        "observed_rate": 0.56
+       },
+       {
+        "lo": 0.43378199009315765,
+        "hi": 0.48545147866837335,
+        "n": 75,
+        "mean_predicted": 0.4593247852378722,
+        "observed_rate": 0.5333333333333333
+       },
+       {
+        "lo": 0.48545147866837335,
+        "hi": 0.5548641962736296,
+        "n": 74,
+        "mean_predicted": 0.5199151088545075,
+        "observed_rate": 0.5675675675675675
+       },
+       {
+        "lo": 0.5548641962736296,
+        "hi": 0.6167828549868488,
+        "n": 75,
+        "mean_predicted": 0.5851026469753643,
+        "observed_rate": 0.5466666666666666
+       },
+       {
+        "lo": 0.6167828549868488,
+        "hi": 0.7501132750243024,
+        "n": 75,
+        "mean_predicted": 0.6685062814424879,
+        "observed_rate": 0.64
+       }
+      ]
+     },
+     {
+      "brier": 0.2594,
+      "ece": 0.1232,
+      "calibration_in_the_large": 0.5566,
+      "calibration_slope": 0.5328,
+      "bins": [
+       {
+        "lo": 0.06731644533699617,
+        "hi": 0.1779221293898045,
+        "n": 75,
+        "mean_predicted": 0.13624596551457555,
+        "observed_rate": 0.30666666666666664
+       },
+       {
+        "lo": 0.1779221293898045,
+        "hi": 0.23404638779479284,
+        "n": 75,
+        "mean_predicted": 0.207476127647462,
+        "observed_rate": 0.4666666666666667
+       },
+       {
+        "lo": 0.23404638779479284,
+        "hi": 0.29494074841837725,
+        "n": 74,
+        "mean_predicted": 0.2643296885168598,
+        "observed_rate": 0.44594594594594594
+       },
+       {
+        "lo": 0.29494074841837725,
+        "hi": 0.33781232472338013,
+        "n": 75,
+        "mean_predicted": 0.31554299407248276,
+        "observed_rate": 0.4
+       },
+       {
+        "lo": 0.33781232472338013,
+        "hi": 0.3855011319531641,
+        "n": 74,
+        "mean_predicted": 0.36550809238001764,
+        "observed_rate": 0.5135135135135135
+       },
+       {
+        "lo": 0.3855011319531641,
+        "hi": 0.4409193337179421,
+        "n": 75,
+        "mean_predicted": 0.41061381350036685,
+        "observed_rate": 0.5333333333333333
+       },
+       {
+        "lo": 0.4409193337179421,
+        "hi": 0.48129836207492077,
+        "n": 73,
+        "mean_predicted": 0.4603803121449411,
+        "observed_rate": 0.5616438356164384
+       },
+       {
+        "lo": 0.48129836207492077,
+        "hi": 0.5388294458056178,
+        "n": 76,
+        "mean_predicted": 0.5079397306896789,
+        "observed_rate": 0.6447368421052632
+       },
+       {
+        "lo": 0.5388294458056178,
+        "hi": 0.5936289526416754,
+        "n": 75,
+        "mean_predicted": 0.5631085887683728,
+        "observed_rate": 0.56
+       },
+       {
+        "lo": 0.5936289526416754,
+        "hi": 0.7491245359841702,
+        "n": 75,
+        "mean_predicted": 0.6419848055892341,
+        "observed_rate": 0.6666666666666666
+       }
+      ]
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "brier": 0.2779,
+      "ece": 0.1563,
+      "calibration_in_the_large": 0.7147,
+      "calibration_slope": 0.2908,
+      "bins": [
+       {
+        "lo": 0.024099027006506533,
+        "hi": 0.15628484649508764,
+        "n": 75,
+        "mean_predicted": 0.10853575054290544,
+        "observed_rate": 0.38666666666666666
+       },
+       {
+        "lo": 0.15628484649508764,
+        "hi": 0.2139322689453486,
+        "n": 75,
+        "mean_predicted": 0.1854469906009297,
+        "observed_rate": 0.5466666666666666
+       },
+       {
+        "lo": 0.2139322689453486,
+        "hi": 0.26898175358351023,
+        "n": 74,
+        "mean_predicted": 0.24139441888618368,
+        "observed_rate": 0.4189189189189189
+       },
+       {
+        "lo": 0.26898175358351023,
+        "hi": 0.30919369342672437,
+        "n": 75,
+        "mean_predicted": 0.28684028904657066,
+        "observed_rate": 0.4
+       },
+       {
+        "lo": 0.30919369342672437,
+        "hi": 0.36330839329883274,
+        "n": 73,
+        "mean_predicted": 0.3375350576760848,
+        "observed_rate": 0.5342465753424658
+       },
+       {
+        "lo": 0.36330839329883274,
+        "hi": 0.404425966219514,
+        "n": 76,
+        "mean_predicted": 0.38267787962056454,
+        "observed_rate": 0.5
+       },
+       {
+        "lo": 0.404425966219514,
+        "hi": 0.45142352229609223,
+        "n": 75,
+        "mean_predicted": 0.42820268360812974,
+        "observed_rate": 0.5466666666666666
+       },
+       {
+        "lo": 0.45142352229609223,
+        "hi": 0.48759683875617227,
+        "n": 73,
+        "mean_predicted": 0.4702168537821719,
+        "observed_rate": 0.5342465753424658
+       },
+       {
+        "lo": 0.48759683875617227,
+        "hi": 0.537707707611625,
+        "n": 75,
+        "mean_predicted": 0.5138179704216448,
+        "observed_rate": 0.5733333333333334
+       },
+       {
+        "lo": 0.537707707611625,
+        "hi": 0.6757309371812993,
+        "n": 76,
+        "mean_predicted": 0.5804353867079971,
+        "observed_rate": 0.6578947368421053
+       }
+      ]
+     },
+     {
+      "brier": 0.2791,
+      "ece": 0.1902,
+      "calibration_in_the_large": 0.8259,
+      "calibration_slope": 0.82,
+      "bins": [
+       {
+        "lo": 0.102194473643456,
+        "hi": 0.2064070948386001,
+        "n": 74,
+        "mean_predicted": 0.17432305360775377,
+        "observed_rate": 0.3783783783783784
+       },
+       {
+        "lo": 0.2064070948386001,
+        "hi": 0.2411295428625187,
+        "n": 75,
+        "mean_predicted": 0.22333804132683682,
+        "observed_rate": 0.4666666666666667
+       },
+       {
+        "lo": 0.2411295428625187,
+        "hi": 0.2707478253321335,
+        "n": 74,
+        "mean_predicted": 0.2550770873470979,
+        "observed_rate": 0.36486486486486486
+       },
+       {
+        "lo": 0.2707478253321335,
+        "hi": 0.2958861889738766,
+        "n": 76,
+        "mean_predicted": 0.28320490343376487,
+        "observed_rate": 0.5394736842105263
+       },
+       {
+        "lo": 0.2958861889738766,
+        "hi": 0.3181573236504663,
+        "n": 74,
+        "mean_predicted": 0.3073886751826045,
+        "observed_rate": 0.4189189189189189
+       },
+       {
+        "lo": 0.3181573236504663,
+        "hi": 0.34550015817753144,
+        "n": 75,
+        "mean_predicted": 0.3319353450674149,
+        "observed_rate": 0.5066666666666667
+       },
+       {
+        "lo": 0.34550015817753144,
+        "hi": 0.37179336319119266,
+        "n": 75,
+        "mean_predicted": 0.3581298826618169,
+        "observed_rate": 0.6
+       },
+       {
+        "lo": 0.37179336319119266,
+        "hi": 0.3967609400722053,
+        "n": 74,
+        "mean_predicted": 0.3842041014840271,
+        "observed_rate": 0.5675675675675675
+       },
+       {
+        "lo": 0.3967609400722053,
+        "hi": 0.4305436370588094,
+        "n": 73,
+        "mean_predicted": 0.4124216586272057,
+        "observed_rate": 0.6164383561643836
+       },
+       {
+        "lo": 0.4305436370588094,
+        "hi": 0.5617144752747724,
+        "n": 77,
+        "mean_predicted": 0.4655768658258121,
+        "observed_rate": 0.6363636363636364
+       }
+      ]
+     },
+     {
+      "brier": 0.2932,
+      "ece": 0.1933,
+      "calibration_in_the_large": 0.9119,
+      "calibration_slope": 0.2695,
+      "bins": [
+       {
+        "lo": 0.053482294572160596,
+        "hi": 0.13138885647592485,
+        "n": 75,
+        "mean_predicted": 0.10266727690184671,
+        "observed_rate": 0.4666666666666667
+       },
+       {
+        "lo": 0.13138885647592485,
+        "hi": 0.16621620941909812,
+        "n": 75,
+        "mean_predicted": 0.14922904100254275,
+        "observed_rate": 0.4266666666666667
+       },
+       {
+        "lo": 0.16621620941909812,
+        "hi": 0.20806404635477302,
+        "n": 74,
+        "mean_predicted": 0.18630314813548177,
+        "observed_rate": 0.5135135135135135
+       },
+       {
+        "lo": 0.20806404635477302,
+        "hi": 0.2503568891957622,
+        "n": 75,
+        "mean_predicted": 0.22970425222994117,
+        "observed_rate": 0.4
+       },
+       {
+        "lo": 0.2503568891957622,
+        "hi": 0.30887634805538594,
+        "n": 74,
+        "mean_predicted": 0.2782897906027673,
+        "observed_rate": 0.527027027027027
+       },
+       {
+        "lo": 0.30887634805538594,
+        "hi": 0.36357134653181084,
+        "n": 74,
+        "mean_predicted": 0.33440323340461303,
+        "observed_rate": 0.5405405405405406
+       },
+       {
+        "lo": 0.36357134653181084,
+        "hi": 0.41033381496941523,
+        "n": 76,
+        "mean_predicted": 0.3845087589874029,
+        "observed_rate": 0.42105263157894735
+       },
+       {
+        "lo": 0.41033381496941523,
+        "hi": 0.46337884734280094,
+        "n": 74,
+        "mean_predicted": 0.4348854772786376,
+        "observed_rate": 0.5945945945945946
+       },
+       {
+        "lo": 0.46337884734280094,
+        "hi": 0.5238546462220868,
+        "n": 74,
+        "mean_predicted": 0.4913832584071627,
+        "observed_rate": 0.581081081081081
+       },
+       {
+        "lo": 0.5238546462220868,
+        "hi": 0.6888782489575279,
+        "n": 76,
+        "mean_predicted": 0.5740596419955611,
+        "observed_rate": 0.631578947368421
+       }
+      ]
+     }
+    ]
+   },
+   "method_c": {
+    "note": "Method C is a distinct predictor: an ensemble of the 5 CV fold models per seed, score = mean_f(logit_f - t_f), flag if > 0. It is not a recalibrated threshold for the final refit (method A). Pre-specified secondary analysis; A remains the original comparator. Higher sensitivity is bought with lower specificity; neither method is selected on external results.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "auroc_C": {
+     "per_seed": [
+      0.6007,
+      0.584,
+      0.6018
+     ],
+     "mean": 0.5955,
+     "sd_over_seeds": 0.0099,
+     "ci_of_mean": [
+      0.5559,
+      0.6334
+     ]
+    },
+    "operating_point_C_per_seed": [
+     {
+      "sensitivity": {
+       "estimate": 0.9633,
+       "ci": [
+        0.9423,
+        0.981
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0601,
+       "ci": [
+        0.0369,
+        0.0856
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5162,
+       "ci": [
+        0.4802,
+        0.5535
+       ]
+      },
+      "npv": {
+       "estimate": 0.6111,
+       "ci": [
+        0.4444,
+        0.7675
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.285,
+        0.8081
+       ],
+       "0.51": [
+        0.5161,
+        0.6114
+       ]
+      },
+      "fraction_flagged": 0.9518
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9738,
+       "ci": [
+        0.9569,
+        0.9892
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0628,
+       "ci": [
+        0.0393,
+        0.0885
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5196,
+       "ci": [
+        0.4845,
+        0.5574
+       ]
+      },
+      "npv": {
+       "estimate": 0.697,
+       "ci": [
+        0.5312,
+        0.8529
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2878,
+        0.8604
+       ],
+       "0.51": [
+        0.5196,
+        0.6972
+       ]
+      },
+      "fraction_flagged": 0.9558
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9528,
+       "ci": [
+        0.9297,
+        0.9734
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0519,
+       "ci": [
+        0.0309,
+        0.0763
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5113,
+       "ci": [
+        0.4755,
+        0.5487
+       ]
+      },
+      "npv": {
+       "estimate": 0.5135,
+       "ci": [
+        0.35,
+        0.6765
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.281,
+        0.7387
+       ],
+       "0.51": [
+        0.5112,
+        0.5137
+       ]
+      },
+      "fraction_flagged": 0.9505
+     }
+    ],
+    "sens_spec_mean_over_seeds": {
+     "C": {
+      "sensitivity": {
+       "per_seed": [
+        0.9633,
+        0.9738,
+        0.9528
+       ],
+       "mean": 0.9633,
+       "sd_over_seeds": 0.0105,
+       "ci_of_mean": [
+        0.945,
+        0.979
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.0601,
+        0.0628,
+        0.0519
+       ],
+       "mean": 0.0583,
+       "sd_over_seeds": 0.0057,
+       "ci_of_mean": [
+        0.0392,
+        0.0793
+       ]
+      }
+     },
+     "A": {
+      "sensitivity": {
+       "per_seed": [
+        0.8793,
+        0.9265,
+        0.9554
+       ],
+       "mean": 0.9204,
+       "sd_over_seeds": 0.0384,
+       "ci_of_mean": [
+        0.8987,
+        0.9409
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.153,
+        0.1284,
+        0.0874
+       ],
+       "mean": 0.123,
+       "sd_over_seeds": 0.0331,
+       "ci_of_mean": [
+        0.098,
+        0.1497
+       ]
+      }
+     }
+    },
+    "descriptive_differences_C_minus_A": {
+     "status": "descriptive; no hypothesis test, no selection",
+     "auroc": {
+      "difference": 0.0156,
+      "ci": [
+       -0.0014,
+       0.0332
+      ],
+      "bootstrap_p": 0.074
+     },
+     "sensitivity": {
+      "difference": 0.0429,
+      "ci": [
+       0.0249,
+       0.06
+      ],
+      "bootstrap_p": 0.0005
+     },
+     "specificity": {
+      "difference": -0.0647,
+      "ci": [
+       -0.0836,
+       -0.0468
+      ],
+      "bootstrap_p": 0.0005
+     }
+    }
+   },
+   "subgroups": {
+    "status": "exploratory"
+   }
+  },
+  "exclude_acquisition_flags": {
+   "n": 707,
+   "pos": 355,
+   "prevalence": 0.5021,
+   "bootstrap": {
+    "n_boot": 2000,
+    "seed": 20261224,
+    "redrawn": 0
+   },
+   "volume_baseline_auroc": {
+    "estimate": 0.6133,
+    "ci": [
+     0.5726,
+     0.6527
+    ]
+   },
+   "per_seed_auroc": {
+    "hbv": {
+     "per_seed": [
+      0.553,
+      0.5986,
+      0.6254
+     ],
+     "mean": 0.5923,
+     "sd_over_seeds": 0.0366,
+     "ci_of_mean": [
+      0.5551,
+      0.629
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5822,
+      0.6071,
+      0.5641
+     ],
+     "mean": 0.5845,
+     "sd_over_seeds": 0.0216,
+     "ci_of_mean": [
+      0.5491,
+      0.6186
+     ]
+    }
+   },
+   "primary": {
+    "config": "hbv",
+    "mean_per_seed_auroc": 0.5923,
+    "sd_over_seeds": 0.0366,
+    "ci_of_mean": [
+     0.5551,
+     0.629
+    ],
+    "above_chance": true
+   },
+   "pre_declared_comparisons": {
+    "hbv - t2w-hbv-adc": {
+     "difference": 0.0078,
+     "ci": [
+      -0.0262,
+      0.0424
+     ],
+     "bootstrap_p": 0.659,
+     "holm_p": 0.77,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.1947,
+      0.719,
+      0.0106
+     ]
+    },
+    "hbv - volume": {
+     "difference": -0.021,
+     "ci": [
+      -0.0672,
+      0.0274
+     ],
+     "bootstrap_p": 0.385,
+     "holm_p": 0.77,
+     "claim_different": false,
+     "per_seed_delong_p": [
+      0.0335,
+      0.5657,
+      0.6184
+     ]
+    }
+   },
+   "ensembles": {
+    "aggregation": "arithmetic mean of the seeds' raw logits (before Platt)",
+    "auroc": {
+     "hbv": {
+      "estimate": 0.6056,
+      "ci": [
+       0.5637,
+       0.6474
+      ]
+     },
+     "t2w-hbv-adc": {
+      "estimate": 0.5961,
+      "ci": [
+       0.5531,
+       0.639
+      ]
+     }
+    },
+    "hbv_ensemble - volume": {
+     "difference": -0.0077,
+     "ci": [
+      -0.0559,
+      0.0428
+     ],
+     "bootstrap_p": 0.734
+    },
+    "hbv_ensemble - t2w-hbv-adc_ensemble": {
+     "difference": 0.0095,
+     "ci": [
+      -0.0306,
+      0.0506
+     ],
+     "bootstrap_p": 0.649
+    },
+    "status": "pre-specified secondary; not selected over per-seed results"
+   },
+   "auprc_per_seed": {
+    "hbv": {
+     "per_seed": [
+      0.5424,
+      0.5758,
+      0.604
+     ],
+     "mean": 0.5741,
+     "sd_over_seeds": 0.0308,
+     "ci_of_mean": [
+      0.5278,
+      0.6287
+     ]
+    },
+    "t2w-hbv-adc": {
+     "per_seed": [
+      0.5825,
+      0.5869,
+      0.5717
+     ],
+     "mean": 0.5804,
+     "sd_over_seeds": 0.0078,
+     "ci_of_mean": [
+      0.537,
+      0.6318
+     ]
+    }
+   },
+   "auprc_chance_level": 0.5021,
+   "threshold_metrics": {
+    "note": "The locked threshold did not hold its target sensitivity on the internal test (0.68-1.00, D-24.18). These numbers describe this operating point only.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "full_bpmri_note": "Full bpMRI: the threshold-correction experiment kept method A, whose operating point is not reliably transferable (development sensitivity 0.67-1.00; D-24.24).",
+    "hbv": [
+     {
+      "sensitivity": {
+       "estimate": 0.893,
+       "ci": [
+        0.8613,
+        0.9239
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1534,
+       "ci": [
+        0.1154,
+        0.1897
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5154,
+       "ci": [
+        0.479,
+        0.5556
+       ]
+      },
+      "npv": {
+       "estimate": 0.587,
+       "ci": [
+        0.4831,
+        0.6893
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2909,
+        0.7866
+       ],
+       "0.51": [
+        0.5233,
+        0.5794
+       ]
+      },
+      "fraction_flagged": 0.8699
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9324,
+       "ci": [
+        0.9062,
+        0.9585
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1278,
+       "ci": [
+        0.093,
+        0.1634
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5188,
+       "ci": [
+        0.4829,
+        0.5578
+       ]
+      },
+      "npv": {
+       "estimate": 0.6522,
+       "ci": [
+        0.5405,
+        0.7627
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2937,
+        0.8294
+       ],
+       "0.51": [
+        0.5267,
+        0.6449
+       ]
+      },
+      "fraction_flagged": 0.9024
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9662,
+       "ci": [
+        0.9465,
+        0.9835
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0824,
+       "ci": [
+        0.0549,
+        0.1124
+       ]
+      },
+      "ppv": {
+       "estimate": 0.515,
+       "ci": [
+        0.4799,
+        0.553
+       ]
+      },
+      "npv": {
+       "estimate": 0.7073,
+       "ci": [
+        0.5588,
+        0.8409
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2905,
+        0.8624
+       ],
+       "0.51": [
+        0.5229,
+        0.7008
+       ]
+      },
+      "fraction_flagged": 0.942
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "sensitivity": {
+       "estimate": 0.9239,
+       "ci": [
+        0.8947,
+        0.9496
+       ]
+      },
+      "specificity": {
+       "estimate": 0.1278,
+       "ci": [
+        0.0935,
+        0.1646
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5165,
+       "ci": [
+        0.4804,
+        0.5571
+       ]
+      },
+      "npv": {
+       "estimate": 0.625,
+       "ci": [
+        0.5077,
+        0.7333
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2918,
+        0.812
+       ],
+       "0.51": [
+        0.5244,
+        0.6174
+       ]
+      },
+      "fraction_flagged": 0.8982
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9746,
+       "ci": [
+        0.957,
+        0.989
+       ]
+      },
+      "specificity": {
+       "estimate": 0.054,
+       "ci": [
+        0.0318,
+        0.0776
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5096,
+       "ci": [
+        0.4748,
+        0.5477
+       ]
+      },
+      "npv": {
+       "estimate": 0.6786,
+       "ci": [
+        0.5,
+        0.85
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.286,
+        0.8454
+       ],
+       "0.51": [
+        0.5174,
+        0.6713
+       ]
+      },
+      "fraction_flagged": 0.9604
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.7887,
+       "ci": [
+        0.7437,
+        0.832
+       ]
+      },
+      "specificity": {
+       "estimate": 0.2585,
+       "ci": [
+        0.2131,
+        0.3059
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5176,
+       "ci": [
+        0.4783,
+        0.5608
+       ]
+      },
+      "npv": {
+       "estimate": 0.5482,
+       "ci": [
+        0.4702,
+        0.6273
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2926,
+        0.7588
+       ],
+       "0.51": [
+        0.5254,
+        0.5403
+       ]
+      },
+      "fraction_flagged": 0.7652
+     }
+    ]
+   },
+   "calibration": {
+    "hbv": [
+     {
+      "brier": 0.2866,
+      "ece": 0.1726,
+      "calibration_in_the_large": 0.7496,
+      "calibration_slope": 0.2324,
+      "bins": [
+       {
+        "lo": 0.02398107821462953,
+        "hi": 0.13482763294866046,
+        "n": 69,
+        "mean_predicted": 0.09566664894568738,
+        "observed_rate": 0.43478260869565216
+       },
+       {
+        "lo": 0.13482763294866046,
+        "hi": 0.18162346602791182,
+        "n": 73,
+        "mean_predicted": 0.15911418957138346,
+        "observed_rate": 0.3424657534246575
+       },
+       {
+        "lo": 0.18162346602791182,
+        "hi": 0.24319584441161912,
+        "n": 70,
+        "mean_predicted": 0.21319527146210046,
+        "observed_rate": 0.5428571428571428
+       },
+       {
+        "lo": 0.24319584441161912,
+        "hi": 0.2865415863492618,
+        "n": 71,
+        "mean_predicted": 0.2663087365787606,
+        "observed_rate": 0.5211267605633803
+       },
+       {
+        "lo": 0.2865415863492618,
+        "hi": 0.3275955029318294,
+        "n": 70,
+        "mean_predicted": 0.30612184880043636,
+        "observed_rate": 0.5
+       },
+       {
+        "lo": 0.3275955029318294,
+        "hi": 0.3797950957996274,
+        "n": 71,
+        "mean_predicted": 0.3564119975898748,
+        "observed_rate": 0.5492957746478874
+       },
+       {
+        "lo": 0.3797950957996274,
+        "hi": 0.4368884583245826,
+        "n": 70,
+        "mean_predicted": 0.40758361167855534,
+        "observed_rate": 0.4857142857142857
+       },
+       {
+        "lo": 0.4368884583245826,
+        "hi": 0.49968292440426393,
+        "n": 70,
+        "mean_predicted": 0.46648312321354185,
+        "observed_rate": 0.5571428571428572
+       },
+       {
+        "lo": 0.49968292440426393,
+        "hi": 0.5750438986080484,
+        "n": 72,
+        "mean_predicted": 0.5325376819993377,
+        "observed_rate": 0.5138888888888888
+       },
+       {
+        "lo": 0.5750438986080484,
+        "hi": 0.7493861547175715,
+        "n": 71,
+        "mean_predicted": 0.6284224947273528,
+        "observed_rate": 0.5774647887323944
+       }
+      ]
+     },
+     {
+      "brier": 0.2661,
+      "ece": 0.1316,
+      "calibration_in_the_large": 0.581,
+      "calibration_slope": 0.4163,
+      "bins": [
+       {
+        "lo": 0.04615298341037043,
+        "hi": 0.14796102678971082,
+        "n": 69,
+        "mean_predicted": 0.10708021409173923,
+        "observed_rate": 0.34782608695652173
+       },
+       {
+        "lo": 0.14796102678971082,
+        "hi": 0.20574319807274996,
+        "n": 72,
+        "mean_predicted": 0.17850354817583963,
+        "observed_rate": 0.375
+       },
+       {
+        "lo": 0.20574319807274996,
+        "hi": 0.25752103186568087,
+        "n": 70,
+        "mean_predicted": 0.23015234284704716,
+        "observed_rate": 0.34285714285714286
+       },
+       {
+        "lo": 0.25752103186568087,
+        "hi": 0.31449465641913865,
+        "n": 72,
+        "mean_predicted": 0.2826971311591639,
+        "observed_rate": 0.5555555555555556
+       },
+       {
+        "lo": 0.31449465641913865,
+        "hi": 0.37506259683581933,
+        "n": 70,
+        "mean_predicted": 0.3462988115136619,
+        "observed_rate": 0.5571428571428572
+       },
+       {
+        "lo": 0.37506259683581933,
+        "hi": 0.43779421726524786,
+        "n": 71,
+        "mean_predicted": 0.4052293954026018,
+        "observed_rate": 0.5352112676056338
+       },
+       {
+        "lo": 0.43779421726524786,
+        "hi": 0.486599732724191,
+        "n": 71,
+        "mean_predicted": 0.46200454178257466,
+        "observed_rate": 0.5352112676056338
+       },
+       {
+        "lo": 0.486599732724191,
+        "hi": 0.5578136678351782,
+        "n": 70,
+        "mean_predicted": 0.5213378887082366,
+        "observed_rate": 0.5571428571428572
+       },
+       {
+        "lo": 0.5578136678351782,
+        "hi": 0.6167828549868488,
+        "n": 71,
+        "mean_predicted": 0.5848685523952237,
+        "observed_rate": 0.5633802816901409
+       },
+       {
+        "lo": 0.6167828549868488,
+        "hi": 0.7501132750243024,
+        "n": 71,
+        "mean_predicted": 0.6694006797527612,
+        "observed_rate": 0.647887323943662
+       }
+      ]
+     },
+     {
+      "brier": 0.2524,
+      "ece": 0.1106,
+      "calibration_in_the_large": 0.5006,
+      "calibration_slope": 0.6305,
+      "bins": [
+       {
+        "lo": 0.06731644533699617,
+        "hi": 0.18474773716638035,
+        "n": 70,
+        "mean_predicted": 0.13934683302600187,
+        "observed_rate": 0.2857142857142857
+       },
+       {
+        "lo": 0.18474773716638035,
+        "hi": 0.23839208939763543,
+        "n": 71,
+        "mean_predicted": 0.21260164514922503,
+        "observed_rate": 0.4084507042253521
+       },
+       {
+        "lo": 0.23839208939763543,
+        "hi": 0.2997015741376162,
+        "n": 71,
+        "mean_predicted": 0.2713574476489354,
+        "observed_rate": 0.4225352112676056
+       },
+       {
+        "lo": 0.2997015741376162,
+        "hi": 0.3432213448104358,
+        "n": 71,
+        "mean_predicted": 0.3212284164857777,
+        "observed_rate": 0.4084507042253521
+       },
+       {
+        "lo": 0.3432213448104358,
+        "hi": 0.3890735239356856,
+        "n": 70,
+        "mean_predicted": 0.37124699690589646,
+        "observed_rate": 0.5142857142857142
+       },
+       {
+        "lo": 0.3890735239356856,
+        "hi": 0.4422692643509941,
+        "n": 71,
+        "mean_predicted": 0.4141830744748463,
+        "observed_rate": 0.5211267605633803
+       },
+       {
+        "lo": 0.4422692643509941,
+        "hi": 0.4833487033168089,
+        "n": 70,
+        "mean_predicted": 0.46311947377655216,
+        "observed_rate": 0.5857142857142857
+       },
+       {
+        "lo": 0.4833487033168089,
+        "hi": 0.5404615813999609,
+        "n": 71,
+        "mean_predicted": 0.5113555386576324,
+        "observed_rate": 0.6338028169014085
+       },
+       {
+        "lo": 0.5404615813999609,
+        "hi": 0.5944212402422566,
+        "n": 69,
+        "mean_predicted": 0.5639200495391977,
+        "observed_rate": 0.5797101449275363
+       },
+       {
+        "lo": 0.5944212402422566,
+        "hi": 0.7491245359841702,
+        "n": 73,
+        "mean_predicted": 0.641775990369881,
+        "observed_rate": 0.6575342465753424
+       }
+      ]
+     }
+    ],
+    "t2w-hbv-adc": [
+     {
+      "brier": 0.2709,
+      "ece": 0.1442,
+      "calibration_in_the_large": 0.6564,
+      "calibration_slope": 0.3707,
+      "bins": [
+       {
+        "lo": 0.024099027006506533,
+        "hi": 0.16113535642176732,
+        "n": 71,
+        "mean_predicted": 0.11416055804831815,
+        "observed_rate": 0.36619718309859156
+       },
+       {
+        "lo": 0.16113535642176732,
+        "hi": 0.22216234908006174,
+        "n": 71,
+        "mean_predicted": 0.19171465393699713,
+        "observed_rate": 0.5352112676056338
+       },
+       {
+        "lo": 0.22216234908006174,
+        "hi": 0.2725205736374085,
+        "n": 70,
+        "mean_predicted": 0.24819831684345955,
+        "observed_rate": 0.37142857142857144
+       },
+       {
+        "lo": 0.2725205736374085,
+        "hi": 0.31749815653037444,
+        "n": 71,
+        "mean_predicted": 0.2919862624514239,
+        "observed_rate": 0.43661971830985913
+       },
+       {
+        "lo": 0.31749815653037444,
+        "hi": 0.36774216781341423,
+        "n": 70,
+        "mean_predicted": 0.3435730093020602,
+        "observed_rate": 0.4857142857142857
+       },
+       {
+        "lo": 0.36774216781341423,
+        "hi": 0.4078843147281058,
+        "n": 71,
+        "mean_predicted": 0.3869781080960267,
+        "observed_rate": 0.5070422535211268
+       },
+       {
+        "lo": 0.4078843147281058,
+        "hi": 0.45533248609700555,
+        "n": 71,
+        "mean_predicted": 0.43176794364000404,
+        "observed_rate": 0.5352112676056338
+       },
+       {
+        "lo": 0.45533248609700555,
+        "hi": 0.49117986205795766,
+        "n": 69,
+        "mean_predicted": 0.4725824558035519,
+        "observed_rate": 0.5217391304347826
+       },
+       {
+        "lo": 0.49117986205795766,
+        "hi": 0.538182856491584,
+        "n": 72,
+        "mean_predicted": 0.515473316156609,
+        "observed_rate": 0.5972222222222222
+       },
+       {
+        "lo": 0.538182856491584,
+        "hi": 0.6757309371812993,
+        "n": 71,
+        "mean_predicted": 0.5824152771133632,
+        "observed_rate": 0.6619718309859155
+       }
+      ]
+     },
+     {
+      "brier": 0.275,
+      "ece": 0.182,
+      "calibration_in_the_large": 0.7922,
+      "calibration_slope": 0.851,
+      "bins": [
+       {
+        "lo": 0.030470225793136716,
+        "hi": 0.2062555343660283,
+        "n": 71,
+        "mean_predicted": 0.17322196543869914,
+        "observed_rate": 0.352112676056338
+       },
+       {
+        "lo": 0.2062555343660283,
+        "hi": 0.2411295428625187,
+        "n": 70,
+        "mean_predicted": 0.22330599881503616,
+        "observed_rate": 0.45714285714285713
+       },
+       {
+        "lo": 0.2411295428625187,
+        "hi": 0.2713882564713314,
+        "n": 71,
+        "mean_predicted": 0.2553897188867999,
+        "observed_rate": 0.36619718309859156
+       },
+       {
+        "lo": 0.2713882564713314,
+        "hi": 0.29616354081373425,
+        "n": 71,
+        "mean_predicted": 0.2837975506093903,
+        "observed_rate": 0.49295774647887325
+       },
+       {
+        "lo": 0.29616354081373425,
+        "hi": 0.31828287188201165,
+        "n": 68,
+        "mean_predicted": 0.30818056926702025,
+        "observed_rate": 0.4117647058823529
+       },
+       {
+        "lo": 0.31828287188201165,
+        "hi": 0.34654776066142073,
+        "n": 73,
+        "mean_predicted": 0.3329336311605763,
+        "observed_rate": 0.5068493150684932
+       },
+       {
+        "lo": 0.34654776066142073,
+        "hi": 0.3723341568236893,
+        "n": 71,
+        "mean_predicted": 0.35963144482325315,
+        "observed_rate": 0.6056338028169014
+       },
+       {
+        "lo": 0.3723341568236893,
+        "hi": 0.3983132621983388,
+        "n": 70,
+        "mean_predicted": 0.3850394505329117,
+        "observed_rate": 0.5714285714285714
+       },
+       {
+        "lo": 0.3983132621983388,
+        "hi": 0.4305436370588094,
+        "n": 69,
+        "mean_predicted": 0.41245460191700356,
+        "observed_rate": 0.6231884057971014
+       },
+       {
+        "lo": 0.4305436370588094,
+        "hi": 0.5617144752747724,
+        "n": 73,
+        "mean_predicted": 0.4642236368802531,
+        "observed_rate": 0.6301369863013698
+       }
+      ]
+     },
+     {
+      "brier": 0.2889,
+      "ece": 0.1843,
+      "calibration_in_the_large": 0.8701,
+      "calibration_slope": 0.2902,
+      "bins": [
+       {
+        "lo": 0.053482294572160596,
+        "hi": 0.13191835767123375,
+        "n": 71,
+        "mean_predicted": 0.10394950964114696,
+        "observed_rate": 0.4507042253521127
+       },
+       {
+        "lo": 0.13191835767123375,
+        "hi": 0.16621620941909812,
+        "n": 71,
+        "mean_predicted": 0.1495552093813554,
+        "observed_rate": 0.4084507042253521
+       },
+       {
+        "lo": 0.16621620941909812,
+        "hi": 0.2082165591599771,
+        "n": 69,
+        "mean_predicted": 0.18654806660083184,
+        "observed_rate": 0.5217391304347826
+       },
+       {
+        "lo": 0.2082165591599771,
+        "hi": 0.2513138209890305,
+        "n": 72,
+        "mean_predicted": 0.230269008064566,
+        "observed_rate": 0.3888888888888889
+       },
+       {
+        "lo": 0.2513138209890305,
+        "hi": 0.30899995430026433,
+        "n": 70,
+        "mean_predicted": 0.279015473601767,
+        "observed_rate": 0.5
+       },
+       {
+        "lo": 0.30899995430026433,
+        "hi": 0.3648584738233878,
+        "n": 71,
+        "mean_predicted": 0.3378784783345187,
+        "observed_rate": 0.5492957746478874
+       },
+       {
+        "lo": 0.3648584738233878,
+        "hi": 0.41100645126786317,
+        "n": 71,
+        "mean_predicted": 0.3874880370291665,
+        "observed_rate": 0.4084507042253521
+       },
+       {
+        "lo": 0.41100645126786317,
+        "hi": 0.46464592955693573,
+        "n": 70,
+        "mean_predicted": 0.4360173532632351,
+        "observed_rate": 0.6
+       },
+       {
+        "lo": 0.46464592955693573,
+        "hi": 0.52316139482228,
+        "n": 71,
+        "mean_predicted": 0.4921618945191526,
+        "observed_rate": 0.5774647887323944
+       },
+       {
+        "lo": 0.52316139482228,
+        "hi": 0.6888782489575279,
+        "n": 71,
+        "mean_predicted": 0.5739200818409026,
+        "observed_rate": 0.6197183098591549
+       }
+      ]
+     }
+    ]
+   },
+   "method_c": {
+    "note": "Method C is a distinct predictor: an ensemble of the 5 CV fold models per seed, score = mean_f(logit_f - t_f), flag if > 0. It is not a recalibrated threshold for the final refit (method A). Pre-specified secondary analysis; A remains the original comparator. Higher sensitivity is bought with lower specificity; neither method is selected on external results.",
+    "scenario_note": "PPV/NPV at 0.28 (PI-CAI development) and 0.51 (this cohort) are illustrative scenarios from Bayes' rule, not estimates for any clinical population.",
+    "auroc_C": {
+     "per_seed": [
+      0.6166,
+      0.5953,
+      0.6156
+     ],
+     "mean": 0.6092,
+     "sd_over_seeds": 0.012,
+     "ci_of_mean": [
+      0.5694,
+      0.649
+     ]
+    },
+    "operating_point_C_per_seed": [
+     {
+      "sensitivity": {
+       "estimate": 0.9718,
+       "ci": [
+        0.9534,
+        0.9881
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0568,
+       "ci": [
+        0.0338,
+        0.0819
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5096,
+       "ci": [
+        0.4748,
+        0.5484
+       ]
+      },
+      "npv": {
+       "estimate": 0.6667,
+       "ci": [
+        0.48,
+        0.8286
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2861,
+        0.8382
+       ],
+       "0.51": [
+        0.5175,
+        0.6593
+       ]
+      },
+      "fraction_flagged": 0.9576
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9803,
+       "ci": [
+        0.9654,
+        0.9942
+       ]
+      },
+      "specificity": {
+       "estimate": 0.0625,
+       "ci": [
+        0.0382,
+        0.0884
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5133,
+       "ci": [
+        0.4793,
+        0.5518
+       ]
+      },
+      "npv": {
+       "estimate": 0.7586,
+       "ci": [
+        0.6,
+        0.9091
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2891,
+        0.8908
+       ],
+       "0.51": [
+        0.5211,
+        0.753
+       ]
+      },
+      "fraction_flagged": 0.959
+     },
+     {
+      "sensitivity": {
+       "estimate": 0.9606,
+       "ci": [
+        0.9398,
+        0.9794
+       ]
+      },
+      "specificity": {
+       "estimate": 0.054,
+       "ci": [
+        0.0309,
+        0.0794
+       ]
+      },
+      "ppv": {
+       "estimate": 0.5059,
+       "ci": [
+        0.4721,
+        0.5453
+       ]
+      },
+      "npv": {
+       "estimate": 0.5758,
+       "ci": [
+        0.4054,
+        0.7408
+       ]
+      },
+      "scenario_ppv_npv": {
+       "0.28": [
+        0.2831,
+        0.779
+       ],
+       "0.51": [
+        0.5138,
+        0.5684
+       ]
+      },
+      "fraction_flagged": 0.9533
+     }
+    ],
+    "sens_spec_mean_over_seeds": {
+     "C": {
+      "sensitivity": {
+       "per_seed": [
+        0.9718,
+        0.9803,
+        0.9606
+       ],
+       "mean": 0.9709,
+       "sd_over_seeds": 0.0099,
+       "ci_of_mean": [
+        0.9552,
+        0.9854
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.0568,
+        0.0625,
+        0.054
+       ],
+       "mean": 0.0578,
+       "sd_over_seeds": 0.0043,
+       "ci_of_mean": [
+        0.0371,
+        0.0801
+       ]
+      }
+     },
+     "A": {
+      "sensitivity": {
+       "per_seed": [
+        0.893,
+        0.9324,
+        0.9662
+       ],
+       "mean": 0.9305,
+       "sd_over_seeds": 0.0367,
+       "ci_of_mean": [
+        0.9106,
+        0.9496
+       ]
+      },
+      "specificity": {
+       "per_seed": [
+        0.1534,
+        0.1278,
+        0.0824
+       ],
+       "mean": 0.1212,
+       "sd_over_seeds": 0.036,
+       "ci_of_mean": [
+        0.0954,
+        0.1482
+       ]
+      }
+     }
+    },
+    "descriptive_differences_C_minus_A": {
+     "status": "descriptive; no hypothesis test, no selection",
+     "auroc": {
+      "difference": 0.0169,
+      "ci": [
+       -0.0013,
+       0.0353
+      ],
+      "bootstrap_p": 0.066
+     },
+     "sensitivity": {
+      "difference": 0.0404,
+      "ci": [
+       0.0227,
+       0.0585
+      ],
+      "bootstrap_p": 0.0005
+     },
+     "specificity": {
+      "difference": -0.0634,
+      "ci": [
+       -0.0828,
+       -0.0445
+      ],
+      "bootstrap_p": 0.0005
+     }
+    }
+   },
+   "subgroups": {
+    "status": "exploratory"
+   }
+  },
+  "secondary_hbv_usable": {
+   "n": 754,
+   "unscored": 0,
+   "hbv_per_seed_auroc": [
+    0.543,
+    0.5832,
+    0.6094
+   ]
+  }
+ },
+ "manifest_sha256": "8773857f5ec5e483086d64cca0d2b668a0aa513dd60fac95bef3d8189ad539f2"
+}

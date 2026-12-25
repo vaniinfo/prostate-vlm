@@ -6,13 +6,18 @@
 
 ## Exact resume point
 
-Phase 3, **checkpoint 4 delivered; stopped for the lead's approval before
-external inference**
-([docs/checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md](docs/checkpoints/PHASE_3_CHECKPOINT_4_REPORT.md)).
-No external image has been passed through any model. The write-once external
-lock is **not** written.
+Phase 3, **checkpoint 5 delivered; stopped for review**
+([docs/checkpoints/PHASE_3_CHECKPOINT_5_REPORT.md](docs/checkpoints/PHASE_3_CHECKPOINT_5_REPORT.md)).
 
-Done since checkpoint 3 (D-24.20 → D-24.24):
+**External evaluation v1 ran once** (D-24.25, D-24.26):
+- HBV AUROC 0.579 [0.542, 0.613]; volume 0.613; no pre-declared difference.
+- 22 locks in `outputs/locks/`.
+- Report in `outputs/reports/external_v1_eval.json`; predictions in
+  `outputs/reports/external_v1_predictions.csv` (local only).
+- **Do not re-run `evaluate_external.py run`.** It would be a second look.
+- The UCLA cohort is reserved for separately pre-specified VLM evaluations.
+
+Done at checkpoint 4 (D-24.20 → D-24.24):
 - Threshold-correction nested CV (queue `e1nest_v1`, 36 jobs): HBV → method C,
   full bpMRI → A kept (D-24.24). C is not applied anywhere yet.
 - External protocol v0.2 (D-24.22), complete, with §11 preparation status.
@@ -21,13 +26,9 @@ Done since checkpoint 3 (D-24.20 → D-24.24):
 - Encoder/VLM preparation: full-text overlap review, MedSigLIP development-only
   config and adapter, 3E pilot spec and sample (waiting for HF access).
 
-**Next, only after approval:**
-1. If C is approved: retrain the 15 HBV CV fold models with saved weights and
-   integrity-check them (NEXT_STEPS 11f).
-2. `evaluate_external.py lock --approval <id>`, then `evaluate_external.py
-   run`, once.
+**Next:** the lead's decision on the checkpoint 5 report.
 
-**Do not start without approval:** the external lock or inference, Phase 4,
+**Do not start without approval:** any further UCLA look, Phase 4,
 ProViCNet runs, any threshold or calibration change, or late-fusion promotion.
 
 All reports are deterministic and can be regenerated from local artifacts:
@@ -44,6 +45,9 @@ All reports are deterministic and can be regenerated from local artifacts:
 
 ## Last completed task
 
+- 2026-12-25 (later): method C fold models (`e1fold_v1`, 15/15 bitwise
+  identical), final manifest, 22 locks, external evaluation v1 (one run),
+  checkpoint 5 report with evidence in `docs/checkpoints/phase3_cp5_evidence/`.
 - 2026-12-25: the threshold-correction queue `e1nest_v1` (36 of 36 jobs; about
   18 GPU job-hours) and its report; external preparation; checkpoint 4 report,
   with evidence in `docs/checkpoints/phase3_cp4_evidence/`.
@@ -78,12 +82,10 @@ old and new attempts share has identical loss and held-out AUROC.
 
 ## Decisions requiring approval
 
-1. **Checkpoint 4:** approve external protocol v0.2 and the draft manifest, so
-   the write-once lock can be written and inference run once.
-2. Whether **HBV method C** becomes a pre-declared secondary operating point
-   externally. This needs retraining the fold models (about 1.5–2.5 GPU
-   job-hours). If it is not approved, threshold metrics are A only, labelled
-   "not reliably transferable".
+1. **Checkpoint 5:** accept the external result as final for the locked CNNs.
+2. Next direction: a development-only domain-shift study, the encoder/VLM
+   benchmarks, or Phase 4 after the radiologist discussion.
+   Physician-discussion summary in report §8.
 3. ProViCNet: whether to send the drafted author email
    (`docs/PROVICNET_PROVENANCE_EVIDENCE.md`). The agent does not send email.
 4. Restore Hugging Face access (the lead's own account) for MedSigLIP and

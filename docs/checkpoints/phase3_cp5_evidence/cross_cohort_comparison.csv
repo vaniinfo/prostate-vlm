@@ -1,0 +1,4 @@
+cohort,n (pos),prevalence,hbv_auroc,full_bpmri_auroc,volume_auroc,hbv_A_sens,hbv_A_spec,hbv_C_sens,hbv_C_spec,note
+"PI-CAI development CV (pooled OOF, per-seed mean)",1031 (292),0.283,0.715,0.695,0.647,,,,,nested replicates for volume and C; C sens/spec from nested CV (0.933/0.261)
+PI-CAI research test (locked refits),444 (126),0.284,0.713 ± 0.030,0.701 ± 0.014,"0.688 [0.638, 0.743]",0.905 ± 0.052,0.338 ± 0.027,not evaluated,not evaluated,already observed; not re-scored with C
+UCLA external primary (this run),750 (382),0.509,"0.579 ± 0.033 [0.542, 0.613]","0.574 ± 0.019 [0.539, 0.606]","0.613 [0.572, 0.651]",0.921 ± 0.038,0.122 ± 0.033,0.963 ± 0.011,0.058 ± 0.006,one look; locked models

@@ -423,7 +423,32 @@ external image, and no external outcome has been analysed.**
 
 ## External evaluations
 
-None. No external lock has been written yet. The draft protocol for review is
-[EXTERNAL_EVALUATION_PROTOCOL.md](EXTERNAL_EVALUATION_PROTOCOL.md). Planned
-evaluations: the locked HBV model (primary), the full-bpMRI comparator, and the
-gland-volume baseline, each run once after approval.
+### External evaluation v1 (2026-12-25): 1 look, protocol v0.3, approval D-24.25
+
+- **Cohort:** `external_primary`, 750 patients (382 csPCa; prevalence 0.51),
+  locked 2026-12-22. All 750 were scored (E3 not triggered).
+- **Locks:** 22 write-once locks: the manifest, 6 refits and 15 method C fold
+  models. Manifest `configs/locks/external_eval_v1.manifest.json`, generated
+  from a clean tree at `daf0583`.
+- **Outputs (local):** report `outputs/reports/external_v1_eval.json`;
+  predictions `outputs/reports/external_v1_predictions.csv`.
+- **Evidence (aggregate):**
+  [checkpoints/phase3_cp5_evidence/](checkpoints/phase3_cp5_evidence/).
+- **Nothing was changed after the results.** No model, threshold, calibration
+  or preprocessing step was touched.
+
+| Level | Result |
+|---|---|
+| **Primary** | HBV mean per-seed AUROC **0.579 ± 0.033** (seeds 0.543 / 0.585 / 0.609), 95% CI of the mean **0.542–0.613**. Above chance, but far below PI-CAI (research test 0.713 ± 0.030). |
+| Pre-declared comparison 1 | HBV − full bpMRI: +0.005 [−0.028, 0.036], Holm p 0.78. **No difference shown.** |
+| Pre-declared comparison 2 | HBV − gland volume: −0.034 [−0.082, 0.009], Holm p 0.26. **No difference shown;** the point estimate favours volume (0.613 [0.572, 0.651]). |
+| Secondary: full bpMRI | 0.574 ± 0.019 [0.539, 0.606] |
+| Secondary: ensembles | HBV 0.591 [0.551, 0.629]; full bpMRI 0.584 [0.541, 0.623] |
+| Secondary: AUPRC | HBV 0.573; full bpMRI 0.581; chance 0.509 |
+| Secondary: method A, HBV | Sensitivity 0.921 ± 0.038, specificity **0.122** ± 0.033; flags 86–93% of patients. Full bpMRI: sensitivity 0.79–0.97, specificity 0.05–0.26 (not reliably transferable). |
+| Secondary: **method C, HBV** | AUROC 0.595 ± 0.010 [0.555, 0.633]. Sensitivity 0.963 [0.946, 0.978], specificity **0.058** [0.038, 0.079]; flags about 95%. C − A (descriptive): AUROC +0.016 [−0.002, 0.033]; sensitivity +0.043; specificity −0.064. |
+| Secondary: calibration | Calibration-in-the-large +0.55 to +0.91 (expected: prevalence 0.51 vs 0.28); slope 0.18–0.73 (predictions too extreme for their weak separation). |
+| Exploratory: subgroups | csPCa vs GG0 negatives: HBV 0.603, volume 0.697. csPCa vs GG1 negatives: HBV 0.559, volume 0.543. 3T, Siemens, 3D T2W, fusion + systematic biopsy and ≤ 90 d all lie at 0.58–0.59. Groups < 20 per class: counts only. |
+| Exploratory: sensitivity analyses | 90 d 0.586; 365 d 0.579; coverage exclusion 0.580; acquisition flags excluded 0.592; secondary cohort with usable HBV 0.578. None changes the conclusions. |
+| Context (exploratory) | UCLA lesion score (max per exam; n = 748): AUROC 0.696 [0.660, 0.731]. Not a model comparison: the reference standard partly depends on it. |
+| Post-hoc diagnostic (label-free) | Median external logits are 1–2.5 logits above the research-test medians of the same refits. So the locked thresholds flag far more patients externally. |

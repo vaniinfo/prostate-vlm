@@ -1,0 +1,7 @@
+config_seed,locked_threshold_logit,median_logit_cv_oof,median_logit_research_test,median_logit_external,fraction_flagged_research_test,fraction_flagged_external,note
+hbv-s42,-1.8906,-0.547,-0.479,0.371,0.698,0.864,"post hoc, label-free diagnostic"
+hbv-s43,-4.2188,-2.031,-1.309,-0.009,0.766,0.9,"post hoc, label-free diagnostic"
+hbv-s44,-2.7188,-0.691,-1.152,0.861,0.73,0.935,"post hoc, label-free diagnostic"
+t2w-hbv-adc-s42,-2.8281,-0.938,-0.435,0.703,0.741,0.888,"post hoc, label-free diagnostic"
+t2w-hbv-adc-s43,-2.3594,-0.422,-0.654,0.419,0.775,0.959,"post hoc, label-free diagnostic"
+t2w-hbv-adc-s44,-2.625,-1.016,-2.773,-0.272,0.48,0.763,"post hoc, label-free diagnostic"

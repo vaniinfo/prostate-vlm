@@ -375,3 +375,23 @@ The lead's preparation decisions are D-24.22. Report:
   are prepared; both wait for HF access.
 
 **Stop point:** waiting for checkpoint 4 approval before external inference.
+
+## 10. Checkpoint 5 (2026-12-25): external validation
+
+Approval D-24.25; result D-24.26. Report:
+[checkpoints/PHASE_3_CHECKPOINT_5_REPORT.md](checkpoints/PHASE_3_CHECKPOINT_5_REPORT.md).
+
+- Method C fold models retrained; 15/15 bitwise identical to the stored OOF.
+  Protocol v0.3 locked (22 locks); one run on 750 UCLA patients.
+- **Primary:** HBV AUROC 0.579 ± 0.033 [0.542, 0.613] (PI-CAI research test
+  0.713).
+- **Comparisons:** HBV − full bpMRI +0.005 (Holm p 0.78); HBV − volume −0.034
+  (Holm p 0.26). Volume 0.613.
+- **Operating points:** A sensitivity 0.92 / specificity 0.12; C 0.96 / 0.06.
+  Calibration is poor.
+- Results are stable across the sensitivity analyses.
+- **Conclusion:** the CNN does not generalize to this institution and is not
+  shown to add to gland size. Domain and spectrum shift are confounded.
+  Nothing was changed after the results.
+
+**Stop point:** waiting for review of checkpoint 5.

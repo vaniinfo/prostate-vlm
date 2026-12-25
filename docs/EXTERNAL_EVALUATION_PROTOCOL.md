@@ -5,9 +5,11 @@ checkpoint-4 amendments (D-24.25): HBV method C becomes a pre-specified
 secondary analysis (§3, §5.4). The primary analysis and the comparisons are
 unchanged. v0.2 revised v0.1 with D-24.22.
 
-**Status:** approved in principle by the lead (D-24.25). It is locked once
-the method C fold models pass their checks and the manifest is regenerated
-(§10). Nothing in this document was computed from external outcomes.
+**Status:** approved (D-24.25). **Locked and executed once on 2026-12-25**,
+after the method C fold models passed their checks and the final manifest was
+generated from a clean tree (22 write-once locks). Results: registry
+"External evaluation v1" and the checkpoint 5 report (D-24.26). Nothing in
+this document was computed from, or changed after, external outcomes.
 
 **Gate:**
 - Inference happens once, after the write-once lock (§10) exists.
