@@ -1,0 +1,153 @@
+{
+ "name": "external_eval_v1",
+ "status": "DRAFT manifest; the write-once lock is created only after the lead's approval",
+ "protocol": "docs/EXTERNAL_EVALUATION_PROTOCOL.md",
+ "protocol_sha256": "727ab9e222126ad6288b210a3ed1c166604e732022420a4b0f14715c18df93e4",
+ "code_commit": "49091916b9e653399e70f9367e3eb7d39fcbfdf2",
+ "code_dirty_at_manifest": true,
+ "script_sha256": "1bc295a2768d6beda1653f282878bd187cc366bc951ac1dd22707fabb62f8571",
+ "engine_sha256": "559ddaa5de41f077de06b5b8e0cc0a87ba2f6abc56ee93dd0b4c2e488fefa62a",
+ "models": {
+  "hbv": [
+   {
+    "seed": 42,
+    "final_run": "20261224-205229_e1final-cnn3d-hbv-s42_fb744cf96142",
+    "cv_run": "20261224-174503_e1cv-cnn3d-hbv-s42_b90c45874d7e",
+    "checkpoint_sha256": "07bae32ad9555f28c45d91378073385274c65ee9007ee8108e309905d5241bfc",
+    "trained_epochs": 23,
+    "threshold_logit": -1.890625,
+    "platt": {
+     "coef": 0.4427949725137659,
+     "intercept": -0.8833989118577273
+    }
+   },
+   {
+    "seed": 43,
+    "final_run": "20261224-210319_e1final-cnn3d-hbv-s43_d3482b8b74c0",
+    "cv_run": "20261224-184354_e1cv-cnn3d-hbv-s43_3354af95ec33",
+    "checkpoint_sha256": "47b0197cea5a3682f9dbfbf7c8b91368f2819dcc192037a4b14881a2c2e5c3a0",
+    "trained_epochs": 28,
+    "threshold_logit": -4.21875,
+    "platt": {
+     "coef": 0.29418321298695777,
+     "intercept": -0.509597932614894
+    }
+   },
+   {
+    "seed": 44,
+    "final_run": "20261224-211040_e1final-cnn3d-hbv-s44_e1cf6964614f",
+    "cv_run": "20261224-200045_e1cv-cnn3d-hbv-s44_a55051ed375f",
+    "checkpoint_sha256": "819b36864dd85665fa7e7d70b9fb8a96f7b939bcd499f517bede68bc431a070f",
+    "trained_epochs": 23,
+    "threshold_logit": -2.71875,
+    "platt": {
+     "coef": 0.35036329325405474,
+     "intercept": -0.7673564127489733
+    }
+   }
+  ],
+  "t2w-hbv-adc": [
+   {
+    "seed": 42,
+    "final_run": "20261224-204627_e1final-cnn3d-t2w-hbv-adc-s42_481fafe9aba0",
+    "cv_run": "20261224-174442_e1cv-cnn3d-t2w-hbv-adc-s42_15779b348bcd",
+    "checkpoint_sha256": "8b247be08c5d5435ab0c1d5fcf0ac01e30a132de3c128db7d47c3c1a10633439",
+    "trained_epochs": 28,
+    "threshold_logit": -2.828125,
+    "platt": {
+     "coef": 0.30589041486796537,
+     "intercept": -0.7761125604861285
+    }
+   },
+   {
+    "seed": 43,
+    "final_run": "20261224-205319_e1final-cnn3d-t2w-hbv-adc-s43_42d0af5f1a2f",
+    "cv_run": "20261224-174523_e1cv-cnn3d-t2w-hbv-adc-s43_2539643bd4f4",
+    "checkpoint_sha256": "b74eedf818bb90c767ced03732308e9cf93e77f29570a013c07fdb9e6dc4fb26",
+    "trained_epochs": 26,
+    "threshold_logit": -2.359375,
+    "platt": {
+     "coef": 0.2962843861604634,
+     "intercept": -0.8860905770184029
+    }
+   },
+   {
+    "seed": 44,
+    "final_run": "20261224-210339_e1final-cnn3d-t2w-hbv-adc-s44_ef896133db4d",
+    "cv_run": "20261224-185344_e1cv-cnn3d-t2w-hbv-adc-s44_f07a2cbed94c",
+    "checkpoint_sha256": "8ccde479174fcc5392552fcb96ed9fe26f2ae938d22d4d2706b7ce8ab22a1f8f",
+    "trained_epochs": 26,
+    "threshold_logit": -2.625,
+    "platt": {
+     "coef": 0.2964298384344999,
+     "intercept": -0.724322691482429
+    }
+   }
+  ]
+ },
+ "primary": "hbv: mean and SD of per-seed AUROCs; CI of the mean from shared resamples",
+ "ensemble_rule": "arithmetic mean of the 3 seeds' raw logits (before Platt); no threshold",
+ "comparisons_holm": [
+  "hbv - t2w-hbv-adc (mean per-seed AUROC)",
+  "hbv - volume"
+ ],
+ "volume_baseline": "score = -gland_volume_ml (semi-automatic mask); sign from PI-CAI dev",
+ "combined_volume_cnn": "omitted: mask-source comparability not established (C4, anchor not independent)",
+ "threshold_correction_selected": {
+  "hbv": "C",
+  "t2w-hbv-adc": "A"
+ },
+ "reference_prevalences": [
+  0.28,
+  0.51
+ ],
+ "bootstrap": {
+  "n_boot": 2000,
+  "seed": 20261224,
+  "type": "patient, percentile 95%"
+ },
+ "subgroups": {
+  "S1": "csPCa+ vs GG0 negatives; csPCa+ vs GG1 negatives (180-day label session)",
+  "S2": "gland volume tertiles at 41.0 / 63.8 mL",
+  "S3": "1.5 T if any acquisition:{T2W,HBV,ADC}:1.5T flag, else 3 T",
+  "S4": "non-Siemens if any acquisition:{T2W,HBV,ADC}:vendor= flag, else Siemens",
+  "S5": "T2W 2D if acquisition:T2W:2D flag, else 3D",
+  "S6": "histopath_type of the 180-day label session: SysBx+FusionBx / FusionBx / SysBx",
+  "S7": "MRI-to-biopsy gap <= 90 d vs 91-180 d"
+ },
+ "subgroup_min_per_class": 20,
+ "sensitivity_analyses": [
+  "external_primary_90d",
+  "external_primary_365d",
+  "coverage: exclude gland coverage < 0.95 or target coverage < 0.9",
+  "external_secondary exams with usable HBV (HBV model only)",
+  "exclude exams flagged in S3-S5"
+ ],
+ "preprocessing": "picai/v1 + ds2 (2x2 in-plane mean), per-volume normalization",
+ "external_cache": {
+  "images_npy_sha256": "fb0a1ec5784fa82d24386038c94fe8e1a840a2a55ec3a389e125ddda8e3e4eab",
+  "index_json_sha256": "29f7b61617d9eb5becdf698932fc591c84e068e19d71f8aabfb8ad6d28ef846d"
+ },
+ "cohorts": {
+  "external_primary": {
+   "sha256": "bd4867ba63e89fd170dc22393de759a55bfd7644f51d80c0c79e2f2d72c8b213",
+   "n": 750,
+   "pos": 382
+  },
+  "external_secondary": {
+   "sha256": "0a47297d5611a08372a08ba004c1f3ae7120071a29ad6f7cbdd83b22b906ee1d",
+   "n": 793,
+   "pos": 413
+  },
+  "external_primary_90d": {
+   "sha256": "054e826ebc16a84b5942792217483b9187d1cf97ca0911e87fc176be0810430b",
+   "n": 711,
+   "pos": 362
+  },
+  "external_primary_365d": {
+   "sha256": "7968f6564b264514267bf487e485dcf1d1490318021958499364ad49bed5b3d4",
+   "n": 771,
+   "pos": 390
+  }
+ }
+}
