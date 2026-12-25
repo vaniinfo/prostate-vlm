@@ -359,7 +359,7 @@ is never pooled with PI-RADS.
 
 ## 11. Preparation status
 
-Status on 2026-12-25. Everything here was computed without running any model
+Status on 2026-12-25 (before the lock). Everything here was computed without running any model
 on an external image, and without external labels except the cohort counts
 already locked on 2026-12-22.
 
@@ -374,4 +374,6 @@ already locked on 2026-12-22.
 | Mask comparability (§4.1) | done | C1–C3 pass. C4 triggered, so the combined predictor is omitted (D-24.23). |
 | Threshold correction | done | HBV → C, full bpMRI → A (D-24.24). The integrity checks pass for all 6 models (bitwise identical). |
 | Subgroup sizes (counts only) | done | S3 1.5 T: 25, S4 non-Siemens: 15, S5 2D: 18, S6 SysBx-only: 15, S7 91–180 d: 48. Groups below 20 per class report counts only. |
-| 6. Write-once lock and inference | **not started; waiting for the lead's approval** | — |
+| 4a. Method C fold models (D-24.25) | done | Queue `e1fold_v1`, 15/15 jobs. Held-out logits at every epoch 0…e* are **bitwise identical** to the stored OOF (max \|diff\| 0.0). t_f equals the stored-OOF threshold in 15/15. Epochs 22/27/22. Each `fold_model.pt` reloads and repeats identically on 64 development exams. 1.2 GPU job-hours. |
+| 4b. Rehearsal (v0.3 code) | done | `evaluate_external.py rehearse`: random scores through every section, including method C and all 5 sensitivity analyses; 0 unscored; metrics withheld. |
+| 6. Write-once lock and inference | approved (D-24.25); executed after the final manifest | see the registry "External evaluation v1" |

@@ -418,7 +418,8 @@ external image, and no external outcome has been analysed.**
 | Pipeline rehearsal | Post-inference analysis run end to end on the external cohort structure with **random scores** (no model output; no metric printed or saved). 0 unscored exams. |
 | Subgroup sizes (primary cohort, counts only) | S3 1.5 T: 25; S4 non-Siemens: 15; S5 2D T2W: 18; S6 systematic only: 15 (fusion + systematic 649, fusion only 86); S7 91–180 days: 48; S2 volume tertiles 362 / 227 / 161. Several will fall under the ≥ 20-per-class rule (counts only). |
 | Threshold correction (nested CV, D-24.21; rule committed in `cbe9eaf`) | 36 jobs, about 18 GPU job-hours. Integrity 6/6 bitwise identical. HBV: mean \|Δsens\| A 0.077 / B 0.045 / C 0.038; SD of sensitivity 0.088 / 0.041 / 0.035 → **C selected**. Full bpMRI: 0.066 / 0.048 / 0.049 → gain < 0.03 → **A kept** (D-24.24). C is not used externally until the lead approves it and the fold models are retrained. See [THRESHOLD_CORRECTION_PROTOCOL.md](THRESHOLD_CORRECTION_PROTOCOL.md) §9. |
-| Write-once lock | **Not written.** Waiting for the lead's approval (`evaluate_external.py lock --approval <id>`). |
+| Method C fold models (D-24.25; queue `e1fold_v1`) | 15 HBV CV fold models retrained to e* (22/27/22) with weights saved locally. Held-out logits **bitwise identical** to the stored OOF at every epoch (15/15). Own thresholds t_f match. Reload and repeat checks pass. 1.2 GPU job-hours. |
+| Write-once lock | Written after the final manifest (approval D-24.25). See "External evaluations" below. |
 
 ## External evaluations
 
