@@ -38,8 +38,12 @@ Done at checkpoint 4 (D-24.20 → D-24.24):
 
 Report: [docs/checkpoints/DATASET_FEASIBILITY_REPORT.md](docs/checkpoints/DATASET_FEASIBILITY_REPORT.md).
 
-**Next:** the lead's decisions on the checkpoint 5 report and on the dataset /
-workflow report.
+**Also delivered (documentation only, D-24.30):** reviews R01–R05 initialized
+(scoping-stage packages in `docs/research/reviews/R0*/`; full agent search logs
+in each `evidence/` folder). Stopped for the lead's review. Registry +6 records.
+
+**Next:** the lead's decisions on the checkpoint 5 report, the dataset /
+workflow report, and the R01–R05 recommendations (scope, merges).
 
 **Do not start without approval:** any further UCLA look, Phase 4,
 ProViCNet runs, any threshold or calibration change, or late-fusion promotion.
@@ -58,7 +62,9 @@ All reports are deterministic and can be regenerated from local artifacts:
 
 ## Last completed task
 
-- 2026-12-25 (latest): dataset registry, UCSF feasibility, comparability,
+- 2026-12-25 (latest): reviews R01–R05 initialized (D-24.30), with
+  registry and models.csv corrections (documentation only).
+- 2026-12-25 (earlier): dataset registry, UCSF feasibility, comparability,
   utilization strategy, clinical workflow, figures and credits, research
   portfolio, README restructure (documentation only).
 

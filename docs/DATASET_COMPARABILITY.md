@@ -46,7 +46,7 @@ separates "obviously normal" from "suspicious" gets no credit there.
 
 | | PI-CAI | UCLA | UCSF |
 |---|---|---|---|
-| Vendor / field | Siemens + Philips (5 + 2 scanners), 3 T | Mostly Siemens 3 T; 1.5 T and GE/Philips subgroups | **GE only**, 3 T, 4 models |
+| Vendor / field | Siemens + Philips; mostly 3 T, with some 1.5 T (82 of 1,500 per Sunoqrot et al. 2022; corrected 2026-12-25) | Mostly Siemens 3 T; 1.5 T and GE/Philips subgroups | **GE only**, 3 T, 4 models |
 | Endorectal coil | Not documented in the release (not verified by us) | Small subset | **Mixed** (per-exam flag) |
 | T2W | 2D axial TSE, 3–3.6 mm slices | Mostly 3D SPACE, 1.5 mm slices | 2D FSE, about 0.35 × 0.35 × 3 mm ("typical") |
 | High-b DWI | Acquired, b ≥ 1000 | **Calculated** b ≈ 1400 | **b = 600 or b = 1350** (varies by exam) |

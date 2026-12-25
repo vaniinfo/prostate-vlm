@@ -74,8 +74,9 @@ combining or comparing datasets.
 
 | Group | Relation | Status |
 |---|---|---|
-| PI-CAI ⊇ PROSTATEx | 328 cases (picai_labels) vs "all" 204 + 140 (TCIA). The mapping is not published. | Overlap confirmed; count conflicting |
-| PROSTATEx-2, PROSTATEx_masks, Seg-HiRes, Seg-Zones, BAMF AI annotations | Built on PROSTATEx images, so they also overlap PI-CAI | Confirmed |
+| PI-CAI ⊇ PROSTATEx | 328 cases (picai_labels), corroborated by Murugesan et al. 2024 (*Sci Data*: removing all PROSTATEx patients left 1,172 of 1,500). TCIA lists 344–346 PROSTATEx patients, so about 16–18 are probably not in PI-CAI. The case list is not published. | Overlap confirmed; 328 supported by two sources (updated 2026-12-25, R02) |
+| PI-CAI ⊇ PROSTATE-3T? | Sunoqrot et al. 2022 state that the whole PROSTATE-3T set is in PI-CAI. Doubtful: PROSTATE-3T was acquired 2003–2005, PI-CAI 2012–2021, and picai_labels mentions only PROSTATEx | Unresolved (added 2026-12-25, R02) |
+| PROSTATEx-2, PROSTATEx_masks, Seg-HiRes, Seg-Zones, BAMF AI annotations, Cancer-Net PCa-Data (added 2026-12-25) | Built on PROSTATEx images, so they also overlap PI-CAI | Confirmed |
 | MedRationale | Derived from PI-CAI | Confirmed |
 | NCI-ISBI 2013 = PROSTATE-DIAGNOSIS (1.5 T) + PROSTATE-3T (3 T) | Derived | Confirmed |
 | PI-CAI ↔ ProCAncer-I | "A first dataset has been released already to the PI-CAI challenge" | Possible; which cases is unknown |
@@ -122,8 +123,14 @@ Model-training overlap for the models we use or may use is tracked in
 | [`mu_regpro`](#mu_regpro) |mu-RegPro (MR to Ultrasound Registration for Prostate Challenge) | independent (possible UCL overlap) | Open (Zenodo) | CC BY-NC-SA 4.0 + challenge remit (from search summary) | Excluded (registration only) | Not downloaded |
 | [`cmb_pca`](#cmb_pca) |CMB-PCA (Cancer Moonshot Biobank - Prostate Cancer, TCIA) | independent | Open radiology + controlled parts | CC BY 4.0 (open parts); NIH controlled access | Excluded (not a diagnostic cohort) | Not downloaded |
 | [`lund_probe`](#lund_probe) |LUND-PROBE | independent | AIDA Data Hub (terms unknown) | Not named | Excluded (radiotherapy only) | Not downloaded |
+| [`chaimeleon_prostate`](#chaimeleon_prostate) |CHAIMELEON open challenge: prostate cancer dataset | unverified (EU multi-centre; overlap with ProCAncer-I or other EU sets not documented) | Zenodo record metadata lists CC BY 4.0 (record not read in full) | CC BY 4.0 (Zenodo metadata; unverified) | Not assessed (discovered in R02 literature search; no role) | Not downloaded |
+| [`cancer_net_pca_data`](#cancer_net_pca_data) |Cancer-Net PCa-Data | derived from PROSTATEx (not independent; overlaps PI-CAI) | Kaggle (terms not checked) | Not checked | Not assessed (discovered in R02 literature search; no role) | Not downloaded |
+| [`i2cvb`](#i2cvb) |I2CVB prostate MRI dataset | independent (per anchor review; source not reported there) | Not verified | Not verified (Sunoqrot 2022 did not report licences) | Not assessed (discovered in R02 literature search; no role) | Not downloaded |
+| [`tcga_prad_mri`](#tcga_prad_mri) |TCGA-PRAD (MRI subset) | independent | TCIA (not re-checked) | Not verified | Not assessed (discovered in R02 literature search; no role) | Not downloaded |
+| [`qubiq21_prostate`](#qubiq21_prostate) |QUBIQ 2021 prostate (segmentation-uncertainty challenge) | unverified (image source not reported) | Not verified | Not verified | Not assessed (discovered in R02 literature search; no role) | Not downloaded |
+| [`ncigt_prostate`](#ncigt_prostate) |NCIGT-PROSTATE | independent (possible overlap with other BWH sets, e.g. QIN-PROSTATE) | Not verified | Not verified | Not assessed (discovered in R02 literature search; no role) | Not downloaded |
 
-27 records; 20 independent datasets (derived sets, subsets and unreleased cohorts are listed but not counted as independent).
+33 records; 23 independent datasets (derived sets, subsets and unreleased cohorts are listed but not counted as independent).
 
 ## 3. Dataset records
 
@@ -140,21 +147,21 @@ Model-training overlap for the models we use or may use is tracked in
 | Publication | Saha A et al., Lancet Oncol 2024, doi:10.1016/S1470-2045(24)00220-1; data doi:10.5281/zenodo.6624726 |
 | Release year | 2022 |
 | Size (publisher-reported) | 1,476 patients / 1,500 bpMRI exams (2012-2021); 26.9 GB |
-| Imaging | bpMRI: axial T2W (optional sagittal/coronal), high-b DWI, ADC; no DCE |
+| Imaging | bpMRI: axial T2W (optional sagittal/coronal), high-b DWI, ADC; no DCE. Field strength (publisher-reported): 1.5 T n=82 and 3 T n=1,418 per Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1); Lancet Oncol 2024 lists 1.5 T and 3 T scanners |
 | Annotation | Expert csPCa lesion masks for all 1,500 (2025 update); AI-derived whole-gland masks (Bosma22b) |
 | Ground truth | Positive: ISUP >= 2 on histopathology (biopsy or RP). Negative: ISUP <= 1 on histopathology, or PI-RADS <= 2 without biopsy; no follow-up |
 | Clinical variables | age, PSA, prostate volume, PSA density, histopath type, lesion PI-RADS (routine, released 2026-07; not for AI benchmarking), lesion Gleason, centre |
 | Text availability | None (structured annotations only; annotation-derived text in this project) |
 | Access | Open (Zenodo + GitHub) |
 | License | CC BY-NC 4.0 (images and labels) |
-| Overlap | Includes PROSTATEx cases (328 per picai_labels vs 344 per TCIA; mapping unpublished). Possible ProCAncer-I contribution. Used in Triad pretraining and many models; MedRationale derivative |
+| Overlap | Includes PROSTATEx cases: 328 per picai_labels README, corroborated by Murugesan et al., Sci Data 2024 (doi:10.1038/s41597-024-03977-8: removing all PROSTATEx patients left 1,172 of 1,500); TCIA lists 344-346 PROSTATEx patients, so about 16-18 PROSTATEx patients are likely not in PI-CAI. Sunoqrot 2022 also states Prostate-3T is included (doubtful: Prostate-3T 2003-2005 vs PI-CAI 2012-2021; unresolved). Possible ProCAncer-I contribution. Used in Triad and ProFound pretraining and many models; MedRationale and Cancer-Net PCa-Data (via PROSTATEx) derivatives |
 | Research suitability | Patient-level classification; lesion detection/segmentation; gland segmentation (AI masks); structured-text VLM tasks |
 | **Project role** | Development and model selection (picai_dev_cv5_v1); internal test (picai_research_test, 444 patients, already observed) |
 | Local status | Downloaded, validated, processed (v1, v1_ds2 caches) |
 | Locally measured (ours) | 1,500 exams / 1,476 patients; 425 csPCa; 1 failed exam excluded; dev pool 1,046 exams (1,031 eval patients, 292 csPCa); research test 444 patients (126 csPCa). See DATASETS_PHASE2.md |
-| Verification | Zenodo 6624726; picai_labels README; evidence/datasets.csv; registry_2026-12-25/dataset_inventory_findings.md |
+| Verification | Zenodo 6624726; picai_labels README; evidence/datasets.csv; registry_2026-12-25/dataset_inventory_findings.md; R02 literature search 2026-12-25 (Murugesan 2024; Sunoqrot 2022) |
 | Verified on | 2026-12-25 |
-| Outstanding questions | Exact PROSTATEx case mapping (328 vs 344); '11 sites' vs 3 named centres |
+| Outstanding questions | Exact PROSTATEx case mapping (328 supported; unpublished list); whether any Prostate-3T cases are in PI-CAI; '11 sites' vs 3 named centres |
 
 ### picai_hidden
 
@@ -291,7 +298,7 @@ Model-training overlap for the models we use or may use is tracked in
 | Text availability | None |
 | Access | Open (TCIA) |
 | License | CC BY 3.0 |
-| Overlap | Included in PI-CAI public (count conflict 328 vs 344). Deprecated as a benchmark by TCIA in favour of PI-CAI |
+| Overlap | Included in PI-CAI public: 328 cases per picai_labels, corroborated by Murugesan 2024 (Sci Data); remaining ~16-18 of TCIA 344-346 likely not in PI-CAI. Deprecated as a benchmark by TCIA in favour of PI-CAI. Derivative: Cancer-Net PCa-Data |
 | Research suitability | Lesion-level classification; DCE studies |
 | **Project role** | Excluded as an independent test (subsumed in PI-CAI) |
 | Local status | Not downloaded (its cases are present inside PI-CAI) |
@@ -499,12 +506,13 @@ Model-training overlap for the models we use or may use is tracked in
 | Text availability | None |
 | Access | Open (TCIA) |
 | License | CC BY 3.0 |
-| Overlap | Source of NCI-ISBI 3T cases; possible overlap with other Radboud sets |
+| Overlap | Source of NCI-ISBI 3T cases. Sunoqrot 2022 states the entire Prostate-3T set is in PI-CAI; doubtful (acquisition 2003-2005 vs PI-CAI 2012-2021; picai_labels mentions only PROSTATEx). Unresolved |
 | Research suitability | Zonal segmentation |
 | **Project role** | Candidate (segmentation/anatomy evaluation) |
 | Local status | Not downloaded |
 | Verification | TCIA page |
 | Verified on | 2026-12-25 |
+| Outstanding questions | Whether any Prostate-3T cases are in PI-CAI (ask PI-CAI organisers) |
 
 ### nci_isbi_2013
 
@@ -790,7 +798,7 @@ Model-training overlap for the models we use or may use is tracked in
 | Independence | independent |
 | Source | Lund (Sweden) |
 | Official URL | https://arxiv.org/abs/2502.04493 |
-| Publication | arXiv 2502.04493 |
+| Publication | Rogowski V et al., Sci Data 2025, doi:10.1038/s41597-025-04954-5 (preprint arXiv 2502.04493) |
 | Release year | 2025 |
 | Size (publisher-reported) | 432 (+35) patients |
 | Imaging | MRI + synthetic CT (MRI-only radiotherapy) |
@@ -801,8 +809,172 @@ Model-training overlap for the models we use or may use is tracked in
 | Research suitability | Gland/organ segmentation only |
 | **Project role** | Excluded (radiotherapy only) |
 | Local status | Not downloaded |
-| Verification | arXiv |
+| Verification | arXiv; PubMed PMID 40216786 (abstract; R02 literature search 2026-12-25) |
 | Verified on | 2026-12-25 |
+
+### chaimeleon_prostate
+
+**CHAIMELEON open challenge: prostate cancer dataset**
+
+| Field | Value |
+|---|---|
+| Independence | unverified (EU multi-centre; overlap with ProCAncer-I or other EU sets not documented) |
+| Source | CHAIMELEON consortium (EU) |
+| Official URL | https://chaimeleon.grand-challenge.org/ (HTTP 403 when checked); Zenodo record "Prostate Cancer (April 2024)" |
+| Publication | Challenge 2023-2024; Zenodo record 31 May 2024 |
+| Release year | 2024 |
+| Size (publisher-reported) | 617 bpMRI per Khan D et al., arXiv 2505.17971 (secondary source; not verified at source) |
+| Imaging | Harmonised T2W (+ bpMRI per secondary source) |
+| Annotation | Risk label (low vs high risk), per search summary (unverified) |
+| Ground truth | Not verified |
+| Clinical variables | PSA (per search summary; unverified) |
+| Text availability | None known |
+| Access | Zenodo record metadata lists CC BY 4.0 (record not read in full) |
+| License | CC BY 4.0 (Zenodo metadata; unverified) |
+| Overlap | Undocumented |
+| Research suitability | Not assessed |
+| **Project role** | Not assessed (discovered in R02 literature search; no role) |
+| Local status | Not downloaded |
+| Verification | Zenodo API metadata; Khan 2025 arXiv abstract (R02 literature search 2026-12-25) |
+| Verified on | 2026-12-25 |
+| Outstanding questions | Source hospitals; overlap with ProCAncer-I; label definitions; actual data access terms |
+
+### cancer_net_pca_data
+
+**Cancer-Net PCa-Data**
+
+| Field | Value |
+|---|---|
+| Independence | derived from PROSTATEx (not independent; overlaps PI-CAI) |
+| Parent | prostatex |
+| Source | Gunraj, Tai, Wong (Univ. Waterloo) from Radboudumc PROSTATEx |
+| Official URL | https://arxiv.org/abs/2311.11647 (hosted on Kaggle) |
+| Publication | Gunraj H et al., arXiv 2311.11647 (preprint) |
+| Release year | 2023 |
+| Size (publisher-reported) | 200 synthetic correlated diffusion (CDI) volumes |
+| Imaging | Synthetic CDI derived from PROSTATEx DWI |
+| Annotation | Masks from PROSTATEx_masks |
+| Ground truth | Inherited from PROSTATEx |
+| Clinical variables | None known |
+| Text availability | None |
+| Access | Kaggle (terms not checked) |
+| License | Not checked |
+| Overlap | All cases from PROSTATEx, hence also in PI-CAI public |
+| Research suitability | Not independent of PROSTATEx/PI-CAI |
+| **Project role** | Not assessed (discovered in R02 literature search; no role) |
+| Local status | Not downloaded |
+| Verification | arXiv HTML methods (R02 literature search 2026-12-25) |
+| Verified on | 2026-12-25 |
+| Outstanding questions | Kaggle licence |
+
+### i2cvb
+
+**I2CVB prostate MRI dataset**
+
+| Field | Value |
+|---|---|
+| Aliases | ICCVB |
+| Independence | independent (per anchor review; source not reported there) |
+| Source | Not reported in Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1) |
+| Official URL | Not verified |
+| Publication | Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1) |
+| Release year | Not reported |
+| Size (publisher-reported) | 12 patients; 1.5 T GE (7) / 3 T Siemens (5) |
+| Imaging | T2W, DWI, DCE, ADC |
+| Annotation | Not verified |
+| Ground truth | Not verified |
+| Clinical variables | Not reported |
+| Text availability | None known |
+| Access | Not verified |
+| License | Not verified (Sunoqrot 2022 did not report licences) |
+| Overlap | None documented |
+| Research suitability | Very small; not assessed |
+| **Project role** | Not assessed (discovered in R02 literature search; no role) |
+| Local status | Not downloaded |
+| Verification | Sunoqrot 2022 Table 1 (R02 literature search 2026-12-25) |
+| Verified on | 2026-12-25 |
+| Outstanding questions | Official source, access and licence |
+
+### tcga_prad_mri
+
+**TCGA-PRAD (MRI subset)**
+
+| Field | Value |
+|---|---|
+| Independence | independent |
+| Source | UPMC, WHSL, LHMC (per anchor review) |
+| Official URL | TCIA TCGA-PRAD collection (not re-checked) |
+| Publication | Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1) |
+| Release year | Not reported |
+| Size (publisher-reported) | 10 MRI (plus CT, PET) |
+| Imaging | 1.5 T GE, endorectal: T2W, DWI, T1W, DCE, ADC |
+| Annotation | Not verified |
+| Ground truth | Linked TCGA clinical/pathology (PSA, Gleason, TNM per anchor) |
+| Clinical variables | PSA, Gleason, TNM (14 per anchor) |
+| Text availability | Not verified |
+| Access | TCIA (not re-checked) |
+| License | Not verified |
+| Overlap | None documented |
+| Research suitability | Very small MRI subset; not assessed |
+| **Project role** | Not assessed (discovered in R02 literature search; no role) |
+| Local status | Not downloaded |
+| Verification | Sunoqrot 2022 Table 1 (R02 literature search 2026-12-25) |
+| Verified on | 2026-12-25 |
+| Outstanding questions | Current TCIA licence and MRI case count |
+
+### qubiq21_prostate
+
+**QUBIQ 2021 prostate (segmentation-uncertainty challenge)**
+
+| Field | Value |
+|---|---|
+| Independence | unverified (image source not reported) |
+| Source | Not reported in Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1) |
+| Official URL | Not verified |
+| Publication | Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1) |
+| Release year | 2021 |
+| Size (publisher-reported) | 55 cases (327 masks), single slice |
+| Imaging | T2W single slice, endorectal coil |
+| Annotation | Multiple-rater gland masks |
+| Ground truth | None (segmentation only) |
+| Clinical variables | None |
+| Text availability | None |
+| Access | Not verified |
+| License | Not verified |
+| Overlap | Image source not reported; overlap unknown |
+| Research suitability | Inter-rater segmentation uncertainty only |
+| **Project role** | Not assessed (discovered in R02 literature search; no role) |
+| Local status | Not downloaded |
+| Verification | Sunoqrot 2022 Table 1 (R02 literature search 2026-12-25) |
+| Verified on | 2026-12-25 |
+| Outstanding questions | Source of images; access and licence |
+
+### ncigt_prostate
+
+**NCIGT-PROSTATE**
+
+| Field | Value |
+|---|---|
+| Independence | independent (possible overlap with other BWH sets, e.g. QIN-PROSTATE) |
+| Source | Brigham and Women's Hospital (per anchor review) |
+| Official URL | Not verified |
+| Publication | Sunoqrot MRS et al., Eur Radiol Exp 2022;6:35, doi:10.1186/s41747-022-00288-8 (Table 1) |
+| Release year | Not reported |
+| Size (publisher-reported) | 10 cases |
+| Imaging | 3 T GE, endorectal: T2W |
+| Annotation | Gland segmentation |
+| Ground truth | None (segmentation only) |
+| Clinical variables | None |
+| Text availability | None |
+| Access | Not verified |
+| License | Not verified |
+| Overlap | Possible BWH overlap with QIN sets; undocumented |
+| Research suitability | Very small; segmentation only |
+| **Project role** | Not assessed (discovered in R02 literature search; no role) |
+| Local status | Not downloaded |
+| Verification | Sunoqrot 2022 Table 1 (R02 literature search 2026-12-25) |
+| Verified on | 2026-12-25 |
+| Outstanding questions | Official source; overlap with QIN-PROSTATE |
 
 <!-- REGISTRY:END -->
 

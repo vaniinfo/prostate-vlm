@@ -13,6 +13,13 @@ workflow / research portfolio documentation (D-24.28). Report:
 [docs/checkpoints/DATASET_FEASIBILITY_REPORT.md](docs/checkpoints/DATASET_FEASIBILITY_REPORT.md).
 No dataset was downloaded and no experiment was run.
 
+**Also waiting for review (2026-12-25, documentation only):** reviews R01–R05
+initialized (D-24.30). Each folder under
+[docs/research/reviews/](docs/research/reviews/) has a scoping-stage package
+(exploratory; no manuscripts; no novelty claimed). Recommendations: R03 merge
+into R02 (no meta-analysis); R04 not standalone. Registry now 33 records, 23
+independent.
+
 **External evaluation v1 done, once** (protocol v0.3, 22 write-once locks).
 - HBV AUROC **0.579 ± 0.033** [0.542, 0.613], against 0.713 on the PI-CAI
   research test.
