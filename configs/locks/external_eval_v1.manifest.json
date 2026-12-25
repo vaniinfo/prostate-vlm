@@ -3,8 +3,8 @@
  "status": "DRAFT manifest; the write-once lock is created only after the lead's approval",
  "protocol": "docs/EXTERNAL_EVALUATION_PROTOCOL.md",
  "protocol_sha256": "727ab9e222126ad6288b210a3ed1c166604e732022420a4b0f14715c18df93e4",
- "code_commit": "49091916b9e653399e70f9367e3eb7d39fcbfdf2",
- "code_dirty_at_manifest": true,
+ "code_commit": "1417ce61e3b4f0543fed83f7ac3fa67a3d934444",
+ "code_dirty_at_manifest": false,
  "script_sha256": "1bc295a2768d6beda1653f282878bd187cc366bc951ac1dd22707fabb62f8571",
  "engine_sha256": "559ddaa5de41f077de06b5b8e0cc0a87ba2f6abc56ee93dd0b4c2e488fefa62a",
  "models": {
